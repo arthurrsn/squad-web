@@ -1,0 +1,37 @@
+name: Padrão de PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: padrao-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  padrao-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Título e descrição entram por variável de ambiente, nunca dentro do script (evita injeção).
+      - name: Título no padrão Conventional Commits
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: |
+          padrao='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'
+          if ! [[ "$TITULO" =~ $padrao ]]; then
+            echo "::error::Título fora do padrão. Use tipo(escopo): descrição, como feat(ranking): foto no pódio"
+            exit 1
+          fi
+
+      - name: Tipo de mudança marcado na descrição
+        if: success() || failure()
+        env:
+          DESCRICAO: ${{ github.event.pull_request.body }}
+        run: |
+          if ! printf '%s\n' "$DESCRICAO" | awk '/^## /{dentro = /Tipo de mudan/} dentro' | grep -qiE '^[[:space:]]*- \[x\]'; then
+            echo "::error::Marque com [x] ao menos um item em 'Tipo de mudança', usando o template do PR"
+            exit 1
+          fi
