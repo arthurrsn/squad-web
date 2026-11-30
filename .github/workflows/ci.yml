@@ -5,6 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+# Só lê o código; um push novo no mesmo PR cancela a execução anterior.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
