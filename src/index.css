@@ -96,7 +96,7 @@ button {
   cursor: pointer;
 }
 
-button[type='submit'] { background: var(--green); border-color: var(--green); }
+button[type='submit'] { color: var(--ink-sobre-marca); background: var(--green); border-color: var(--green); }
 
 button:disabled { opacity: 0.6; cursor: default; }
 
