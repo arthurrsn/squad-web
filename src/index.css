@@ -25,6 +25,7 @@
   --purple-text: #7e22ce;
   --danger: #b3261e;
   --ink-sobre-marca: #141414;
+  --surface-marca: #0a0a0a;
   --space-2: 8px;
   --space-4: 16px;
   --space-5: 20px;
@@ -192,6 +193,65 @@ button.perigo { color: var(--danger); background: var(--surface-raised); border-
 .dia-agenda p { margin: 0; }
 
 .periodo { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
+
+/* Painel do dono: a linha da landing (ADR-031) levada à ferramenta. Preto da marca no topo,
+   títulos em Sora 700, contraste forte nas divisões; verde só no botão de ação. */
+main.painel { padding-top: 0; }
+
+main.painel.entrar { max-width: 440px; }
+
+@media (prefers-color-scheme: dark) {
+  body:has(main.painel) { background: var(--surface-marca); }
+}
+
+/* A faixa sangra até a borda da tela sem criar rolagem lateral. */
+.painel .topo,
+.painel.entrar::before {
+  margin-bottom: var(--space-8);
+  box-shadow: 0 0 0 100vmax var(--surface-marca);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Dentro da faixa vale o tema escuro, nos dois temas, como na landing. */
+.painel .topo {
+  --ink: #f2f2f2;
+  --border-strong: #8a8a8a;
+  --purple-text: #d8b4fe;
+  padding-block: var(--space-4);
+  color: var(--ink);
+  background: var(--surface-marca);
+}
+
+.painel .topo strong { font: 700 18px/1 var(--font-display); }
+
+/* A tela de entrar não tem texto de marca; o wordmark entra como fundo, sem mudar o que o leitor de tela lê. */
+.painel.entrar::before {
+  content: '';
+  display: block;
+  height: 80px;
+  background: var(--surface-marca) url('./assets/marca-squad.png') no-repeat left center / 120px auto;
+}
+
+.painel h1 { font: 700 32px/1.1 var(--font-display); letter-spacing: -0.01em; }
+
+.painel.entrar h1 { font-size: 40px; }
+
+.painel h2 { font-weight: 700; }
+
+.painel legend { font: 600 18px/1.3 var(--font-display); }
+
+.painel .local,
+.painel .dia-agenda { padding-top: var(--space-4); border-top: 2px solid var(--ink); }
+
+.painel .local { padding-bottom: var(--space-6); }
+
+.painel .lista li { padding: var(--space-4); background: var(--surface-raised); border-radius: var(--radius-md); }
+
+.painel .lista strong { font: 600 18px/1.3 var(--font-display); }
+
+.painel a { font-weight: 600; }
+
+.painel button:not([type='submit'], .perigo) { background: transparent; border: 2px solid var(--ink); }
 
 .landing {
   --surface: #0a0a0a;

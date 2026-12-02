@@ -41,7 +41,7 @@ export function EntrarPage({ aviso, aoEntrar }: Props) {
   }
 
   return (
-    <main>
+    <main className="painel entrar">
       <h1>Painel do dono</h1>
       {aviso && <p role="status">{aviso}</p>}
       <form onSubmit={enviar} noValidate>
