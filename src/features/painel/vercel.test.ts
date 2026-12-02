@@ -74,6 +74,19 @@ test('o CSP restringe para onde o front pode fazer requisição', () => {
   assert.ok(!connect.includes('*'), 'connect-src libera qualquer origem')
 })
 
+// O front só faz fetch para a própria origem e para a API (src/core/api/http.ts).
+// Liberar o esquema inteiro deixa um XSS mandar a sessão do sessionStorage para
+// qualquer domínio HTTPS, que é justamente o que o CSP deveria barrar.
+test('red team: o connect-src não libera qualquer origem HTTPS', () => {
+  for (const rota of rotas) {
+    const csp = cspDe(rota)
+    const connect = csp.get('connect-src') ?? csp.get('default-src') ?? []
+    for (const proibido of ['https:', 'http:', 'wss:', 'ws:']) {
+      assert.ok(!connect.includes(proibido), `connect-src libera o esquema ${proibido} inteiro em ${rota}`)
+    }
+  }
+})
+
 test('as rotas do painel e da fila da equipe mandam noindex, nofollow', () => {
   for (const rota of ['/painel', '/painel/', '/painel/entrar', '/painel/locais/a1/quadras/q1', '/admin', '/admin/x']) {
     const valores = valoresDoHeader(rota, 'X-Robots-Tag').join(',').replace(/\s/g, '')
