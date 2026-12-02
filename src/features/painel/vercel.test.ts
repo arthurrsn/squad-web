@@ -6,7 +6,7 @@ type Header = { key: string; value: string }
 type Regra = { source: string; headers: Header[] }
 type Config = { rewrites?: { source: string; destination: string }[]; headers?: Regra[] }
 
-const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as Config
+const config = JSON.parse(readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8')) as Config
 
 // Aproximação do path-to-regexp que a Vercel usa no "source": cobre os formatos
 // "/(.*)", "/painel/:path*", "/painel/:path" e "/painel(.*)".
