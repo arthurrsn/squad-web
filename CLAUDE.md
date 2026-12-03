@@ -48,13 +48,15 @@ src/
 
 ## Design e UI
 
-Cada elemento gráfico precisa servir à identidade, à hierarquia ou à interação. Se não serve a nenhum dos três, não entra. Evite gradientes genéricos, blobs, glassmorphism, excesso de cards, estética genérica de SaaS e referências literais a esportes.
+O web está em redesign desde 2026-12-03 (épico SQUAD-155). A fonte da direção visual é `squad-wiki/design/design-system.md`, reescrito nesse dia, e a skill `design` do `squad-ai`. Em resumo:
 
-- Siga a identidade do design system da wiki (`squad-wiki/design/design-system.md`) e o que já existe no projeto. Cores, tipografia e espaçamentos ficam centralizados (CSS variables), não espalhados pelos componentes.
-- Na dúvida sobre a direção visual, pergunte em vez de improvisar.
-- Acessibilidade básica: `label` em todo campo, contraste legível, foco visível, navegação por teclado, áreas de toque adequadas. As páginas são abertas principalmente no celular: layout responsivo.
-- Toda tela que depende de dados trata os estados de carregando, sucesso e erro.
-- Mensagens de erro em vermelho, junto ao campo quando forem de validação, claras e sem detalhe técnico.
+- Página de produto (landing, painel) precisa de identidade: cor da marca como superfície, tipo grande, grafite, foto, movimento e, na landing, 3D leve. Página utilitária (entrar, documentos legais, excluir conta) fica simples e bonita pelo sistema.
+- Referência externa é obrigatória (Awwwards, Godly, Dark Mode Design, showcase do three.js, Mobbin).
+- Não há lista de proibições. Os limites são contraste legível, foco visível e navegação por teclado, área de toque adequada, desempenho no celular e coerência.
+- Toda página traz propostas de usabilidade: menos campos, clique no lugar de digitação, menos passos.
+- O que for novo (cor, fonte, sombra, movimento, componente) vira CSS variable centralizada (`src/index.css`), não valor solto no componente. Biblioteca de 3D ou animação é dependência nova: peça antes, com o peso no bundle.
+- `label` em todo campo. As páginas são abertas principalmente no celular: layout responsivo.
+- Toda tela que depende de dados trata os estados de carregando, sucesso e erro. Erro de validação junto ao campo, claro e sem detalhe técnico.
 
 ## Segurança (vale em toda tarefa)
 
