@@ -5,6 +5,7 @@ import { AutorDoCartao, BlocoContestacao, ConteudoDoCartao } from './ConteudoDoC
 import {
   AJUDA_FORA_DO_FEED,
   decisoesDoCartao,
+  denunciasNovas,
   ehContestacao,
   etiquetasDoCartao,
   foraDoFeed,
@@ -28,7 +29,8 @@ export function CartaoDaFila({ cartao, aoResolver }: Props) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string>()
   const contestacao = ehContestacao(cartao)
-  const total = cartao.denuncias.length
+  const novas = denunciasNovas(cartao)
+  const total = novas.length
 
   async function confirmar(escolhida: Decisao) {
     setErro(undefined)
@@ -57,13 +59,12 @@ export function CartaoDaFila({ cartao, aoResolver }: Props) {
       <AutorDoCartao autor={cartao.autor} />
       <h2>{tituloDoCartao(cartao)}</h2>
       <ConteudoDoCartao cartao={cartao} />
-      {contestacao ? (
-        <BlocoContestacao cartao={cartao} />
-      ) : (
+      {contestacao && <BlocoContestacao cartao={cartao} />}
+      {novas.length > 0 && (
         <>
           <p className="ajuda numero">{total === 1 ? '1 denúncia' : `${total} denúncias`}</p>
           <ol className="denuncias">
-            {cartao.denuncias.map((d, i) => (
+            {novas.map((d, i) => (
               <li key={`${d.criadaEm}-${i}`}>
                 <strong>{rotuloDoMotivo(d.motivo)}</strong> <span className="ajuda numero">{quando(d.criadaEm)}</span>
                 {d.comentario && <p>{d.comentario}</p>}

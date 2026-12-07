@@ -209,11 +209,21 @@ export function ehContestacao(cartao: Cartao): boolean {
   return cartao.denuncias.some((d) => d.contestacao)
 }
 
-/** Manter a decisão contestada é arquivar: o backend não tem ação própria para isso. */
+/** As denúncias que não são o pedido de revisão do autor. */
+export function denunciasNovas(cartao: Cartao): Denuncia[] {
+  return cartao.denuncias.filter((d) => !d.contestacao)
+}
+
+/**
+ * Manter a decisão contestada é arquivar: o backend não tem ação própria para isso. Se o post contestado recebeu
+ * denúncias novas, a equipe também pode decidir sobre elas.
+ */
 export function decisoesDoCartao(cartao: Cartao): Decisao[] {
-  if (ehContestacao(cartao)) return ['arquivar', 'desfazer']
-  if (cartao.alvo === 'POST') return ['arquivar', 'sensivel', 'reduzir', 'remover']
-  return ['arquivar', 'remover']
+  const contestacao = ehContestacao(cartao)
+  if (contestacao && denunciasNovas(cartao).length === 0) return ['arquivar', 'desfazer']
+  const decisoes: Decisao[] =
+    cartao.alvo === 'POST' ? ['arquivar', 'sensivel', 'reduzir', 'remover'] : ['arquivar', 'remover']
+  return contestacao ? [...decisoes, 'desfazer'] : decisoes
 }
 
 /** As contestações vão para uma seção própria no topo: têm prazo e mexem na advertência do autor. */
@@ -234,7 +244,7 @@ export function pedidoDaContestacao(cartao: Cartao): string | null {
 
 export function foraDoFeed(cartao: Cartao): boolean {
   if (cartao.alvo !== 'POST') return false
-  return cartao.denuncias.filter((d) => !d.contestacao).length >= DENUNCIAS_PARA_SAIR_DO_FEED
+  return denunciasNovas(cartao).length >= DENUNCIAS_PARA_SAIR_DO_FEED
 }
 
 export function etiquetasDoCartao(cartao: Cartao): string[] {
