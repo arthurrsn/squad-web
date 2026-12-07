@@ -187,6 +187,61 @@ select {
 
 button.perigo { color: var(--danger); background: var(--surface-raised); border-color: var(--danger); }
 
+button.principal { color: var(--ink-sobre-marca); background: var(--green); border-color: var(--green); }
+
+.secao { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); }
+
+.vazio { font: 600 20px/1.3 var(--font-display); }
+
+.numero { font-variant-numeric: tabular-nums; }
+
+.etiquetas { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+.autor { display: flex; align-items: center; gap: var(--space-2); }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-raised);
+  font: 600 16px var(--font-display);
+}
+
+.lista .miniaturas { display: flex; gap: var(--space-2); overflow-x: auto; list-style: none; margin: 0; padding: 0; }
+
+.miniatura {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.citacao {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border-strong);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.contestacao {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+
 .dia-agenda { display: grid; gap: var(--space-2); margin-top: var(--space-6); }
 
 .dia-agenda p { margin: 0; }
