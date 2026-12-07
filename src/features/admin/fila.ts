@@ -158,6 +158,53 @@ export function textoDaConfirmacao(decisao: Decisao, alvo: Alvo): string {
   return REMOVER[alvo]
 }
 
+// Assinaturas que os testes de fila.feed.test.ts chamam; a implementação vem na etapa seguinte da tarefa SQUAD-73.
+const naoImplementado = (): never => {
+  throw new Error('Não implementado: SQUAD-73')
+}
+
+export const AJUDA_FORA_DO_FEED: string = ''
+
+export function decisoesDoCartao(_cartao: Cartao): string[] {
+  return naoImplementado()
+}
+
+export function rotuloDaDecisao(_decisao: string): string {
+  return naoImplementado()
+}
+
+export function rotuloDoConfirmar(_decisao: string, _enviando: boolean): string {
+  return naoImplementado()
+}
+
+export function ehContestacao(_cartao: Cartao): boolean {
+  return naoImplementado()
+}
+
+export function separarFila(_cartoes: Cartao[]): { contestacoes: Cartao[]; denuncias: Cartao[] } {
+  return naoImplementado()
+}
+
+export function tituloDasContestacoes(_cartoes: Cartao[]): string {
+  return naoImplementado()
+}
+
+export function pedidoDaContestacao(_cartao: Cartao): string | null {
+  return naoImplementado()
+}
+
+export function foraDoFeed(_cartao: Cartao): boolean {
+  return naoImplementado()
+}
+
+export function etiquetasDoCartao(_cartao: Cartao): string[] {
+  return naoImplementado()
+}
+
+export function fotosDoPost(_copia: Record<string, string | null>): { url: string; alt: string }[] {
+  return naoImplementado()
+}
+
 export function mensagemDoErro(e: unknown): string {
   if (!(e instanceof ApiError) || e.status >= 500) return SEM_SERVIDOR
   if (e.status === 429) return 'Muitas tentativas. Espera um pouco e tenta de novo.'
