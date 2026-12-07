@@ -3,22 +3,9 @@ import { CampoSenha } from '../../core/CampoSenha'
 import { codigoDoErro } from '../../core/api/erros.ts'
 import { navegar, useCaminho } from '../../core/caminho.ts'
 import { guardarSessao, limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
-import { arquivar, buscarFila, entrar, remover, sair } from './api.ts'
-import {
-  fotoDaCopia,
-  lerFila,
-  mensagemDoErro,
-  nomeDoAutor,
-  quando,
-  rotuloDoMotivo,
-  textoDaConfirmacao,
-  textosDaCopia,
-  tipoDoAlvo,
-  tituloDaFila,
-  tituloDoCartao,
-  type Cartao,
-  type Decisao,
-} from './fila.ts'
+import { buscarFila, entrar, sair } from './api.ts'
+import { CartaoDaFila } from './CartaoDaFila.tsx'
+import { lerFila, mensagemDoErro, separarFila, tituloDaFila, tituloDasContestacoes, type Cartao } from './fila.ts'
 
 const NAO_E_DA_EQUIPE = 'Esta conta não é da equipe da Squad.'
 const SESSAO_ACABOU = 'Sua sessão acabou. Entre de novo.'
@@ -95,6 +82,15 @@ export function Admin() {
 
   if (!logado) return <EntrarNaEquipe aviso={aviso} aoEntrar={aoEntrar} />
 
+  const fila = cartoes && separarFila(cartoes)
+  const lista = (itens: Cartao[]) => (
+    <ul className="lista">
+      {itens.map((c) => (
+        <CartaoDaFila key={`${c.alvo}-${c.alvoId}`} cartao={c} aoResolver={(a) => aoResolver(c, a)} />
+      ))}
+    </ul>
+  )
+
   return (
     <main className="admin">
       <header className="topo">
@@ -108,104 +104,25 @@ export function Admin() {
           <p className="erro" role="alert">{erro}</p>
           <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>
         </>
-      ) : cartoes ? (
+      ) : fila ? (
         <>
-          <h1>{tituloDaFila(cartoes)}</h1>
+          <h1>{tituloDaFila(fila.denuncias)}</h1>
           {avisoDaFila && <p role="status">{avisoDaFila}</p>}
-          {cartoes.length === 0 ? (
-            <p>Nenhuma denúncia aberta.</p>
-          ) : (
-            <ul className="lista">
-              {cartoes.map((c) => (
-                <CartaoDaFila key={`${c.alvo}-${c.alvoId}`} cartao={c} aoResolver={(a) => aoResolver(c, a)} />
-              ))}
-            </ul>
+          {fila.contestacoes.length > 0 && (
+            <section className="secao">
+              <h2>{tituloDasContestacoes(fila.contestacoes)}</h2>
+              {lista(fila.contestacoes)}
+            </section>
+          )}
+          {fila.denuncias.length > 0 && lista(fila.denuncias)}
+          {fila.contestacoes.length === 0 && fila.denuncias.length === 0 && (
+            <p className="vazio">Nenhuma denúncia aberta.</p>
           )}
         </>
       ) : (
         <p role="status">Carregando…</p>
       )}
     </main>
-  )
-}
-
-type CartaoProps = { cartao: Cartao; aoResolver: (aviso?: string) => void }
-
-function CartaoDaFila({ cartao, aoResolver }: CartaoProps) {
-  const [decisao, setDecisao] = useState<Decisao>()
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string>()
-  const foto = fotoDaCopia(cartao.copia)
-  const textos = textosDaCopia(cartao.copia)
-  const total = cartao.denuncias.length
-
-  async function confirmar(escolhida: Decisao) {
-    setErro(undefined)
-    setEnviando(true)
-    try {
-      await (escolhida === 'remover' ? remover : arquivar)(cartao.alvo, cartao.alvoId)
-      aoResolver()
-    } catch (e) {
-      if (codigoDoErro(e) === 'SEM_DENUNCIA_ABERTA') {
-        aoResolver(mensagemDoErro(e))
-        return
-      }
-      setErro(mensagemDoErro(e))
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <li className="cartao">
-      <span className="etiqueta">{tipoDoAlvo(cartao.alvo).toUpperCase()}</span>
-      <h2>{tituloDoCartao(cartao)}</h2>
-      <p className="ajuda">
-        {nomeDoAutor(cartao.autor)} · {total === 1 ? '1 denúncia' : `${total} denúncias`}
-      </p>
-      {foto && <img className="foto-denunciada" src={foto} alt="Foto do perfil na hora da denúncia" />}
-      {textos.length > 0 && (
-        <dl className="copia">
-          {textos.map((t) => (
-            <div key={t.rotulo}>
-              <dt>{t.rotulo}</dt>
-              <dd>{t.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <ol className="denuncias">
-        {cartao.denuncias.map((d, i) => (
-          <li key={`${d.criadaEm}-${i}`}>
-            <strong>{rotuloDoMotivo(d.motivo)}</strong> <span className="ajuda">{quando(d.criadaEm)}</span>
-            {d.comentario && <p>{d.comentario}</p>}
-          </li>
-        ))}
-      </ol>
-      {decisao ? (
-        <>
-          <p>{textoDaConfirmacao(decisao, cartao.alvo)}</p>
-          <div className="acoes">
-            <button
-              type="button"
-              className={decisao === 'remover' ? 'perigo' : undefined}
-              onClick={() => void confirmar(decisao)}
-              disabled={enviando}
-            >
-              {decisao === 'remover'
-                ? enviando ? 'Removendo…' : 'Confirmar remoção'
-                : enviando ? 'Arquivando…' : 'Confirmar arquivamento'}
-            </button>
-            <button type="button" onClick={() => setDecisao(undefined)} disabled={enviando}>Voltar</button>
-          </div>
-        </>
-      ) : (
-        <div className="acoes">
-          <button type="button" onClick={() => setDecisao('arquivar')}>Arquivar</button>
-          <button type="button" className="perigo" onClick={() => setDecisao('remover')}>Remover</button>
-        </div>
-      )}
-      {erro && <p className="erro" role="alert">{erro}</p>}
-    </li>
   )
 }
 

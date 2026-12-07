@@ -1,10 +1,11 @@
 import { ApiError } from '../../core/api/http.ts'
 
-export type Alvo = 'PERFIL' | 'PARTIDA' | 'CAMPEONATO' | 'TIME'
+export type Alvo = 'PERFIL' | 'PARTIDA' | 'CAMPEONATO' | 'TIME' | 'POST' | 'COMENTARIO'
 
 export type Autor = { nome: string | null; sobrenome: string | null; arroba: string | null; fotoUrl: string | null }
 
-export type Denuncia = { motivo: string; comentario: string | null; criadaEm: string }
+/** {@code contestacao}: o autor pediu revisão de uma decisão da equipe, e o comentário é o pedido dele. */
+export type Denuncia = { motivo: string; comentario: string | null; criadaEm: string; contestacao: boolean }
 
 export type Cartao = {
   alvo: Alvo
@@ -15,14 +16,26 @@ export type Cartao = {
   denuncias: Denuncia[]
 }
 
-export type Decisao = 'arquivar' | 'remover'
+export type Decisao = 'arquivar' | 'sensivel' | 'reduzir' | 'remover' | 'desfazer'
+
+/** O mesmo limite do backend (DenunciaService): com 3 denúncias abertas, o post sai do feed até a decisão. */
+const DENUNCIAS_PARA_SAIR_DO_FEED = 3
+
+export const AJUDA_FORA_DO_FEED = '3 denúncias: o post saiu do feed até a decisão. Arquivar devolve.'
 
 /** O mesmo limite de alvos por vez do backend (ModeracaoService). */
 export const ALVOS_POR_VEZ = 50
 
 export const SEM_SERVIDOR = 'Não deu pra falar com o servidor. Confere a conexão e tenta de novo.'
 
-const ALVOS: Record<Alvo, string> = { PERFIL: 'Perfil', PARTIDA: 'Partida', CAMPEONATO: 'Campeonato', TIME: 'Time' }
+const ALVOS: Record<Alvo, string> = {
+  PERFIL: 'Perfil',
+  PARTIDA: 'Partida',
+  CAMPEONATO: 'Campeonato',
+  TIME: 'Time',
+  POST: 'Post',
+  COMENTARIO: 'Comentário',
+}
 
 const MOTIVOS: Record<string, string> = {
   OFENSA: 'Ofensa ou assédio',
@@ -45,6 +58,8 @@ const CAMPOS: Record<string, string> = {
   pagamento: 'Pagamento',
   regulamento: 'Regulamento',
   campeonato: 'Campeonato',
+  legenda: 'Legenda',
+  texto: 'Comentário',
 }
 
 const REMOVER: Record<Alvo, string> = {
@@ -56,6 +71,29 @@ const REMOVER: Record<Alvo, string> = {
     'Se o campeonato está em inscrições ou em andamento, ele é cancelado, as quadras dos jogos futuros são liberadas ' +
     'e todos são avisados. Se já terminou, o nome e o local viram "removido pela equipe" e o regulamento sai.',
   TIME: 'Nas inscrições, o time sai do campeonato. Depois do sorteio, o nome vira "Time" com um número.',
+  POST:
+    'O post e as fotos são apagados, e o autor recebe uma advertência. Três advertências em 90 dias suspendem a ' +
+    'conta por 7 dias.',
+  COMENTARIO: 'O comentário é apagado do post.',
+}
+
+const CONFIRMACOES: Record<Exclude<Decisao, 'remover'>, string> = {
+  arquivar: 'As denúncias saem da fila e nada muda no conteúdo.',
+  sensivel:
+    'O post ganha o rótulo de conteúdo sensível, fica fora do feed e aparece coberto no perfil, com "Ver mesmo ' +
+    'assim".',
+  reduzir: 'O post continua no perfil, mas fica fora do feed de vez.',
+  desfazer:
+    'O post volta a ser como antes da decisão e a advertência do autor, se houver, sai. Um post removido não volta: ' +
+    'só a advertência sai.',
+}
+
+const ROTULOS: Record<Decisao, { botao: string; confirmar: string; enviando: string }> = {
+  arquivar: { botao: 'Arquivar', confirmar: 'Confirmar arquivamento', enviando: 'Arquivando…' },
+  sensivel: { botao: 'Marcar sensível', confirmar: 'Confirmar: marcar sensível', enviando: 'Marcando…' },
+  reduzir: { botao: 'Reduzir', confirmar: 'Confirmar: reduzir', enviando: 'Reduzindo…' },
+  remover: { botao: 'Remover', confirmar: 'Confirmar remoção', enviando: 'Removendo…' },
+  desfazer: { botao: 'Desfazer decisão', confirmar: 'Confirmar: desfazer decisão', enviando: 'Desfazendo…' },
 }
 
 const texto = (valor: unknown): string | null => (typeof valor === 'string' ? valor : null)
@@ -76,7 +114,9 @@ function lerCartao(item: unknown): Cartao | null {
     const denuncia = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>
     const motivo = texto(denuncia.motivo)
     const criadaEm = texto(denuncia.criadaEm)
-    if (motivo && criadaEm) denuncias.push({ motivo, comentario: texto(denuncia.comentario), criadaEm })
+    if (motivo && criadaEm) {
+      denuncias.push({ motivo, comentario: texto(denuncia.comentario), criadaEm, contestacao: denuncia.contestacao === true })
+    }
   }
   return {
     alvo: alvo as Alvo,
@@ -154,8 +194,70 @@ export function quando(instante: string): string {
 }
 
 export function textoDaConfirmacao(decisao: Decisao, alvo: Alvo): string {
-  if (decisao === 'arquivar') return 'As denúncias saem da fila e nada muda no conteúdo.'
-  return REMOVER[alvo]
+  return decisao === 'remover' ? REMOVER[alvo] : CONFIRMACOES[decisao]
+}
+
+export function rotuloDaDecisao(decisao: Decisao): string {
+  return ROTULOS[decisao].botao
+}
+
+export function rotuloDoConfirmar(decisao: Decisao, enviando: boolean): string {
+  return enviando ? ROTULOS[decisao].enviando : ROTULOS[decisao].confirmar
+}
+
+export function ehContestacao(cartao: Cartao): boolean {
+  return cartao.denuncias.some((d) => d.contestacao)
+}
+
+/** As denúncias que não são o pedido de revisão do autor. */
+export function denunciasNovas(cartao: Cartao): Denuncia[] {
+  return cartao.denuncias.filter((d) => !d.contestacao)
+}
+
+/**
+ * Manter a decisão contestada é arquivar: o backend não tem ação própria para isso. Se o post contestado recebeu
+ * denúncias novas, a equipe também pode decidir sobre elas.
+ */
+export function decisoesDoCartao(cartao: Cartao): Decisao[] {
+  const contestacao = ehContestacao(cartao)
+  if (contestacao && denunciasNovas(cartao).length === 0) return ['arquivar', 'desfazer']
+  const decisoes: Decisao[] =
+    cartao.alvo === 'POST' ? ['arquivar', 'sensivel', 'reduzir', 'remover'] : ['arquivar', 'remover']
+  return contestacao ? [...decisoes, 'desfazer'] : decisoes
+}
+
+/** As contestações vão para uma seção própria no topo: têm prazo e mexem na advertência do autor. */
+export function separarFila(cartoes: Cartao[]): { contestacoes: Cartao[]; denuncias: Cartao[] } {
+  return {
+    contestacoes: cartoes.filter(ehContestacao),
+    denuncias: cartoes.filter((c) => !ehContestacao(c)),
+  }
+}
+
+export function tituloDasContestacoes(contestacoes: Cartao[]): string {
+  return `Contestações (${contestacoes.length})`
+}
+
+export function pedidoDaContestacao(cartao: Cartao): string | null {
+  return cartao.denuncias.find((d) => d.contestacao)?.comentario?.trim() || null
+}
+
+export function foraDoFeed(cartao: Cartao): boolean {
+  if (cartao.alvo !== 'POST') return false
+  return denunciasNovas(cartao).length >= DENUNCIAS_PARA_SAIR_DO_FEED
+}
+
+export function etiquetasDoCartao(cartao: Cartao): string[] {
+  const etiquetas = [tipoDoAlvo(cartao.alvo).toUpperCase()]
+  if (foraDoFeed(cartao)) etiquetas.push('FORA DO FEED')
+  if (ehContestacao(cartao)) etiquetas.push('CONTESTAÇÃO')
+  return etiquetas
+}
+
+/** A fila manda só a primeira foto do post (a cópia guarda uma). */
+export function fotosDoPost(copia: Record<string, string | null>): { url: string; alt: string }[] {
+  const fotos = [fotoDaCopia(copia)].filter((f): f is string => f !== null)
+  return fotos.map((url, i) => ({ url, alt: `Foto ${i + 1} de ${fotos.length} do post` }))
 }
 
 export function mensagemDoErro(e: unknown): string {
