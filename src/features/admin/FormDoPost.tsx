@@ -278,7 +278,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               <p className="aj">Entra no topo da Resenha, uma vez por pessoa.</p>
               {geral && <p className="erro" role="alert">{geral}</p>}
               <div className="pf-b">
-                {post && <button type="button" className="bt" disabled={ocupado} onClick={aoCancelar}>Cancelar</button>}
+                <button type="button" className="bt" disabled={ocupado} onClick={aoCancelar}>Cancelar</button>
                 {podeTirar && (
                   <button type="button" className="bt vm" disabled={ocupado} onClick={() => setConfirmarTirada(true)}>
                     {post?.situacao === 'RASCUNHO' ? 'Apagar rascunho' : 'Tirar do ar'}

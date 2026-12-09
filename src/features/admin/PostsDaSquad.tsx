@@ -46,6 +46,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
   const [versao, setVersao] = useState(0)
   const [resultado, setResultado] = useState<Resultado>()
   const [editando, setEditando] = useState<PostNaLista | null>(null)
+  const [formAberto, setFormAberto] = useState(false)
   const [chaveDoForm, setChaveDoForm] = useState(0)
   const [aviso, setAviso] = useState<string>()
   const formRef = useRef<HTMLElement>(null)
@@ -85,10 +86,11 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
 
   function abrirForm(post: PostNaLista | null) {
     // "Novo post" com um post novo já começado só rola até o formulário, sem apagar o que foi digitado.
-    if (post !== null || editando !== null) {
+    if (!formAberto || post !== null || editando !== null) {
       setEditando(post)
       setChaveDoForm((k) => k + 1)
     }
+    setFormAberto(true)
     setAviso(undefined)
     requestAnimationFrame(() => {
       formRef.current?.scrollIntoView({ block: 'start' })
@@ -96,11 +98,15 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
     })
   }
 
-  // Depois de salvar ou tirar do ar: o formulário volta a ser um post novo e a lista recarrega na mesma página.
+  function fecharForm() {
+    setFormAberto(false)
+    setEditando(null)
+  }
+
+  // Depois de salvar ou tirar do ar: o formulário fecha e a lista recarrega na mesma página.
   function aoSalvo(mensagem: string) {
     setAviso(mensagem)
-    setEditando(null)
-    setChaveDoForm((k) => k + 1)
+    fecharForm()
     setVersao((v) => v + 1)
     aoMudar()
   }
@@ -116,7 +122,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
           <Icone nome="mais" /> Novo post
         </button>
       </div>
-      <div className="pds">
+      <div className={formAberto ? 'pds' : 'pds so-lista'}>
         <section className="pds-lista" aria-label="Posts">
           <div className="pds-filtros">
             <div className="abas" role="group" aria-label="Situação">
@@ -160,7 +166,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
             <Paginacao pagina={pagina} paginas={paginas} faixa={`${faixaDaPagina(pagina, tamanho, dados.total)} · mais recentes primeiro`} irPara={setPagina} />
           )}
         </section>
-        <FormDoPost key={chaveDoForm} ref={formRef} post={editando} aoSalvo={aoSalvo} aoCancelar={() => abrirForm(null)} />
+        {formAberto && <FormDoPost key={chaveDoForm} ref={formRef} post={editando} aoSalvo={aoSalvo} aoCancelar={fecharForm} />}
       </div>
     </>
   )
@@ -187,12 +193,13 @@ function Lista({ dados, erro, carregando, busca, editando, aoEditar, aoTentar }:
     )
   }
   if (!dados) return <p className="cx estado" role="status">Carregando os posts…</p>
-  if (dados.itens.length === 0 && !carregando) {
+  // Vazio continua vazio enquanto a próxima aba carrega: sem piscar uma tabela só com o cabeçalho.
+  if (dados.itens.length === 0) {
     return (
-      <div className="cx vazio-vg">
+      <div className="cx vazio-vg" aria-busy={carregando}>
         <div className="ok-g"><Icone nome="feed" /></div>
         <h2>{busca ? 'Nada achado' : 'Nenhum post aqui'}</h2>
-        <p>{busca ? `Nenhum post com “${busca}” no título ou no texto.` : 'Crie um post no formulário abaixo. O post entra no topo da Resenha, uma vez por pessoa.'}</p>
+        <p>{busca ? `Nenhum post com “${busca}” no título ou no texto.` : 'Crie um no botão Novo post. O post entra no topo da Resenha, uma vez por pessoa.'}</p>
       </div>
     )
   }
