@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { navegar, useCaminho } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
 import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
@@ -18,6 +18,10 @@ import { destinoDaVolta, nomeDaTela, rotaDoAdmin, type Rota } from './rotas.ts'
 import { VisaoGeral } from './VisaoGeral'
 import './admin.css'
 import './atendimento.css'
+
+// Os campeonatos são a maior parte do painel e só a equipe abre: vêm sob demanda, fora do pacote da landing.
+const Campeonatos = lazy(() => import('./ListaDeCampeonatos').then((m) => ({ default: m.Campeonatos })))
+const Campeonato = lazy(() => import('./Campeonato').then((m) => ({ default: m.Campeonato })))
 
 /** A sessão só vale no painel depois do código; sem a marca de que entrou, começa pela entrada. */
 function euNaSessao(): Eu | null {
@@ -93,7 +97,7 @@ export function Admin() {
 
   if (!eu) return <Entrar voltaPara={volta ? nomeDaTela(volta) : null} aoEntrar={aoEntrar} />
 
-  const ativo = rota.tela === 'outra' ? rota.menu : rota.tela === 'kit' ? 'kits' : rota.tela
+  const ativo = rota.tela === 'outra' ? rota.menu : rota.tela === 'kit' ? 'kits' : rota.tela === 'campeonato' ? 'campeonatos' : rota.tela
   return (
     <div className="adm">
       <Lateral
@@ -105,13 +109,15 @@ export function Admin() {
         aoSair={() => void encerrar()}
       />
       <main className={rota.tela === 'atendimento' ? 'mn mn-at' : 'mn'}>
-        <Tela
-          rota={rota}
-          eu={eu}
-          resumo={resumo}
-          erroDoResumo={erroDoResumo}
-          recarregar={() => setVersao((v) => v + 1)}
-        />
+        <Suspense fallback={<p className="cx estado" role="status">Carregando…</p>}>
+          <Tela
+            rota={rota}
+            eu={eu}
+            resumo={resumo}
+            erroDoResumo={erroDoResumo}
+            recarregar={() => setVersao((v) => v + 1)}
+          />
+        </Suspense>
       </main>
     </div>
   )
@@ -131,6 +137,10 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
       return <Kits />
     case 'kit':
       return <Kit key={rota.id ?? 'novo'} id={rota.id} />
+    case 'campeonatos':
+      return <Campeonatos key={rota.busca ?? ''} eu={eu} buscaInicial={rota.busca} />
+    case 'campeonato':
+      return <Campeonato key={rota.id ?? 'novo'} eu={eu} id={rota.id} aba={rota.aba} sub={rota.sub} jogo={rota.jogo} />
     case 'posts-da-squad':
       return <PostsDaSquad aoMudar={recarregar} />
     case 'atendimento':

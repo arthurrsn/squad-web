@@ -3,6 +3,7 @@ import { buscarPosts } from './api.ts'
 import { erroDaTela } from './erros.ts'
 import { FormDoPost } from './FormDoPost'
 import { Icone } from './Icone'
+import { Paginacao } from './Paginacao'
 import {
   ABAS,
   contagemDaAba,
@@ -11,7 +12,6 @@ import {
   lerPagina,
   numerosDoPost,
   paginaNoNovoTamanho,
-  paginasVisiveis,
   periodoDoPost,
   publicoDoPost,
   ROXO,
@@ -157,7 +157,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
             aoTentar={() => setVersao((v) => v + 1)}
           />
           {dados && dados.total > 0 && (
-            <Paginacao pagina={pagina} paginas={paginas} faixa={faixaDaPagina(pagina, tamanho, dados.total)} irPara={setPagina} />
+            <Paginacao pagina={pagina} paginas={paginas} faixa={`${faixaDaPagina(pagina, tamanho, dados.total)} · mais recentes primeiro`} irPara={setPagina} />
           )}
         </section>
         <FormDoPost key={chaveDoForm} ref={formRef} post={editando} aoSalvo={aoSalvo} aoCancelar={() => abrirForm(null)} />
@@ -227,29 +227,5 @@ function Lista({ dados, erro, carregando, busca, editando, aoEditar, aoTentar }:
         })}
       </ul>
     </div>
-  )
-}
-
-type PaginacaoProps = { pagina: number; paginas: number; faixa: string; irPara: (n: number) => void }
-
-function Paginacao({ pagina, paginas, faixa, irPara }: PaginacaoProps) {
-  return (
-    <nav className="pag" aria-label="Páginas">
-      <span className="pag-f">{faixa} · mais recentes primeiro</span>
-      <button type="button" className="pag-b" disabled={pagina <= 1} onClick={() => irPara(pagina - 1)} aria-label="Página anterior">‹</button>
-      <span className="pag-n">
-        {paginasVisiveis(pagina, paginas).map((n, i) =>
-          n === '…' ? (
-            <span key={`r${i}`} className="pag-r" aria-hidden="true">…</span>
-          ) : (
-            <button key={n} type="button" className="pag-b" aria-current={n === pagina ? 'page' : undefined} onClick={() => irPara(n)}>
-              {n}
-            </button>
-          ),
-        )}
-      </span>
-      <span className="pag-cel">Página {pagina} de {paginas}</span>
-      <button type="button" className="pag-b" disabled={pagina >= paginas} onClick={() => irPara(pagina + 1)} aria-label="Próxima página">›</button>
-    </nav>
   )
 }

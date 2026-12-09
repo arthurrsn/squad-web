@@ -197,3 +197,75 @@ export async function enviarArquivo(destino: string, arquivo: File): Promise<voi
 
 /** As partidas abertas do app, para escolher o destino do botão do post. */
 export const buscarPartidas = (sinal?: AbortSignal) => get<unknown>('/partidas', sinal)
+
+// ---------- campeonatos da Squad ----------
+
+export type FiltroDosCampeonatos = { situacao: string | null; busca: string; pagina: number; tamanho: number }
+
+export function buscarCampeonatos(f: FiltroDosCampeonatos, sinal?: AbortSignal) {
+  const q = new URLSearchParams({ pagina: String(f.pagina), tamanho: String(f.tamanho) })
+  if (f.situacao) q.set('situacao', f.situacao)
+  if (f.busca.trim()) q.set('busca', f.busca.trim())
+  return get<unknown>(`/admin/campeonatos?${q}`, sinal)
+}
+
+const camp = (id: string, resto = '') => `/admin/campeonatos/${encodeURIComponent(id)}${resto}`
+
+export const buscarCampeonato = (id: string, sinal?: AbortSignal) => get<unknown>(camp(id), sinal)
+
+export const criarCampeonato = (corpo: unknown) => post<unknown>('/admin/campeonatos', corpo)
+
+export const salvarDados = (id: string, corpo: unknown) => put<unknown>(camp(id, '/dados'), corpo)
+
+export const salvarArte = (id: string, corpo: unknown) => put<unknown>(camp(id, '/arte'), corpo)
+
+export const salvarPremio = (id: string, corpo: unknown) => put<unknown>(camp(id, '/premio'), corpo)
+
+export const liberarPremio = (id: string) => post<unknown>(camp(id, '/premio/liberacao'), {})
+
+export const salvarFeed = (id: string, corpo: unknown) => put<unknown>(camp(id, '/feed'), corpo)
+
+export const mandarMelhoresMomentos = (id: string) => post<unknown>(camp(id, '/feed/melhores-momentos/envio'), {})
+
+export const publicarCampeonato = (id: string) => post<unknown>(camp(id, '/publicacao'), {})
+
+export const duplicarCampeonato = (id: string, nome: string, duplicarKits: boolean) =>
+  post<unknown>(camp(id, '/duplicacao'), { nome, duplicarKits })
+
+export const cancelarCampeonato = (id: string, motivo: string, mensagem: string) =>
+  post<unknown>(camp(id, '/cancelamento'), { motivo, mensagem })
+
+export const buscarPendencias = (id: string, sinal?: AbortSignal) => get<unknown>(camp(id, '/pendencias'), sinal)
+
+export const buscarQuadras = (busca: string, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/quadras?busca=${encodeURIComponent(busca)}`, sinal)
+
+/** A busca de endereços do app; a sessão liga as buscas de uma digitação (BuscaDeLugares). */
+export const buscarLugares = (q: string, sessao: string, sinal?: AbortSignal) =>
+  get<unknown>(`/lugares?q=${encodeURIComponent(q)}&sessao=${encodeURIComponent(sessao)}`, sinal)
+
+// Organizar usa as rotas do organizador: no campeonato oficial, a equipe passa como organizadora.
+const org = (id: string, resto = '') => `/campeonatos/${encodeURIComponent(id)}${resto}`
+const timeDo = (id: string, timeId: string, resto = '') => org(id, `/times/${encodeURIComponent(timeId)}${resto}`)
+const jogoDo = (id: string, jogoId: string, resto = '') => org(id, `/jogos/${encodeURIComponent(jogoId)}${resto}`)
+
+export const buscarDetalhe = (id: string, sinal?: AbortSignal) => get<unknown>(org(id), sinal)
+
+export const buscarElenco = (id: string, timeId: string, sinal?: AbortSignal) => get<unknown>(timeDo(id, timeId), sinal)
+
+export const aceitarTime = (id: string, timeId: string) => post<unknown>(timeDo(id, timeId, '/aceite'), {})
+
+export const recusarTime = (id: string, timeId: string, motivo: string, mensagem: string, podeTentarDeNovo: boolean) =>
+  post<unknown>(timeDo(id, timeId, '/recusa'), { motivo, mensagem, podeTentarDeNovo })
+
+export const tirarTime = (id: string, timeId: string) => del(timeDo(id, timeId))
+
+export const previaDoSorteio = (id: string) => get<unknown>(org(id, '/inicio/previa'))
+
+export const confirmarSorteio = (id: string, semente: number) => post<unknown>(org(id, '/inicio'), { semente })
+
+export const marcarJogo = (id: string, jogoId: string, inicio: string | null, localNome: string | null) =>
+  put<unknown>(jogoDo(id, jogoId), { inicio, localNome })
+
+export const lancarResultado = (id: string, jogoId: string, corpo: unknown) =>
+  put<unknown>(jogoDo(id, jogoId, '/resultado'), corpo)

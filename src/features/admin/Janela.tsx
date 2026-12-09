@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
-type Props = { titulo: string; aoFechar: () => void; ocupado?: boolean; children: ReactNode }
+type Props = { titulo: string; aoFechar: () => void; ocupado?: boolean; lado?: boolean; children: ReactNode }
 
-/** Janela de confirmação: o <dialog> do navegador prende o foco e fecha no Esc. No celular abre de baixo para cima. */
-export function Janela({ titulo, aoFechar, ocupado, children }: Props) {
+/**
+ * Janela de confirmação: o <dialog> do navegador prende o foco e fecha no Esc. No celular abre de baixo para cima.
+ * Com {@code lado}, abre como painel na lateral direita (lançar resultado).
+ */
+export function Janela({ titulo, aoFechar, ocupado, lado, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
 
@@ -16,7 +19,7 @@ export function Janela({ titulo, aoFechar, ocupado, children }: Props) {
   return (
     <dialog
       ref={ref}
-      className="jan"
+      className={lado ? 'jan lado' : 'jan'}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault()

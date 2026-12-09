@@ -8,9 +8,16 @@ export type Eu = {
   nome: string | null
   nivel: Nivel
   podeMexerNaEquipe: boolean
+  podeCriarCampeonato: boolean
 }
 
-export type Entrada = { emailMascarado: string | null; reenviarEm: string | null; nivel: Nivel; podeMexerNaEquipe: boolean }
+export type Entrada = {
+  emailMascarado: string | null
+  reenviarEm: string | null
+  nivel: Nivel
+  podeMexerNaEquipe: boolean
+  podeCriarCampeonato: boolean
+}
 
 const CHAVE = 'squad.painel'
 
@@ -36,6 +43,7 @@ export function lerEntrada(corpo: unknown): Entrada | null {
     reenviarEm: texto(e.reenviarEm),
     nivel: e.nivel,
     podeMexerNaEquipe: pode?.mexerNaEquipe === true,
+    podeCriarCampeonato: pode?.criarCampeonato === true,
   }
 }
 
@@ -48,6 +56,7 @@ export function montarEu(entrada: Entrada, perfil: unknown): Eu {
     nome: nome || null,
     nivel: entrada.nivel,
     podeMexerNaEquipe: entrada.podeMexerNaEquipe,
+    podeCriarCampeonato: entrada.podeCriarCampeonato,
   }
 }
 
@@ -61,6 +70,7 @@ export function lerEu(guardado: string | null): Eu | null {
       nome: texto(e.nome),
       nivel: e.nivel,
       podeMexerNaEquipe: e.podeMexerNaEquipe === true,
+      podeCriarCampeonato: e.podeCriarCampeonato === true,
     }
   } catch {
     return null

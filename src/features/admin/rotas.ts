@@ -9,10 +9,32 @@ export type Rota =
   | { tela: 'kits' }
   | { tela: 'kit'; id: string | null }
   | ({ tela: 'atendimento'; id: string | null } & Filtro)
+  | { tela: 'campeonatos'; busca: string | null }
+  | { tela: 'campeonato'; id: string | null; aba: AbaDoCampeonato; sub: SubDeOrganizar; jogo: string | null }
   | { tela: 'outra'; menu: string | null }
 
-/** As telas dos outros pedaços do painel (campeonatos): o menu marca, a tela é delas. */
-const OUTRAS = ['campeonatos']
+export type AbaDoCampeonato = 'dados' | 'arte' | 'premio' | 'feed' | 'organizar'
+export type SubDeOrganizar = 'agora' | 'jogos' | 'tabela' | 'times'
+
+const ABAS: AbaDoCampeonato[] = ['dados', 'arte', 'premio', 'feed', 'organizar']
+const SUBS: SubDeOrganizar[] = ['agora', 'jogos', 'tabela', 'times']
+
+/** /admin/campeonatos/{id}/{aba}/{sub}, como a Visão geral já linka ("/admin/campeonatos/k1/organizar?jogo=j1"). */
+function rotaDoCampeonato(partes: string[], q: URLSearchParams): Rota {
+  const [, id, abaLida, subLida] = partes
+  const aba = ABAS.find((a) => a === abaLida)
+  const sub = SUBS.find((s) => s === subLida) ?? 'agora'
+  if (partes.length > 2 && !aba) return { tela: 'outra', menu: null }
+  // O campeonato novo só tem Dados até o primeiro salvar.
+  if (id === 'novo') return { tela: 'campeonato', id: null, aba: 'dados', sub: 'agora', jogo: null }
+  return { tela: 'campeonato', id, aba: aba ?? 'dados', sub, jogo: q.get('jogo') }
+}
+
+export function linkDaAba(id: string, aba: AbaDoCampeonato, sub?: SubDeOrganizar): string {
+  const base = `/admin/campeonatos/${encodeURIComponent(id)}`
+  if (aba === 'dados') return base
+  return sub && sub !== 'agora' ? `${base}/${aba}/${sub}` : `${base}/${aba}`
+}
 
 function filtroDoAtendimento(q: URLSearchParams): Filtro {
   const situacao = q.get('situacao')
@@ -37,7 +59,9 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (a === 'kits' && partes.length === 1) return { tela: 'kits' }
   if (a === 'kits' && partes.length === 2) return { tela: 'kit', id: b === 'novo' ? null : b }
   if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
-  return { tela: 'outra', menu: OUTRAS.includes(a) ? a : null }
+  if (a === 'campeonatos' && partes.length === 1) return { tela: 'campeonatos', busca: q.get('busca')?.trim() || null }
+  if (a === 'campeonatos' && partes.length <= 4) return rotaDoCampeonato(partes, q)
+  return { tela: 'outra', menu: null }
 }
 
 /** O nome da tela no aviso de sessão vencida ("você volta para Contas"). */
@@ -57,6 +81,9 @@ export function nomeDaTela(endereco: string): string {
       return 'Posts da Squad'
     case 'atendimento':
       return 'Atendimento'
+    case 'campeonatos':
+    case 'campeonato':
+      return 'Campeonatos'
     default:
       return 'a tela onde estava'
   }

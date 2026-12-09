@@ -19,9 +19,9 @@ import {
   type Ficha,
 } from './regrasDaConta.ts'
 
-const DONO: Eu = { userId: 'eu-dono', nome: 'Arthur', nivel: 'DONO', podeMexerNaEquipe: true }
-const ADMIN: Eu = { userId: 'eu-admin', nome: 'Davi', nivel: 'ADMIN', podeMexerNaEquipe: true }
-const MEMBRO: Eu = { userId: 'eu-membro', nome: 'Marcos', nivel: 'MEMBRO_EQUIPE', podeMexerNaEquipe: false }
+const DONO: Eu = { userId: 'eu-dono', nome: 'Arthur', nivel: 'DONO', podeMexerNaEquipe: true, podeCriarCampeonato: true }
+const ADMIN: Eu = { userId: 'eu-admin', nome: 'Davi', nivel: 'ADMIN', podeMexerNaEquipe: true, podeCriarCampeonato: true }
+const MEMBRO: Eu = { userId: 'eu-membro', nome: 'Marcos', nivel: 'MEMBRO_EQUIPE', podeMexerNaEquipe: false, podeCriarCampeonato: false }
 
 const base = {
   userId: 'u1',
