@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type Ref } from 'react'
-import { criarPost, editarPost, pedirEnvioDaArte, subirArquivo, tirarPostDoAr } from './api.ts'
+import { criarPost, editarPost, excluirPost, pedirEnvioDaArte, subirArquivo, tirarPostDoAr } from './api.ts'
 import { DestinoDoBotao } from './DestinoDoBotao'
 import { erroDaTela } from './erros.ts'
 import { Icone } from './Icone'
@@ -32,9 +32,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
   const [f, setF] = useState<Form>(() => (post ? formDoPost(post) : { ...formVazio(), inicio: diaDoCampo(new Date().toISOString()) }))
   const [erros, setErros] = useState<Erros>({})
   const [geral, setGeral] = useState<string>()
-  const [salvando, setSalvando] = useState<'rascunho' | 'publicar' | 'tirar' | null>(null)
+  const [salvando, setSalvando] = useState<'rascunho' | 'publicar' | 'tirar' | 'excluir' | null>(null)
   const [enviandoArte, setEnviandoArte] = useState(false)
   const [confirmarTirada, setConfirmarTirada] = useState(false)
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false)
   const muda = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }))
   const publicado = post !== null && post.situacao !== 'RASCUNHO'
   // Terminado (tirado ou com o fim passado): salvar publicado coloca no ar de novo, se o período estiver certo.
@@ -116,12 +117,27 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
     }
   }
 
+  async function excluir() {
+    if (!post) return
+    setSalvando('excluir')
+    try {
+      await excluirPost(post.id)
+      aoSalvo('Post excluído.')
+    } catch (e) {
+      setGeral(erroDaTela(e))
+      setSalvando(null)
+      setConfirmarExclusao(false)
+    }
+  }
+
   const campo = (nome: string) => ({
     'aria-invalid': erros[nome] ? true : undefined,
     'aria-describedby': `${id}-${nome}-aj`,
   })
   const erroDe = (nome: string) => erros[nome] && <p className="erro">{erros[nome]}</p>
   const podeTirar = post !== null && post.situacao !== 'TERMINADO'
+  // O rascunho já tem o Apagar; o post de momento do campeonato só sai do ar (apagado, o momento sairia de novo).
+  const podeExcluir = post !== null && post.situacao !== 'RASCUNHO' && post.origem !== 'CAMPEONATO'
   const tituloDaTirada = post?.situacao === 'RASCUNHO' ? 'Apagar o rascunho?' : 'Tirar do ar?'
 
   return (
@@ -294,6 +310,9 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
                     {post?.situacao === 'RASCUNHO' ? 'Apagar rascunho' : 'Tirar do ar'}
                   </button>
                 )}
+                {podeExcluir && (
+                  <button type="button" className="bt vm" disabled={ocupado} onClick={() => setConfirmarExclusao(true)}>Excluir</button>
+                )}
                 {!publicado && (
                   <button type="button" className="bt" disabled={ocupado} onClick={() => void salvar(false)}>
                     {salvando === 'rascunho' ? 'Salvando…' : 'Salvar rascunho'}
@@ -315,6 +334,17 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
         )}
       </section>
       <PreviaDoPost f={f} />
+      {confirmarExclusao && post && (
+        <Janela titulo="Excluir o post?" aoFechar={() => setConfirmarExclusao(false)} ocupado={salvando === 'excluir'}>
+          <p className="mt">“{post.titulo}” some do painel e do app de vez, com os números de visto e toque. Não dá para desfazer.</p>
+          <div className="mb">
+            <button type="button" className="bt" disabled={salvando === 'excluir'} onClick={() => setConfirmarExclusao(false)}>Cancelar</button>
+            <button type="button" className="bt vm pri" disabled={salvando === 'excluir'} onClick={() => void excluir()}>
+              {salvando === 'excluir' ? 'Excluindo…' : 'Excluir'}
+            </button>
+          </div>
+        </Janela>
+      )}
       {confirmarTirada && post && (
         <Janela titulo={tituloDaTirada} aoFechar={() => setConfirmarTirada(false)} ocupado={salvando === 'tirar'}>
           <p className="mt">

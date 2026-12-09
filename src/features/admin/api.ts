@@ -179,6 +179,8 @@ export const editarPost = (id: string, corpo: unknown) => put<void>(`/admin/post
 /** Rascunho se apaga; post agendado ou no ar sai do ar. */
 export const tirarPostDoAr = (id: string) => del(`/admin/posts-da-squad/${encodeURIComponent(id)}`)
 
+export const excluirPost = (id: string) => post<void>(`/admin/posts-da-squad/${encodeURIComponent(id)}/exclusao`, {})
+
 export const pedirEnvioDaArte = (tipo: string, tamanho: number) =>
   post<unknown>('/admin/artes/envio', { tipo, tamanho, uso: 'POST' })
 
