@@ -107,6 +107,8 @@
 .adm .sw > button.mais { background: transparent; border: 1px dashed var(--painel-borda); color: var(--painel-texto); font: 600 20px var(--font-display); }
 .adm .sw > button.mais.on { border: 2px solid var(--painel-osso); }
 .adm .sw .hex { font: 700 10px var(--font-mono); color: var(--painel-texto-2); margin-left: 4px; }
+.adm .sw.rec { margin-top: 8px; }
+.adm .sw.rec > .rot { margin: 0 4px 0 0; }
 .adm .pop {
   position: absolute; top: 52px; left: 0; z-index: 7; width: 240px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
   background: var(--painel-caixa-2); border: 1px solid var(--painel-linha); border-radius: 12px; box-shadow: var(--painel-sombra-janela);

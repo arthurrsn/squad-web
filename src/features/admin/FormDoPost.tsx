@@ -18,6 +18,7 @@ import { errosDoServidor, formDoPost, formVazio, montarCorpo, type Erros, type F
 import { PreviaDoPost } from './PreviaDoPost'
 import { lerEnvio } from './regrasDosKits.ts'
 import { SeletorDeCor } from './SeletorDeCor'
+import { guardarDegrade } from './coresRecentes.ts'
 import { diaDoCampo } from './tempo.ts'
 
 type Props = { post: PostNaLista | null; aoSalvo: (mensagem: string) => void; aoCancelar: () => void; ref?: Ref<HTMLElement> }
@@ -91,6 +92,9 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
     try {
       if (post) await editarPost(post.id, montado.corpo)
       else await criarPost(montado.corpo)
+      // O degradê entra nas recentes quando o post é salvo, não a cada ajuste no meio do caminho.
+      if (f.botaoDegrade && f.comBotao) guardarDegrade(f.botaoDegrade)
+      if (f.degradeDaBorda) guardarDegrade(f.degradeDaBorda)
       aoSalvo(!publicar ? 'Rascunho salvo.' : terminado ? 'Post de volta no ar.' : publicado ? 'Post salvo.' : 'Post publicado.')
     } catch (e) {
       setErros(errosDoServidor(e))

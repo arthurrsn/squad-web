@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { guardarLisa, useRecentes } from './coresRecentes.ts'
 import { DEGRADE_MAX, fundoDe, lerHex, type Atalho, type Degrade } from './posts.ts'
 
 type Props = {
@@ -26,6 +27,9 @@ export function SeletorDeCor({ rotulo, atalhos, valor, aoMudar, degrade = null, 
   const [aberto, setAberto] = useState<number | null>(null)
   const lisa = degrade === null ? valor : null
   const outra = lisa !== null && !atalhos.some((a) => a.cor === lisa)
+  const recentes = useRecentes()
+  const degradesRecentes = aoMudarDegrade ? recentes.degrades : []
+  const textoDoDegrade = degrade && `${degrade.angulo}:${degrade.cores.join(',')}`
 
   function lisaEscolhida(c: string | null) {
     if (degrade) aoMudarDegrade?.(null)
@@ -108,6 +112,39 @@ export function SeletorDeCor({ rotulo, atalhos, valor, aoMudar, degrade = null, 
           <PopDeCor id={`${id}-pop`} rotulo={rotulo} inicial={lisa} aoUsar={lisaEscolhida} aoFechar={() => setAberto(null)} />
         )}
       </div>
+      {(recentes.lisas.length > 0 || degradesRecentes.length > 0) && (
+        <div className="sw rec" role="group" aria-label="Cores recentes">
+          <span className="rot">RECENTES</span>
+          {recentes.lisas.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={c === lisa ? 'on' : undefined}
+              style={{ background: c }}
+              aria-pressed={c === lisa}
+              aria-label={`Cor recente ${c}`}
+              onClick={() => lisaEscolhida(c)}
+            />
+          ))}
+          {degradesRecentes.map((d) => {
+            const k = `${d.angulo}:${d.cores.join(',')}`
+            return (
+              <button
+                key={k}
+                type="button"
+                className={k === textoDoDegrade ? 'on' : undefined}
+                style={{ background: fundoDe('', d) }}
+                aria-pressed={k === textoDoDegrade}
+                aria-label={`Degradê recente: ${d.cores.join(', ')}, ${d.angulo}°`}
+                onClick={() => {
+                  aoMudarDegrade?.(d)
+                  setAberto(null)
+                }}
+              />
+            )
+          })}
+        </div>
+      )}
       {degrade && aoMudarDegrade && (
         <div className="dg">
           <div className="dg-ver" style={{ background: fundoDe('', degrade) }} aria-hidden="true" />
@@ -175,6 +212,7 @@ function PopDeCor({ id, rotulo, inicial, aoUsar, aoFechar }: PopProps) {
       setErro('Use o formato #RRGGBB.')
       return
     }
+    guardarLisa(lida)
     aoUsar(lida)
   }
 
