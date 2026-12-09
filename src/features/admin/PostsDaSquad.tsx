@@ -213,7 +213,7 @@ function Lista({ dados, erro, carregando, busca, editando, aoEditar, aoTentar }:
         <span>PERÍODO</span>
         <span>VISTO</span>
         <span>TOQUES</span>
-        <span />
+        <span>STATUS</span>
       </div>
       <ul>
         {dados.itens.map((p) => {

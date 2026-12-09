@@ -11,7 +11,7 @@
 
 /* abas e busca */
 .adm .pds-filtros { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.adm .pds-filtros .busca { width: 220px; flex: none; }
+.adm .pds-filtros .busca { width: 280px; flex: none; }
 .adm .abas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .adm .abas button {
   flex: none; min-height: 44px; min-width: 0; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
