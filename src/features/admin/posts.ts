@@ -187,14 +187,6 @@ export function lerPagina(corpo: unknown): PaginaDePosts {
 export const contagemDaAba = (por: Contagem, situacao: SituacaoDoPost | null) =>
   situacao ? por[situacao] : SITUACOES.reduce((soma, s) => soma + por[s], 0)
 
-/** O link assinado de POST /admin/artes/envio. */
-export function lerEnvio(corpo: unknown): { chave: string; url: string } | null {
-  const c = objeto(corpo)
-  const chave = texto(c?.chave)
-  const destino = url(c?.url)
-  return chave && destino ? { chave, url: destino } : null
-}
-
 /**
  * A lista não devolve a chave da arte, só a URL pública (endereço do armazenamento + "/" + chave). Para editar sem
  * trocar a imagem, a chave sai do fim da URL; o backend confere de novo que ela é uma arte de post enviada.

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type Ref } from 'react'
-import { criarPost, editarPost, enviarArquivo, pedirEnvioDaArte, tirarPostDoAr } from './api.ts'
+import { criarPost, editarPost, pedirEnvioDaArte, subirArquivo, tirarPostDoAr } from './api.ts'
 import { DestinoDoBotao } from './DestinoDoBotao'
 import { erroDaTela } from './erros.ts'
 import { Icone } from './Icone'
@@ -10,13 +10,13 @@ import {
   ESPORTES,
   erroDaArte,
   LIMITES,
-  lerEnvio,
   PUBLICOS,
   TIPOS_DA_ARTE,
   type PostNaLista,
 } from './posts.ts'
 import { errosDoServidor, formDoPost, formVazio, montarCorpo, type Erros, type Form } from './corpoDoPost.ts'
 import { PreviaDoPost } from './PreviaDoPost'
+import { lerEnvio } from './regrasDosKits.ts'
 import { SeletorDeCor } from './SeletorDeCor'
 import { diaDoCampo } from './tempo.ts'
 
@@ -67,7 +67,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
       return
     }
     try {
-      await enviarArquivo(envio.url, arquivo)
+      await subirArquivo(envio, arquivo)
     } catch {
       falhou(FALHA_NO_ENVIO)
       return

@@ -11,7 +11,6 @@ import {
   etiquetaDoPost,
   faixaDaPagina,
   filtrarPartidas,
-  lerEnvio,
   lerHex,
   lerPagina,
   lerPartidas,
@@ -268,12 +267,10 @@ test('o texto do botão na prévia fica escuro ou claro sozinho', () => {
   assert.equal(textoSobre('#1D4ED8'), '#FFFFFF')
 })
 
-test('arte: só JPG ou PNG até 2 MB; o link assinado precisa vir completo', () => {
+test('arte: só JPG ou PNG até 2 MB', () => {
   assert.equal(erroDaArte({ type: 'image/png', size: 2_000_000 }), null)
   assert.equal(erroDaArte({ type: 'image/gif', size: 10 }), 'Use uma imagem JPG ou PNG.')
   assert.ok(erroDaArte({ type: 'image/jpeg', size: 2_000_001 }))
-  assert.deepEqual(lerEnvio({ chave: 'artes/post/a.png', url: 'https://s3/x?assinado', expiraEm: 'x' }), { chave: 'artes/post/a.png', url: 'https://s3/x?assinado' })
-  assert.equal(lerEnvio({ chave: 'a', url: 'ftp://x' }), null)
 })
 
 test('erros do servidor vão para o campo certo', () => {

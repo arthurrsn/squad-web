@@ -1,4 +1,4 @@
-import { ApiError, del, get, post, put } from '../../core/api/http.ts'
+import { del, get, post, put } from '../../core/api/http.ts'
 import type { Assunto, Filtro } from './regrasDoChamado.ts'
 import type { Alvo, Decisao } from './fila.ts'
 import type { Envio } from './regrasDosKits.ts'
@@ -182,18 +182,6 @@ export const tirarPostDoAr = (id: string) => del(`/admin/posts-da-squad/${encode
 export const pedirEnvioDaArte = (tipo: string, tamanho: number) =>
   post<unknown>('/admin/artes/envio', { tipo, tamanho, uso: 'POST' })
 
-const ENVIO_MS = 60_000
-
-/** O PUT direto no link assinado do armazenamento: o tipo precisa ser o mesmo que foi assinado. */
-export async function enviarArquivo(destino: string, arquivo: File): Promise<void> {
-  const res = await fetch(destino, {
-    method: 'PUT',
-    headers: { 'Content-Type': arquivo.type },
-    body: arquivo,
-    signal: AbortSignal.timeout(ENVIO_MS),
-  })
-  if (!res.ok) throw new ApiError(res.status, null)
-}
 
 /** As partidas abertas do app, para escolher o destino do botão do post. */
 export const buscarPartidas = (sinal?: AbortSignal) => get<unknown>('/partidas', sinal)
