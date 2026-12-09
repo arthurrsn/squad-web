@@ -91,8 +91,8 @@ export function BlocoContestacao({ cartao }: { cartao: Cartao }) {
   return (
     <section className="contestacao">
       {original && <p className="ajuda">Denúncia original: {rotuloDoMotivo(original.motivo)}</p>}
-      <span className="etiqueta">PEDIDO DO AUTOR</span>
-      {pedido ? <blockquote className="citacao">{pedido}</blockquote> : <p>O autor não escreveu um pedido.</p>}
+      <span className="tag az">PEDIDO DE REVISÃO</span>
+      {pedido ? <blockquote className="citacao">{pedido}</blockquote> : <p>Quem postou não escreveu um pedido.</p>}
     </section>
   )
 }

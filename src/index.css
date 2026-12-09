@@ -13,6 +13,21 @@
   font-display: swap;
 }
 
+/* O painel da equipe (/admin): títulos e etiquetas do desenho aprovado em 2026-12-08, recortados para o latim. */
+@font-face {
+  font-family: 'Big Shoulders Display';
+  src: url('./assets/fontes/BigShouldersDisplay.woff') format('woff');
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('./assets/fontes/SpaceMono-Bold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
 /* Tokens do design system (squad-wiki/design/design-system.md), com os mesmos
    valores do app (squad-mobile/lib/core/theme/tema.dart). */
 :root {
@@ -33,6 +48,33 @@
   --radius-md: 8px;
   --font-display: 'Sora', system-ui, sans-serif;
   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Painel da equipe: sempre escuro, como o desenho (design-lab/painel-web). */
+  --font-grito: 'Big Shoulders Display', 'Sora', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --painel-fundo: #0e0f0c;
+  --painel-lateral: #0a0b08;
+  --painel-caixa: #141510;
+  --painel-caixa-2: #1b1c16;
+  --painel-linha: #26271f;
+  --painel-borda: #3a3b34;
+  --painel-texto: #ffffff;
+  --painel-texto-2: rgba(255, 255, 255, 0.68);
+  --painel-texto-3: rgba(255, 255, 255, 0.5);
+  --painel-osso: #f4f2ec;
+  --painel-verde-luz: #7cf29c;
+  --painel-verde-escuro: #12301f;
+  --painel-sombra-verde: #0b4d25;
+  --painel-amarelo: #fbbf24;
+  --painel-amarelo-fundo: #2a2207;
+  --painel-vermelho: #ef4444;
+  --painel-vermelho-texto: #ff8a80;
+  --painel-vermelho-fundo: #3a1512;
+  --painel-sombra-vermelha: #5c1712;
+  --painel-azul-texto: #7dd3fc;
+  --painel-azul-fundo: #0b2f45;
+  --painel-roxo: #a855f7;
+  --painel-roxo-texto: #c4b5fd;
+  --painel-sombra-janela: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-color-scheme: dark) {

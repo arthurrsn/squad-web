@@ -1,175 +1,136 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { CampoSenha } from '../../core/CampoSenha'
-import { codigoDoErro } from '../../core/api/erros.ts'
+import { useEffect, useState } from 'react'
 import { navegar, useCaminho } from '../../core/caminho.ts'
-import { guardarSessao, limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
-import { buscarFila, entrar, sair } from './api.ts'
-import { CartaoDaFila } from './CartaoDaFila.tsx'
-import { lerFila, mensagemDoErro, separarFila, tituloDaFila, tituloDasContestacoes, type Cartao } from './fila.ts'
+import { Link } from '../../core/Link'
+import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
+import { buscarResumo, sair } from './api.ts'
+import { Contas } from './Contas'
+import { Denuncias } from './Denuncias'
+import { Entrar } from './Entrar'
+import { erroDaTela } from './erros.ts'
+import { esquecerEu, euGuardado, type Eu } from './eu.ts'
+import { Lateral } from './Lateral'
+import { contagemDoMenu, lerResumo, type Resumo } from './resumo.ts'
+import { destinoDaVolta, nomeDaTela, rotaDoAdmin, type Rota } from './rotas.ts'
+import { VisaoGeral } from './VisaoGeral'
+import './admin.css'
 
-const NAO_E_DA_EQUIPE = 'Esta conta não é da equipe da Squad.'
-const SESSAO_ACABOU = 'Sua sessão acabou. Entre de novo.'
+/** A sessão só vale no painel depois do código; sem a marca de que entrou, começa pela entrada. */
+function euNaSessao(): Eu | null {
+  return tokenDaSessao() !== null ? euGuardado() : null
+}
 
 export function Admin() {
-  const caminho = useCaminho().split('?')[0].replace(/\/+$/, '')
-  const [logado, setLogado] = useState(() => tokenDaSessao() !== null)
-  const [aviso, setAviso] = useState<string>()
-  const [cartoes, setCartoes] = useState<Cartao[]>()
-  const [avisoDaFila, setAvisoDaFila] = useState<string>()
-  const [erro, setErro] = useState<string>()
-  const [tentativa, setTentativa] = useState(0)
+  const endereco = useCaminho()
+  const rota = rotaDoAdmin(endereco)
+  const [eu, setEu] = useState<Eu | null>(euNaSessao)
+  const [volta, setVolta] = useState<string | null>(null)
+  const [resumo, setResumo] = useState<Resumo>()
+  const [erroDoResumo, setErroDoResumo] = useState<string>()
+  const [versao, setVersao] = useState(0)
   const [saindo, setSaindo] = useState(false)
 
   useEffect(
     () =>
       quandoPerderSessao(() => {
-        setLogado(false)
-        setCartoes(undefined)
-        setAviso(SESSAO_ACABOU)
+        esquecerEu()
+        setEu(null)
+        setResumo(undefined)
+        // A tela onde estava, para voltar depois de entrar de novo.
+        const onde = location.pathname + location.search
+        setVolta(rotaDoAdmin(onde).tela === 'entrar' ? null : onde)
       }),
     [],
   )
 
+  // Token do app sem a entrada no painel (fechou na hora do código): a sessão não serve aqui.
   useEffect(() => {
-    if (logado && caminho !== '/admin') navegar('/admin', true)
-    if (!logado && caminho !== '/admin/entrar') navegar('/admin/entrar', true)
-  }, [logado, caminho])
+    if (!eu && tokenDaSessao() !== null) {
+      void sair().catch(() => undefined)
+      limparSessao()
+    }
+  }, [eu])
 
   useEffect(() => {
-    if (!logado || cartoes) return
+    if (eu && rota.tela === 'entrar') navegar(destinoDaVolta(volta), true)
+    if (!eu && rota.tela !== 'entrar') navegar('/admin/entrar', true)
+  }, [eu, rota.tela, volta])
+
+  // O resumo alimenta os números do menu e a Visão geral: vem uma vez por entrada e de novo depois de cada decisão.
+  useEffect(() => {
+    if (!eu) return
     const controle = new AbortController()
-    buscarFila(controle.signal)
-      .then((corpo) => setCartoes(lerFila(corpo)))
+    buscarResumo(controle.signal)
+      .then((corpo) => {
+        setResumo(lerResumo(corpo))
+        setErroDoResumo(undefined)
+      })
       .catch((e: unknown) => {
-        if (controle.signal.aborted) return
-        if (codigoDoErro(e) === 'SO_ADMIN') void encerrar(NAO_E_DA_EQUIPE)
-        else setErro(mensagemDoErro(e))
+        if (!controle.signal.aborted) setErroDoResumo(erroDaTela(e))
       })
     return () => controle.abort()
-  }, [logado, cartoes, tentativa])
+  }, [eu, versao])
 
-  async function encerrar(novoAviso?: string) {
+  async function encerrar() {
     setSaindo(true)
     await sair().catch(() => undefined)
     limparSessao()
-    setLogado(false)
-    setCartoes(undefined)
-    setAvisoDaFila(undefined)
-    setErro(undefined)
-    setAviso(novoAviso)
+    esquecerEu()
+    setVolta(null)
+    setResumo(undefined)
+    setEu(null)
     setSaindo(false)
   }
 
-  function aoEntrar() {
-    setAviso(undefined)
-    setErro(undefined)
-    setLogado(true)
+  function aoEntrar(novo: Eu) {
+    setResumo(undefined)
+    setEu(novo)
   }
 
-  // A fila volta ao servidor só quando esvazia: pode haver mais alvos além dos que vieram.
-  function aoResolver(cartao: Cartao, novoAviso?: string) {
-    setAvisoDaFila(novoAviso)
-    setCartoes((atuais) => {
-      const resto = atuais?.filter((c) => c.alvo !== cartao.alvo || c.alvoId !== cartao.alvoId)
-      return resto?.length ? resto : undefined
-    })
-  }
+  if (!eu) return <Entrar voltaPara={volta ? nomeDaTela(volta) : null} aoEntrar={aoEntrar} />
 
-  function tentarDeNovo() {
-    setErro(undefined)
-    setTentativa((t) => t + 1)
-  }
-
-  if (!logado) return <EntrarNaEquipe aviso={aviso} aoEntrar={aoEntrar} />
-
-  const fila = cartoes && separarFila(cartoes)
-  const lista = (itens: Cartao[]) => (
-    <ul className="lista">
-      {itens.map((c) => (
-        <CartaoDaFila key={`${c.alvo}-${c.alvoId}`} cartao={c} aoResolver={(a) => aoResolver(c, a)} />
-      ))}
-    </ul>
-  )
-
+  const ativo = rota.tela === 'outra' ? rota.menu : rota.tela
   return (
-    <main className="admin">
-      <header className="topo">
-        <strong>Squad · Equipe</strong>
-        <button type="button" onClick={() => void encerrar()} disabled={saindo}>
-          {saindo ? 'Saindo…' : 'Sair'}
-        </button>
-      </header>
-      {erro ? (
-        <>
-          <p className="erro" role="alert">{erro}</p>
-          <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>
-        </>
-      ) : fila ? (
-        <>
-          <h1>{tituloDaFila(fila.denuncias)}</h1>
-          {avisoDaFila && <p role="status">{avisoDaFila}</p>}
-          {fila.contestacoes.length > 0 && (
-            <section className="secao">
-              <h2>{tituloDasContestacoes(fila.contestacoes)}</h2>
-              {lista(fila.contestacoes)}
-            </section>
-          )}
-          {fila.denuncias.length > 0 && lista(fila.denuncias)}
-          {fila.contestacoes.length === 0 && fila.denuncias.length === 0 && (
-            <p className="vazio">Nenhuma denúncia aberta.</p>
-          )}
-        </>
-      ) : (
-        <p role="status">Carregando…</p>
-      )}
-    </main>
+    <div className="adm">
+      <Lateral
+        ativo={ativo}
+        chamados={contagemDoMenu(resumo?.contadores.chamadosEsperando)}
+        denuncias={contagemDoMenu(resumo?.contadores.denunciasAbertas)}
+        eu={eu}
+        saindo={saindo}
+        aoSair={() => void encerrar()}
+      />
+      <main className="mn">
+        <Tela
+          rota={rota}
+          eu={eu}
+          resumo={resumo}
+          erroDoResumo={erroDoResumo}
+          recarregar={() => setVersao((v) => v + 1)}
+        />
+      </main>
+    </div>
   )
 }
 
-type EntrarProps = { aviso?: string; aoEntrar: () => void }
+type TelaProps = { rota: Rota; eu: Eu; resumo?: Resumo; erroDoResumo?: string; recarregar: () => void }
 
-function EntrarNaEquipe({ aviso, aoEntrar }: EntrarProps) {
-  const [email, setEmail] = useState('')
-  const [senha, setSenha] = useState('')
-  const [erro, setErro] = useState<string>()
-  const [enviando, setEnviando] = useState(false)
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault()
-    setErro(undefined)
-    if (!email.trim() || !senha) {
-      setErro('Informe o e-mail e a senha.')
-      return
-    }
-    setEnviando(true)
-    try {
-      const resposta = await entrar(email.trim(), senha)
-      if (typeof resposta?.token !== 'string') {
-        setErro('Algo deu errado. Tenta de novo.')
-        return
-      }
-      guardarSessao(resposta.token)
-      aoEntrar()
-    } catch (err) {
-      setErro(mensagemDoErro(err))
-    } finally {
-      setEnviando(false)
-    }
+function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
+  switch (rota.tela) {
+    case 'inicio':
+      return <VisaoGeral eu={eu} resumo={resumo} erro={erroDoResumo} aoTentar={recarregar} />
+    case 'denuncias':
+      return <Denuncias key={rota.conta ?? ''} conta={rota.conta} aoMudar={recarregar} />
+    case 'contas':
+      return <Contas key={rota.busca ?? ''} eu={eu} userId={rota.userId} buscaInicial={rota.busca} />
+    case 'entrar':
+      return null
+    default:
+      return (
+        <div className="cx vazio-vg">
+          <h2>Não encontramos essa página</h2>
+          <p>Ela ainda não existe no painel ou o endereço está errado.</p>
+          <Link para="/admin" classe="bt">Voltar à Visão geral</Link>
+        </div>
+      )
   }
-
-  return (
-    <main>
-      <h1>Equipe da Squad</h1>
-      {aviso && <p role="status">{aviso}</p>}
-      <form onSubmit={enviar} noValidate>
-        <label htmlFor="email">
-          E-mail
-          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        </label>
-        <CampoSenha rotulo="Senha" valor={senha} aoMudar={setSenha} autoComplete="current-password" />
-        {erro && <p className="erro" role="alert">{erro}</p>}
-        <button type="submit" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
-      </form>
-    </main>
-  )
 }
