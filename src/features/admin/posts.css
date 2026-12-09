@@ -116,6 +116,34 @@
 .adm .pop-hex i { width: 20px; height: 20px; flex: none; border-radius: 5px; border: 1px solid var(--painel-borda); }
 .adm .pds-form .pop-hex input { font-family: var(--font-mono); font-size: 13px; min-height: 40px; }
 .adm .pop-b { display: flex; justify-content: flex-end; gap: 8px; }
+.adm .sw > .dg-bt {
+  width: auto; min-width: 0; padding: 0 14px; border: 1px dashed var(--painel-borda); background: transparent;
+  color: var(--painel-texto); font: 700 12px var(--font-display); box-shadow: none;
+}
+.adm .sw > .dg-bt.on { border: 2px solid var(--painel-osso); color: var(--painel-fundo); text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5); }
+.adm .dg { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 12px; border: 1px solid var(--painel-linha); border-radius: 12px; }
+.adm .dg-ver { width: 72px; height: 72px; flex: none; border-radius: 12px; }
+.adm .dg-ctl { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.adm .dg-cores { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm .dg-cor { position: relative; display: inline-flex; }
+.adm .dg-cor > button:first-child {
+  width: 44px; height: 44px; min-width: 0; padding: 0; border-radius: 10px; border: 2px solid transparent; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.adm .dg-cor > button:first-child[aria-expanded='true'] { border-color: var(--painel-osso); }
+.adm .dg-x {
+  position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0;
+  border-radius: 50%; border: 1px solid var(--painel-borda); background: var(--painel-caixa-2); color: var(--painel-texto);
+  font: 700 13px/1 var(--font-display); cursor: pointer;
+}
+.adm .dg-cores > .mais {
+  width: 44px; height: 44px; min-width: 0; padding: 0; border-radius: 10px; border: 1px dashed var(--painel-borda);
+  background: transparent; color: var(--painel-texto); font: 600 20px var(--font-display); cursor: pointer;
+}
+.adm .dg-ang { display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 10px; }
+.adm .dg-ang .rot { margin: 0; }
+.adm .dg-ang input { width: 100%; accent-color: var(--green); min-height: 44px; }
+.adm .dg-ang output { font: 700 12px var(--font-mono); color: var(--painel-texto-2); text-align: right; }
 .adm .bt.claro { background: var(--painel-osso); border-color: var(--painel-osso); color: var(--painel-fundo); }
 
 /* liga e desliga do botão */
@@ -142,7 +170,8 @@
 /* prévia do card no celular */
 .adm .pv-k { font: 700 9.5px var(--font-mono); letter-spacing: 1.4px; color: var(--painel-texto-3); }
 .adm .pv-cel { padding: 26px 12px 60px; border-radius: 34px; background: #0a0a08; border: 6px solid var(--painel-caixa-2); }
-.adm .pv-card { border: 2px solid; border-radius: 16px; overflow: hidden; background: var(--painel-caixa); }
+/* A borda é o fundo border-box (cor lisa ou degradê) que aparece pela borda transparente. */
+.adm .pv-card { border: 2px solid transparent; border-radius: 16px; overflow: hidden; background: var(--painel-caixa); }
 .adm .pv-card header { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--painel-pv-topo); }
 .adm .pv-card header img { border-radius: 50%; background: #000; }
 .adm .pv-card header b { display: block; font: 700 13px var(--font-display); }

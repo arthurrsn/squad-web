@@ -184,8 +184,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               atalhos={CORES_DA_BORDA}
               valor={f.corDaBorda}
               aoMudar={(c) => muda({ corDaBorda: c })}
-              ajuda="A moldura em volta do post no app. Sem escolha, fica o roxo da Squad. No + vale qualquer cor."
-              erro={erros.corDaBorda}
+              degrade={f.degradeDaBorda}
+              aoMudarDegrade={(d) => muda({ degradeDaBorda: d })}
+              ajuda="A moldura e o brilho em volta do post no app. Sem escolha, fica o roxo da Squad. No + vale qualquer cor; no Degradê, junte cores e gire a direção."
+              erro={erros.corDaBorda ?? erros.degradeDaBorda}
             />
 
             <div className="pf-sec-l">
@@ -210,8 +212,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
                     atalhos={CORES_DO_BOTAO}
                     valor={f.botaoCor}
                     aoMudar={(c) => muda({ botaoCor: c })}
-                    ajuda="O texto fica escuro ou claro sozinho, para dar leitura."
-                    erro={erros['botao.cor']}
+                    degrade={f.botaoDegrade}
+                    aoMudarDegrade={(d) => muda({ botaoDegrade: d })}
+                    ajuda="O texto fica escuro ou claro sozinho, para dar leitura em todas as cores."
+                    erro={erros['botao.cor'] ?? erros['botao.degrade']}
                   />
                 </div>
                 <DestinoDoBotao f={f} muda={muda} erro={erros['botao.destino']} />

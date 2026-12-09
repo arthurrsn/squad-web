@@ -1,6 +1,6 @@
 import icone from '../../assets/icone-squad.png'
 import type { Form } from './corpoDoPost.ts'
-import { ROXO, textoSobre, VERDE } from './posts.ts'
+import { brilhoDaBorda, fundoDe, ROXO, textoSobre, textoSobreDegrade, VERDE } from './posts.ts'
 
 /** O card do post como vai ficar no topo da Resenha do app, com as cores escolhidas (post-da-squad-card). */
 export function PreviaDoPost({ f }: { f: Form }) {
@@ -11,7 +11,13 @@ export function PreviaDoPost({ f }: { f: Form }) {
     <aside className="pv" aria-label="Prévia do post no app">
       <small className="pv-k">ASSIM APARECE NO APP</small>
       <div className="pv-cel">
-        <article className="pv-card" style={{ borderColor: borda, boxShadow: `0 0 32px ${borda}40` }}>
+        <article
+          className="pv-card"
+          style={{
+            background: `linear-gradient(var(--painel-caixa), var(--painel-caixa)) padding-box, ${fundoDe(borda, f.degradeDaBorda)} border-box`,
+            boxShadow: brilhoDaBorda(borda, f.degradeDaBorda),
+          }}
+        >
           <header>
             <img src={icone} alt="" width={30} height={30} />
             <div>
@@ -28,7 +34,13 @@ export function PreviaDoPost({ f }: { f: Form }) {
             <div className="pv-pe">
               {texto && <p>{texto}</p>}
               {f.comBotao && (
-                <span className="pv-bot" style={{ background: corDoBotao, color: textoSobre(corDoBotao) }}>
+                <span
+                  className="pv-bot"
+                  style={{
+                    background: fundoDe(corDoBotao, f.botaoDegrade),
+                    color: f.botaoDegrade ? textoSobreDegrade(f.botaoDegrade.cores) : textoSobre(corDoBotao),
+                  }}
+                >
                   {f.botaoTexto.trim() || 'Texto do botão'}
                 </span>
               )}

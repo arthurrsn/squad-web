@@ -9,6 +9,7 @@ import {
   contagemDaAba,
   etiquetaDoPost,
   faixaDaPagina,
+  fundoDe,
   lerPagina,
   numerosDoPost,
   paginaNoNovoTamanho,
@@ -17,6 +18,7 @@ import {
   ROXO,
   tamanhoDaPagina,
   textoSobre,
+  textoSobreDegrade,
   totalDePaginas,
   type PaginaDePosts,
   type PostNaLista,
@@ -221,7 +223,16 @@ function Lista({ dados, erro, carregando, busca, editando, aoEditar, aoTentar }:
           return (
             <li key={p.id}>
               <button type="button" className={p.id === editando ? 'pds-ln on' : 'pds-ln'} onClick={() => aoEditar(p)}>
-                <span className="c-s" style={{ background: fundo, color: textoSobre(fundo) }} aria-hidden="true">S</span>
+                <span
+                  className="c-s"
+                  style={{
+                    background: fundoDe(fundo, p.degradeDaBorda),
+                    color: p.degradeDaBorda ? textoSobreDegrade(p.degradeDaBorda.cores) : textoSobre(fundo),
+                  }}
+                  aria-hidden="true"
+                >
+                  S
+                </span>
                 <span className="c-tit">{p.titulo}</span>
                 <span className="c-pub"><span className="rotc">Quem vê: </span>{publicoDoPost(p.quemVe)}</span>
                 <span className="c-per"><span className="rotc">Período: </span>{periodoDoPost(p.inicio, p.fim, agora)}</span>
