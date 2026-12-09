@@ -1,5 +1,7 @@
 import { del, get, post, put } from '../../core/api/http.ts'
+import type { Assunto, Filtro } from './regrasDoChamado.ts'
 import type { Alvo, Decisao } from './fila.ts'
+import { objeto, texto, url } from './ler.ts'
 
 export const entrar = (email: string, senha: string) => post<{ token?: unknown } | null>('/auth/login', { email, senha })
 
@@ -63,6 +65,49 @@ export const banir = (userId: string, motivo: string, nota: string | null) =>
 export const liberarEmail = (userId: string, porque: string) => del(conta(userId, 'banimento'), { porque })
 
 export const tornarDonoDeQuadra = (userId: string) => post<void>(conta(userId, 'dono-de-quadra'), {})
+
+const chamado = (id: string, resto = '') => `/admin/chamados/${encodeURIComponent(id)}${resto}`
+
+export const buscarChamados = (filtro: Filtro, tamanho: number, sinal?: AbortSignal) => {
+  const q = new URLSearchParams({ situacao: filtro.situacao, pagina: String(filtro.pagina), tamanho: String(tamanho) })
+  if (filtro.busca) q.set('busca', filtro.busca)
+  return get<unknown>(`/admin/chamados?${q}`, sinal)
+}
+
+export const buscarChamado = (id: string, sinal?: AbortSignal) => get<unknown>(chamado(id), sinal)
+
+export const responderChamado = (id: string, texto: string, fotoChaves: string[], depoisDe: string | null) =>
+  post<unknown>(chamado(id, '/mensagens'), { texto, fotoChaves, depoisDe })
+
+export const anotarChamado = (id: string, texto: string) => post<unknown>(chamado(id, '/notas'), { texto })
+
+export const mudarResponsavel = (id: string, userId: string | null) => put<void>(chamado(id, '/responsavel'), { userId })
+
+export const mudarAssunto = (id: string, assunto: Assunto) => put<void>(chamado(id, '/assunto'), { assunto })
+
+export const resolverChamado = (id: string) => post<void>(chamado(id, '/resolucao'), {})
+
+export const denunciarPeloChamado = (id: string, alvo: string, alvoId: string, motivo: string) =>
+  post<unknown>(chamado(id, '/denuncia'), { alvo, alvoId, motivo })
+
+const ENVIO_TIMEOUT_MS = 30_000
+
+/**
+ * O anexo vai direto ao armazenamento pelo link assinado (o mesmo envio dos prints do app); a mensagem leva só a chave,
+ * e o backend confere, regrava sem metadados e guarda privado.
+ */
+export async function enviarAnexo(arquivo: File): Promise<string> {
+  const e = objeto(await post<unknown>('/chamados/fotos/envio', { tipo: arquivo.type, tamanho: arquivo.size }))
+  const chave = texto(e?.chave)
+  const destino = url(e?.url)
+  if (!chave || !destino) throw new Error('Envio sem link')
+  const cabecalhos = objeto(e?.cabecalhos) ?? {}
+  const headers: Record<string, string> = { 'Content-Type': arquivo.type }
+  for (const [k, v] of Object.entries(cabecalhos)) if (typeof v === 'string') headers[k] = v
+  const res = await fetch(destino, { method: 'PUT', headers, body: arquivo, signal: AbortSignal.timeout(ENVIO_TIMEOUT_MS) })
+  if (!res.ok) throw new Error(`Envio recusado: ${res.status}`)
+  return chave
+}
 
 /** Manda para o meu e-mail o código que confirma uma ação de equipe. */
 export const pedirCodigoDaEquipe = () => post<unknown>('/admin/confirmacao', {})

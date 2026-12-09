@@ -12,7 +12,14 @@ test('/admin abre a Visão geral, e cada caminho do painel tem a sua tela', () =
   assert.deepEqual(rotaDoAdmin('/admin/contas'), { tela: 'contas', userId: null, busca: null })
   assert.deepEqual(rotaDoAdmin('/admin/contas/u9'), { tela: 'contas', userId: 'u9', busca: null })
   assert.deepEqual(rotaDoAdmin('/admin/contas?busca=rafa'), { tela: 'contas', userId: null, busca: 'rafa' })
-  assert.deepEqual(rotaDoAdmin('/admin/atendimento?busca=%40rafa'), { tela: 'outra', menu: 'atendimento' })
+  assert.deepEqual(rotaDoAdmin('/admin/atendimento?busca=%40rafa'), {
+    tela: 'atendimento',
+    id: null,
+    situacao: 'ESPERANDO_SQUAD',
+    busca: '@rafa',
+    pagina: 1,
+  })
+  assert.deepEqual(rotaDoAdmin('/admin/campeonatos'), { tela: 'outra', menu: 'campeonatos' })
   assert.deepEqual(rotaDoAdmin('/admin/qualquer'), { tela: 'outra', menu: null })
 })
 

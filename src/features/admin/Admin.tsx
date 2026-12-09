@@ -3,6 +3,7 @@ import { navegar, useCaminho } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
 import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
 import { buscarResumo, sair } from './api.ts'
+import { Atendimento } from './Atendimento'
 import { Contas } from './Contas'
 import { Denuncias } from './Denuncias'
 import { Entrar } from './Entrar'
@@ -13,6 +14,7 @@ import { contagemDoMenu, lerResumo, type Resumo } from './resumo.ts'
 import { destinoDaVolta, nomeDaTela, rotaDoAdmin, type Rota } from './rotas.ts'
 import { VisaoGeral } from './VisaoGeral'
 import './admin.css'
+import './atendimento.css'
 
 /** A sessão só vale no painel depois do código; sem a marca de que entrou, começa pela entrada. */
 function euNaSessao(): Eu | null {
@@ -99,7 +101,7 @@ export function Admin() {
         saindo={saindo}
         aoSair={() => void encerrar()}
       />
-      <main className="mn">
+      <main className={rota.tela === 'atendimento' ? 'mn mn-at' : 'mn'}>
         <Tela
           rota={rota}
           eu={eu}
@@ -122,6 +124,15 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
       return <Denuncias key={rota.conta ?? ''} conta={rota.conta} aoMudar={recarregar} />
     case 'contas':
       return <Contas key={rota.busca ?? ''} eu={eu} userId={rota.userId} buscaInicial={rota.busca} />
+    case 'atendimento':
+      return (
+        <Atendimento
+          eu={eu}
+          id={rota.id}
+          filtro={{ situacao: rota.situacao, busca: rota.busca, pagina: rota.pagina }}
+          aoMudar={recarregar}
+        />
+      )
     case 'entrar':
       return null
     default:

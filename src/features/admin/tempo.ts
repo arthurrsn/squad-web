@@ -93,6 +93,24 @@ export function diaCurto(iso: string | null): string {
   return d ? semPonto(formatoDiaMes.format(d)).replace(' de ', ' ').toUpperCase() : ''
 }
 
+/** "9:12" na mensagem do chamado. */
+export function horaCurta(iso: string | null): string {
+  const d = data(iso)
+  if (!d) return ''
+  const p = partes(formatoHora, d)
+  return `${p.hour}:${p.minute}`
+}
+
+/** O dia que separa as mensagens da conversa: "HOJE", "ONTEM" ou "7 DEZ". */
+export function diaDaConversa(iso: string | null, agora: Date): string {
+  const d = data(iso)
+  if (!d) return ''
+  const dias = diasEntre(d, agora)
+  if (dias === 0) return 'HOJE'
+  if (dias === 1) return 'ONTEM'
+  return diaCurto(iso)
+}
+
 /** "abr 2026" em "desde abr 2026". */
 export function mesEAno(iso: string | null): string {
   const d = data(iso)

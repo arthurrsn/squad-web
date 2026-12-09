@@ -1,12 +1,25 @@
+import { ehSituacao, type Filtro } from './regrasDoChamado.ts'
+
 export type Rota =
   | { tela: 'entrar' }
   | { tela: 'inicio' }
   | { tela: 'denuncias'; conta: string | null }
   | { tela: 'contas'; userId: string | null; busca: string | null }
+  | ({ tela: 'atendimento'; id: string | null } & Filtro)
   | { tela: 'outra'; menu: string | null }
 
-/** As telas dos outros pedaços do painel (campeonatos, posts, kits, atendimento): o menu marca, a tela é delas. */
-const OUTRAS = ['campeonatos', 'posts-da-squad', 'kits', 'atendimento']
+/** As telas dos outros pedaços do painel (campeonatos, posts, kits): o menu marca, a tela é delas. */
+const OUTRAS = ['campeonatos', 'posts-da-squad', 'kits']
+
+function filtroDoAtendimento(q: URLSearchParams): Filtro {
+  const situacao = q.get('situacao')
+  const pagina = Number(q.get('pagina'))
+  return {
+    situacao: ehSituacao(situacao) ? situacao : 'ESPERANDO_SQUAD',
+    busca: q.get('busca')?.trim() || null,
+    pagina: Number.isInteger(pagina) && pagina >= 1 && pagina <= 1000 ? pagina : 1,
+  }
+}
 
 export function rotaDoAdmin(endereco: string): Rota {
   const [caminho, busca = ''] = endereco.split('?')
@@ -17,6 +30,7 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (partes.length === 1 && a === 'entrar') return { tela: 'entrar' }
   if (partes.length === 1 && a === 'denuncias') return { tela: 'denuncias', conta: q.get('conta') }
   if (a === 'contas' && partes.length <= 2) return { tela: 'contas', userId: b ?? null, busca: q.get('busca') }
+  if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
   return { tela: 'outra', menu: OUTRAS.includes(a) ? a : null }
 }
 
@@ -30,6 +44,8 @@ export function nomeDaTela(endereco: string): string {
       return 'Denúncias'
     case 'contas':
       return 'Contas'
+    case 'atendimento':
+      return 'Atendimento'
     default:
       return 'a tela onde estava'
   }

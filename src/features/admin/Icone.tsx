@@ -19,6 +19,10 @@ const PATHS = {
   relogio: 'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7.5V12l3 2',
   cal: 'M7 6h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM4 11h16M8.5 3.5v4M15.5 3.5v4',
   casa: 'M4 20h16M6 20V9l6-4.5L18 9v11M10 20v-5h4v5',
+  olho: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+  clipe: 'M15.5 7.5 9 14a2 2 0 0 0 3 3l7-7a4 4 0 0 0-6-6l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5',
+  volta: 'M15 5l-7 7 7 7',
+  nota: 'M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h5',
 } as const
 
 export type NomeDoIcone = keyof typeof PATHS
