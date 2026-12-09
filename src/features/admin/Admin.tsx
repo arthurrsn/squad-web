@@ -10,6 +10,7 @@ import { Entrar } from './Entrar'
 import { erroDaTela } from './erros.ts'
 import { esquecerEu, euGuardado, type Eu } from './eu.ts'
 import { Lateral } from './Lateral'
+import { PostsDaSquad } from './PostsDaSquad'
 import { contagemDoMenu, lerResumo, type Resumo } from './resumo.ts'
 import { destinoDaVolta, nomeDaTela, rotaDoAdmin, type Rota } from './rotas.ts'
 import { VisaoGeral } from './VisaoGeral'
@@ -124,6 +125,8 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
       return <Denuncias key={rota.conta ?? ''} conta={rota.conta} aoMudar={recarregar} />
     case 'contas':
       return <Contas key={rota.busca ?? ''} eu={eu} userId={rota.userId} buscaInicial={rota.busca} />
+    case 'posts-da-squad':
+      return <PostsDaSquad aoMudar={recarregar} />
     case 'atendimento':
       return (
         <Atendimento

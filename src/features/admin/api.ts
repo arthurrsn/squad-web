@@ -1,4 +1,4 @@
-import { del, get, post, put } from '../../core/api/http.ts'
+import { ApiError, del, get, post, put } from '../../core/api/http.ts'
 import type { Assunto, Filtro } from './regrasDoChamado.ts'
 import type { Alvo, Decisao } from './fila.ts'
 import { objeto, texto, url } from './ler.ts'
@@ -121,3 +121,38 @@ export const mudarNivel = (userId: string, nivel: NivelDaEquipe, arroba: string,
   put<void>(conta(userId, 'equipe'), { nivel, arroba, codigo })
 
 export const tirarDaEquipe = (userId: string, porque: string) => del(conta(userId, 'equipe'), { porque })
+
+export type FiltroDosPosts = { situacao: string | null; busca: string; pagina: number; tamanho: number }
+
+export function buscarPosts(f: FiltroDosPosts, sinal?: AbortSignal) {
+  const q = new URLSearchParams({ pagina: String(f.pagina), tamanho: String(f.tamanho) })
+  if (f.situacao) q.set('situacao', f.situacao)
+  if (f.busca.trim()) q.set('busca', f.busca.trim())
+  return get<unknown>(`/admin/posts-da-squad?${q}`, sinal)
+}
+
+export const criarPost = (corpo: unknown) => post<unknown>('/admin/posts-da-squad', corpo)
+
+export const editarPost = (id: string, corpo: unknown) => put<void>(`/admin/posts-da-squad/${encodeURIComponent(id)}`, corpo)
+
+/** Rascunho se apaga; post agendado ou no ar sai do ar. */
+export const tirarPostDoAr = (id: string) => del(`/admin/posts-da-squad/${encodeURIComponent(id)}`)
+
+export const pedirEnvioDaArte = (tipo: string, tamanho: number) =>
+  post<unknown>('/admin/artes/envio', { tipo, tamanho, uso: 'POST' })
+
+const ENVIO_MS = 60_000
+
+/** O PUT direto no link assinado do armazenamento: o tipo precisa ser o mesmo que foi assinado. */
+export async function enviarArquivo(destino: string, arquivo: File): Promise<void> {
+  const res = await fetch(destino, {
+    method: 'PUT',
+    headers: { 'Content-Type': arquivo.type },
+    body: arquivo,
+    signal: AbortSignal.timeout(ENVIO_MS),
+  })
+  if (!res.ok) throw new ApiError(res.status, null)
+}
+
+/** As partidas abertas do app, para escolher o destino do botão do post. */
+export const buscarPartidas = (sinal?: AbortSignal) => get<unknown>('/partidas', sinal)

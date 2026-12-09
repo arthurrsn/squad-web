@@ -93,6 +93,26 @@ export function diaCurto(iso: string | null): string {
   return d ? semPonto(formatoDiaMes.format(d)).replace(' de ', ' ').toUpperCase() : ''
 }
 
+/** "1 out" no período dos posts. */
+export function diaEMes(iso: string | null): string {
+  const d = data(iso)
+  return d ? semPonto(formatoDiaMes.format(d)).replace(' de ', ' ') : ''
+}
+
+/** O dia em Brasília no formato do campo de data: "2026-12-08". */
+export function diaDoCampo(iso: string | null): string {
+  const d = data(iso)
+  if (!d) return ''
+  const p = partes(formatoDia, d)
+  return `${p.year}-${p.month}-${p.day}`
+}
+
+/** Dias de calendário de hoje até {@code iso} (hoje = 0, amanhã = 1); nulo sem data. */
+export function diasAte(iso: string | null, agora: Date): number | null {
+  const d = data(iso)
+  return d ? diasEntre(agora, d) : null
+}
+
 /** "9:12" na mensagem do chamado. */
 export function horaCurta(iso: string | null): string {
   const d = data(iso)
