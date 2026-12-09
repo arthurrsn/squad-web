@@ -1,6 +1,7 @@
 import { ApiError, del, get, post, put } from '../../core/api/http.ts'
 import type { Assunto, Filtro } from './regrasDoChamado.ts'
 import type { Alvo, Decisao } from './fila.ts'
+import type { Envio } from './regrasDosKits.ts'
 import { objeto, texto, url } from './ler.ts'
 
 export const entrar = (email: string, senha: string) => post<{ token?: unknown } | null>('/auth/login', { email, senha })
@@ -121,6 +122,46 @@ export const mudarNivel = (userId: string, nivel: NivelDaEquipe, arroba: string,
   put<void>(conta(userId, 'equipe'), { nivel, arroba, codigo })
 
 export const tirarDaEquipe = (userId: string, porque: string) => del(conta(userId, 'equipe'), { porque })
+
+export const buscarKits = (situacao: string | null, busca: string, pagina: number, tamanho: number, sinal?: AbortSignal) => {
+  const q = new URLSearchParams({ pagina: String(pagina), tamanho: String(tamanho) })
+  if (situacao) q.set('situacao', situacao)
+  if (busca) q.set('busca', busca)
+  return get<unknown>(`/admin/kits?${q}`, sinal)
+}
+
+const kit = (id: string) => `/admin/kits/${encodeURIComponent(id)}`
+
+export const buscarKit = (id: string, sinal?: AbortSignal) => get<unknown>(kit(id), sinal)
+
+export const criarKit = (corpo: unknown) => post<unknown>('/admin/kits', corpo)
+
+export const salvarKit = (id: string, corpo: unknown) => put<unknown>(kit(id), corpo)
+
+export const duplicarKit = (id: string) => post<unknown>(`${kit(id)}/duplicar`, {})
+
+export const pedirEnvioDeArte = (uso: string, tipo: string, tamanho: number) =>
+  post<unknown>('/admin/artes/envio', { uso, tipo, tamanho })
+
+export const buscarFontes = (sinal?: AbortSignal) => get<unknown>('/admin/fontes', sinal)
+
+export const pedirEnvioDeFonte = (tamanho: number) => post<unknown>('/admin/fontes/envio', { tamanho })
+
+export const criarFonte = (chave: string, nome: string, origem: string, licenca: string, licencaPermiteApp: boolean) =>
+  post<unknown>('/admin/fontes', { chave, nome, origem, licenca, licencaPermiteApp })
+
+export const apagarFonte = (id: string) => del(`/admin/fontes/${encodeURIComponent(id)}`)
+
+/** O arquivo vai do navegador direto ao armazenamento, pelo link assinado que o servidor deu. */
+export async function subirArquivo(envio: Envio, arquivo: Blob): Promise<void> {
+  const res = await fetch(envio.url, {
+    method: 'PUT',
+    headers: envio.cabecalhos,
+    body: arquivo,
+    signal: AbortSignal.timeout(60_000),
+  })
+  if (!res.ok) throw new Error(`PUT ${res.status}`)
+}
 
 export type FiltroDosPosts = { situacao: string | null; busca: string; pagina: number; tamanho: number }
 

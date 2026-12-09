@@ -9,6 +9,8 @@ import { Denuncias } from './Denuncias'
 import { Entrar } from './Entrar'
 import { erroDaTela } from './erros.ts'
 import { esquecerEu, euGuardado, type Eu } from './eu.ts'
+import { Kit } from './Kit'
+import { Kits } from './Kits'
 import { Lateral } from './Lateral'
 import { PostsDaSquad } from './PostsDaSquad'
 import { contagemDoMenu, lerResumo, type Resumo } from './resumo.ts'
@@ -91,7 +93,7 @@ export function Admin() {
 
   if (!eu) return <Entrar voltaPara={volta ? nomeDaTela(volta) : null} aoEntrar={aoEntrar} />
 
-  const ativo = rota.tela === 'outra' ? rota.menu : rota.tela
+  const ativo = rota.tela === 'outra' ? rota.menu : rota.tela === 'kit' ? 'kits' : rota.tela
   return (
     <div className="adm">
       <Lateral
@@ -125,6 +127,10 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
       return <Denuncias key={rota.conta ?? ''} conta={rota.conta} aoMudar={recarregar} />
     case 'contas':
       return <Contas key={rota.busca ?? ''} eu={eu} userId={rota.userId} buscaInicial={rota.busca} />
+    case 'kits':
+      return <Kits />
+    case 'kit':
+      return <Kit key={rota.id ?? 'novo'} id={rota.id} />
     case 'posts-da-squad':
       return <PostsDaSquad aoMudar={recarregar} />
     case 'atendimento':

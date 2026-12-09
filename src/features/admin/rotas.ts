@@ -6,11 +6,13 @@ export type Rota =
   | { tela: 'denuncias'; conta: string | null }
   | { tela: 'contas'; userId: string | null; busca: string | null }
   | { tela: 'posts-da-squad' }
+  | { tela: 'kits' }
+  | { tela: 'kit'; id: string | null }
   | ({ tela: 'atendimento'; id: string | null } & Filtro)
   | { tela: 'outra'; menu: string | null }
 
-/** As telas dos outros pedaços do painel (campeonatos, kits): o menu marca, a tela é delas. */
-const OUTRAS = ['campeonatos', 'kits']
+/** As telas dos outros pedaços do painel (campeonatos): o menu marca, a tela é delas. */
+const OUTRAS = ['campeonatos']
 
 function filtroDoAtendimento(q: URLSearchParams): Filtro {
   const situacao = q.get('situacao')
@@ -32,6 +34,8 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (partes.length === 1 && a === 'denuncias') return { tela: 'denuncias', conta: q.get('conta') }
   if (partes.length === 1 && a === 'posts-da-squad') return { tela: 'posts-da-squad' }
   if (a === 'contas' && partes.length <= 2) return { tela: 'contas', userId: b ?? null, busca: q.get('busca') }
+  if (a === 'kits' && partes.length === 1) return { tela: 'kits' }
+  if (a === 'kits' && partes.length === 2) return { tela: 'kit', id: b === 'novo' ? null : b }
   if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
   return { tela: 'outra', menu: OUTRAS.includes(a) ? a : null }
 }
@@ -46,6 +50,9 @@ export function nomeDaTela(endereco: string): string {
       return 'Denúncias'
     case 'contas':
       return 'Contas'
+    case 'kits':
+    case 'kit':
+      return 'Kits de perfil'
     case 'posts-da-squad':
       return 'Posts da Squad'
     case 'atendimento':
