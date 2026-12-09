@@ -36,6 +36,8 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
   const [confirmarTirada, setConfirmarTirada] = useState(false)
   const muda = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }))
   const publicado = post !== null && post.situacao !== 'RASCUNHO'
+  // Terminado (tirado ou com o fim passado): salvar publicado coloca no ar de novo, se o período estiver certo.
+  const terminado = post?.situacao === 'TERMINADO'
   const ocupado = salvando !== null || enviandoArte
 
   // A prévia da imagem escolhida é um blob local: some quando troca ou a tela fecha.
@@ -89,7 +91,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
     try {
       if (post) await editarPost(post.id, montado.corpo)
       else await criarPost(montado.corpo)
-      aoSalvo(!publicar ? 'Rascunho salvo.' : publicado ? 'Post salvo.' : 'Post publicado.')
+      aoSalvo(!publicar ? 'Rascunho salvo.' : terminado ? 'Post de volta no ar.' : publicado ? 'Post salvo.' : 'Post publicado.')
     } catch (e) {
       setErros(errosDoServidor(e))
       setGeral(erroDaTela(e))
@@ -294,7 +296,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
                   </button>
                 )}
                 <button type="submit" className="bt pri" disabled={ocupado}>
-                  {salvando === 'publicar' ? 'Salvando…' : publicado ? 'Salvar' : 'Publicar'}
+                  {salvando === 'publicar' ? 'Salvando…' : terminado ? 'Colocar no ar' : publicado ? 'Salvar' : 'Publicar'}
                 </button>
               </div>
             </div>
