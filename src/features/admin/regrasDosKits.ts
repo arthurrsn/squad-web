@@ -1,16 +1,19 @@
 import { codigoDoErro, erroDoCampo } from '../../core/api/erros.ts'
 import { ApiError } from '../../core/api/http.ts'
+import { ajusteValido, type Ajuste } from './arteDoCartaz.ts'
 import { mensagemDoErro } from './fila.ts'
+import { lerDegrade, type Degrade } from './posts.ts'
 import { cor, lista, numero, objeto, texto, url, type Objeto } from './ler.ts'
 
 /** Kits de perfil (w13–w14): a leitura das respostas de /admin/kits e /admin/fontes e as regras do editor. */
 
 export type Situacao = 'EM_USO' | 'RASCUNHO' | 'MODELO'
-export type TipoDePeca = 'CAPA' | 'MOLDURA' | 'SELO' | 'PALETA' | 'TEXTURA' | 'FONTE_NOME' | 'EFEITO'
+export type TipoDePeca = 'CAPA' | 'MOLDURA' | 'SELO' | 'PALETA' | 'TEXTURA' | 'FONTE_NOME' | 'EFEITO' | 'FUNDO' | 'GRAFITE'
 
 export const POR_PAGINA = 6
 export const CONTRASTE_MINIMO = 4.5
-export const TEXTURAS = [['BRASA', 'Brasa'], ['AREIA', 'Areia'], ['REDE', 'Rede'], ['GRAFITE', 'Grafite']] as const
+// A textura pronta GRAFITE são as listras (o nome é de antes do grafite com o nome, que é uma camada à parte).
+export const TEXTURAS = [['BRASA', 'Brasa'], ['AREIA', 'Areia'], ['REDE', 'Rede'], ['GRAFITE', 'Listras']] as const
 export const EFEITOS = [['BRASAS', 'Brasas'], ['CONFETE', 'Confete'], ['AREIA', 'Areia']] as const
 // Perfil de exemplo: a prévia mostra como o kit veste um perfil qualquer, não o de alguém de verdade.
 export const EXEMPLO = { arroba: '@biarocha', nome: 'BIA ROCHA', iniciais: 'BR' }
@@ -18,7 +21,7 @@ export const EXEMPLO = { arroba: '@biarocha', nome: 'BIA ROCHA', iniciais: 'BR' 
 export const PALETA_DA_SQUAD = { principal: '#22C55E', destaque: '#FBBF24' }
 
 const SITUACOES: Situacao[] = ['EM_USO', 'RASCUNHO', 'MODELO']
-const PECAS: TipoDePeca[] = ['CAPA', 'MOLDURA', 'SELO', 'PALETA', 'TEXTURA', 'FONTE_NOME', 'EFEITO']
+const PECAS: TipoDePeca[] = ['CAPA', 'MOLDURA', 'SELO', 'FUNDO', 'PALETA', 'TEXTURA', 'GRAFITE', 'FONTE_NOME', 'EFEITO']
 const NOME_DA_PECA: Record<TipoDePeca, string> = {
   CAPA: 'CAPA',
   MOLDURA: 'MOLDURA',
@@ -27,6 +30,8 @@ const NOME_DA_PECA: Record<TipoDePeca, string> = {
   TEXTURA: 'TEXTURA',
   FONTE_NOME: 'NOME',
   EFEITO: 'EFEITO',
+  FUNDO: 'FUNDO',
+  GRAFITE: 'GRAFITE',
 }
 
 export type ItemDoKit = {
@@ -113,6 +118,16 @@ export function faixaDaPagina(pagina: number, total: number): string {
 export type Arquivo = { chave: string; url: string | null; animada: boolean; nome: string | null; contraste: number | null }
 export type Pronta = { chave: string } | { arquivo: Arquivo }
 export type Paleta = { principal: string; destaque: string }
+/** O fundo da página inteira do perfil: uma cor lisa ou um degradê como o dos posts. */
+export type Fundo = { cor: string } | { degrade: Degrade }
+/** As camadas do kit que a equipe move, aumenta e esmaece (o mesmo ajuste das camadas do cartaz do campeonato). */
+export type CamadaDoKit = 'capa' | 'textura' | 'grafite'
+/** Sem ajuste: a textura em 55% (como o app sempre desenhou) e o grafite em 25%, os mesmos padrões do servidor. */
+export const AJUSTE_DO_KIT: Record<CamadaDoKit, Ajuste> = {
+  capa: { dx: 0, dy: 0, escala: 100, opacidade: 100 },
+  textura: { dx: 0, dy: 0, escala: 100, opacidade: 55 },
+  grafite: { dx: 0, dy: 0, escala: 100, opacidade: 25 },
+}
 
 export type Pecas = {
   capa: Arquivo | null
@@ -122,12 +137,16 @@ export type Pecas = {
   textura: Pronta | null
   fonteId: string | null
   efeito: Pronta | null
+  fundo: Fundo | null
+  grafite: boolean
+  ajustes: Record<CamadaDoKit, Ajuste>
 }
 
 export type KitLido = { id: string; nome: string; rascunho: boolean; situacao: Situacao; usadoPor: number; pecas: Pecas }
 
 export const PECAS_VAZIAS: Pecas = {
-  capa: null, moldura: null, selo: null, paleta: null, textura: null, fonteId: null, efeito: null,
+  capa: null, moldura: null, selo: null, paleta: null, textura: null, fonteId: null, efeito: null, fundo: null, grafite: false,
+  ajustes: AJUSTE_DO_KIT,
 }
 
 /** O nome do arquivo guardado, para a linha "Moldura · chamas.png". */
@@ -155,6 +174,20 @@ function paleta(v: unknown): Paleta | null {
   return principal && destaque ? { principal: principal.toUpperCase(), destaque: destaque.toUpperCase() } : null
 }
 
+/** As camadas que dá para ajustar agora: a capa em imagem (não a animada), a textura e o grafite, se o kit tiver. */
+export const camadasMexiveis = (p: Pecas): CamadaDoKit[] =>
+  [p.capa && !p.capa.animada && 'capa', p.textura && 'textura', p.grafite && 'grafite'].filter((c): c is CamadaDoKit => typeof c === 'string')
+
+function fundo(v: unknown): Fundo | null {
+  const o = objeto(v)
+  const d = lerDegrade(o?.degrade)
+  if (d) return { degrade: { angulo: d.angulo, cores: d.cores.map((c) => c.toUpperCase()) } }
+  const c = cor(o?.cor)
+  return c ? { cor: c.toUpperCase() } : null
+}
+
+const ajusteDe = (v: unknown, camada: CamadaDoKit): Ajuste => ajusteValido(objeto(objeto(v)?.ajuste), AJUSTE_DO_KIT[camada])
+
 export function lerKit(corpo: unknown): KitLido | null {
   const o = objeto(corpo)
   const id = texto(o?.id)
@@ -175,6 +208,9 @@ export function lerKit(corpo: unknown): KitLido | null {
       textura: pronta(p.textura, TEXTURAS),
       fonteId: texto(objeto(p.fonteNome)?.fonteId),
       efeito: pronta(p.efeito, EFEITOS),
+      fundo: fundo(p.fundo),
+      grafite: objeto(p.grafite) !== null,
+      ajustes: { capa: ajusteDe(p.capa, 'capa'), textura: ajusteDe(p.textura, 'textura'), grafite: ajusteDe(p.grafite, 'grafite') },
     },
   }
 }
@@ -188,13 +224,15 @@ export function corpoDoKit(nome: string, rascunho: boolean, p: Pecas) {
     nome: nome.trim(),
     rascunho,
     pecas: {
-      capa: corpoDoArquivo(p.capa),
+      capa: p.capa ? { arquivoChave: p.capa.chave, ajuste: p.ajustes.capa } : null,
       moldura: corpoDoArquivo(p.moldura),
       selo: corpoDoArquivo(p.selo),
       paleta: p.paleta,
-      textura: corpoDaPronta(p.textura),
+      textura: p.textura ? { ...corpoDaPronta(p.textura), ajuste: p.ajustes.textura } : null,
       fonteNome: p.fonteId ? { fonteId: p.fonteId } : null,
       efeito: corpoDaPronta(p.efeito),
+      fundo: p.fundo,
+      grafite: p.grafite ? { ajuste: p.ajustes.grafite } : null,
     },
   }
 }
@@ -316,6 +354,7 @@ export function errosDoKit(e: unknown): { campos: Partial<Record<keyof Pecas | '
   const nomes: [keyof Pecas | 'nome', string][] = [
     ['nome', 'nome'], ['capa', 'pecas.capa'], ['moldura', 'pecas.moldura'], ['selo', 'pecas.selo'],
     ['paleta', 'pecas.paleta'], ['textura', 'pecas.textura'], ['fonteId', 'pecas.fonteNome'], ['efeito', 'pecas.efeito'],
+    ['fundo', 'pecas.fundo'], ['grafite', 'pecas.grafite'],
   ]
   for (const [chave, campo] of nomes) {
     const m = erroDoCampo(e, campo)

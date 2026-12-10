@@ -1,8 +1,12 @@
-import { useState, type ReactNode } from 'react'
-import { CampoDeCor } from './CampoDeCor'
+import { useId, useState, type ReactNode } from 'react'
+import { CORES_DE_FUNDO, CORES_PRINCIPAIS, LIMITES, type Ajuste } from './arteDoCartaz.ts'
 import { enviarPeca, PecaRecusada } from './envioDePeca.ts'
 import { Icone } from './Icone'
-import { EFEITOS, PALETA_DA_SQUAD, TEXTURAS, trocarCor, type Arquivo, type Fonte, type Pecas, type Pronta, type Uso } from './regrasDosKits.ts'
+import { Chips, Regua } from './PartesDoForm'
+import {
+  AJUSTE_DO_KIT, EFEITOS, TEXTURAS, camadasMexiveis, trocarCor, type Arquivo, type CamadaDoKit, type Fonte, type Pecas, type Pronta, type Uso,
+} from './regrasDosKits.ts'
+import { SeletorDeCor } from './SeletorDeCor'
 import { diaCurto } from './tempo.ts'
 
 type Props = {
@@ -12,13 +16,21 @@ type Props = {
   fontes: Fonte[] | null
   familias: Record<string, string>
   aoSubirFonte: () => void
+  /** A camada que está sendo ajustada (a prévia arrasta a mesma). */
+  mexendo: CamadaDoKit | null
+  aoMexer: (c: CamadaDoKit) => void
 }
+
+const ROTULO_DA_CAMADA: Record<CamadaDoKit, string> = { capa: 'Capa', textura: 'Textura', grafite: 'Grafite' }
 
 const PNG = 'image/png,.png'
 const LOTTIE = 'application/json,.json'
 
 /** As cinco seções do editor (w14): cada peça sobe direto ao armazenamento e aparece na prévia na hora. */
-export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFonte }: Props) {
+export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFonte, mexendo, aoMexer }: Props) {
+  const id = useId()
+  const mexiveis = camadasMexiveis(pecas)
+  const ajustar = (c: CamadaDoKit, a: Ajuste) => mudar((p) => ({ ...p, ajustes: { ...p.ajustes, [c]: a } }))
   const [enviando, setEnviando] = useState<Uso | null>(null)
   const [recusas, setRecusas] = useState<Partial<Record<Uso, string>>>({})
 
@@ -52,7 +64,6 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
   }
 
   const fonte = fontes?.find((f) => f.id === pecas.fonteId) ?? null
-  const paleta = pecas.paleta ?? PALETA_DA_SQUAD
 
   return (
     <>
@@ -101,17 +112,28 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
       {aviso('KIT_MOLDURA', 'moldura')}
       {aviso('KIT_SELO', 'selo')}
 
-      <Secao n={3} titulo="Cores e textura" />
+      <Secao n={3} titulo="Fundo, cores e textura" ajuda="A página inteira do perfil" />
       <div className="duo full">
-        <CampoDeCor rotulo="COR PRINCIPAL" ajuda="Cards de esporte, botões e bordas." valor={paleta.principal} padrao={!pecas.paleta}
-          aoMudar={(c) => mudar((p) => ({ ...p, paleta: trocarCor(p.paleta, 'principal', c) }))} />
-        <CampoDeCor rotulo="COR DE DESTAQUE" ajuda="Título, nível e detalhes." valor={paleta.destaque} padrao={!pecas.paleta}
-          aoMudar={(c) => mudar((p) => ({ ...p, paleta: trocarCor(p.paleta, 'destaque', c) }))} />
+        <SeletorDeCor
+          rotulo="FUNDO DA PÁGINA"
+          atalhos={CORES_DE_FUNDO}
+          valor={pecas.fundo && 'cor' in pecas.fundo ? pecas.fundo.cor : null}
+          degrade={pecas.fundo && 'degrade' in pecas.fundo ? pecas.fundo.degrade : null}
+          aoMudar={(c) => mudar((p) => ({ ...p, fundo: c ? { cor: c } : null }))}
+          aoMudarDegrade={(d) => mudar((p) => ({ ...p, fundo: d ? { degrade: d } : null }))}
+          ajuda="Cobre o perfil de cima a baixo e fica parado enquanto a pessoa rola. Sem cor, fica o fundo do app."
+          erro={erros.fundo}
+        />
+        <div className="kcores">
+          <SeletorDeCor rotulo="COR PRINCIPAL" atalhos={CORES_PRINCIPAIS} valor={pecas.paleta?.principal ?? null}
+            ajuda={`Cards de esporte, botões e bordas.${pecas.paleta ? '' : ' Sem escolher, o verde da Squad.'}`}
+            aoMudar={(c) => mudar((p) => ({ ...p, paleta: c ? trocarCor(p.paleta, 'principal', c) : null }))} />
+          <SeletorDeCor rotulo="COR DE DESTAQUE" atalhos={CORES_PRINCIPAIS} valor={pecas.paleta?.destaque ?? null}
+            ajuda={`Título, nível e detalhes.${pecas.paleta ? '' : ' Sem escolher, o amarelo da Squad.'}`}
+            aoMudar={(c) => mudar((p) => ({ ...p, paleta: c ? trocarCor(p.paleta, 'destaque', c) : null }))} />
+          {erros.paleta && <p className="erro" role="alert">{erros.paleta}</p>}
+        </div>
       </div>
-      {pecas.paleta && (
-        <button type="button" className="link kvolta" onClick={() => mudar((p) => ({ ...p, paleta: null }))}>Voltar às cores da Squad</button>
-      )}
-      {erros.paleta && <p className="erro" role="alert">{erros.paleta}</p>}
       <span className="rotulo" id="kit-textura">TEXTURA</span>
       <Escolhas
         rotulo="kit-textura"
@@ -122,8 +144,35 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
         upload={botaoDeArquivo('KIT_TEXTURA', PNG, <><Icone nome="up" />Subir textura</>, (a) => mudar((p) => ({ ...p, textura: { arquivo: a } })), 'ch')}
       />
       {aviso('KIT_TEXTURA', 'textura')}
+      <span className="rotulo" id="kit-grafite">GRAFITE</span>
+      <div className="kchs full" role="group" aria-labelledby="kit-grafite">
+        <button type="button" className="ch" aria-pressed={!pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: false }))}>Sem grafite</button>
+        <button type="button" className="ch" aria-pressed={pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: true }))}>Grafite com o nome</button>
+      </div>
+      <p className="aj">O nome da pessoa repetido em letra grande, inclinado, por cima do fundo.</p>
+      {erros.grafite && <p className="erro" role="alert">{erros.grafite}</p>}
 
-      <Secao n={4} titulo="Nome" ajuda="Só o nome e o título usam a fonte do kit" />
+      <Secao n={4} titulo="Ajustar no perfil" ajuda="Posição, tamanho e visibilidade" />
+      {mexiveis.length === 0 || mexendo === null ? (
+        <p className="aj full">Suba a capa ou escolha uma textura ou o grafite para ajustar aqui.</p>
+      ) : (
+        <div className="ctz-ajuste full">
+          {mexiveis.length > 1 && (
+            <Chips rotulo="MEXENDO EM" opcoes={mexiveis.map((c) => ({ valor: c, rotulo: ROTULO_DA_CAMADA[c] }))} valor={mexendo} aoMudar={aoMexer} />
+          )}
+          <p className="aj"><Icone nome="dir" />Arraste na prévia ao lado para mudar a posição. Com a prévia selecionada, as setas movem de 1 em 1%.</p>
+          <Regua id={`${id}-tam`} rotulo="TAMANHO" min={LIMITES.escalaMin} max={LIMITES.escalaMax} passo={5} valor={pecas.ajustes[mexendo].escala}
+            aoMudar={(v) => ajustar(mexendo, { ...pecas.ajustes[mexendo], escala: v })} />
+          <Regua id={`${id}-vis`} rotulo="VISIBILIDADE" min={LIMITES.opacidadeMin} max={100} passo={5} valor={pecas.ajustes[mexendo].opacidade}
+            aoMudar={(v) => ajustar(mexendo, { ...pecas.ajustes[mexendo], opacidade: v })} />
+          <div className="ctz-ajuste-pe">
+            <span className="aj">Posição: {pecas.ajustes[mexendo].dx}% na horizontal, {pecas.ajustes[mexendo].dy}% na vertical.</span>
+            <button type="button" className="bt" onClick={() => ajustar(mexendo, AJUSTE_DO_KIT[mexendo])}>Voltar ao padrão</button>
+          </div>
+        </div>
+      )}
+
+      <Secao n={5} titulo="Nome" ajuda="Só o nome e o título usam a fonte do kit" />
       <span className="rotulo" id="kit-fonte">FONTE DO NOME</span>
       <div className="kchs" role="group" aria-labelledby="kit-fonte">
         <button type="button" className="ch grito" aria-pressed={pecas.fonteId === null} onClick={() => mudar((p) => ({ ...p, fonteId: null }))}>
@@ -145,7 +194,20 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
       </p>
       {erros.fonteId && <p className="erro" role="alert">{erros.fonteId}</p>}
 
-      <Secao n={5} titulo="Efeito de chegada" />
+      <Secao n={6} titulo="Efeito de chegada" />
+      <details className="ctz-tuto full">
+        <summary><span className="ktuto-i" aria-hidden="true">i</span>Como fazer um efeito de chegada que funciona</summary>
+        <div className="ctz-tuto-c">
+          <ol>
+            <li><b>Lottie, não vídeo.</b> Anime no After Effects e exporte com o Bodymovin, ou monte no LottieFiles. O arquivo é um .json de até 300 KB.</li>
+            <li><b>Na medida da capa.</b> Desenhe em 1080 × 900 (baixe o modelo da capa na seção 1). O efeito cobre o topo do perfil, por cima da capa.</li>
+            <li><b>Pelas bordas, fundo transparente.</b> Brasas, confete e brilho vindo dos cantos. O meio, com a foto e o nome, fica livre: a pessoa precisa se ver.</li>
+            <li><b>Curto e sem repetir.</b> De 2 a 3 segundos, terminando vazio. Toca uma vez por pessoa que abre o perfil e some num toque.</li>
+            <li><b>Só formas.</b> Imagem dentro do Lottie (PNG embutido ou de fora) e expressão (script) são recusadas: o servidor confere ao salvar.</li>
+            <li><b>Confira aqui.</b> Depois de subir, use Sem efeito na prévia para comparar o perfil com e sem.</li>
+          </ol>
+        </div>
+      </details>
       <Escolhas
         rotulo="kit-efeito-t"
         nenhuma="Nenhum"

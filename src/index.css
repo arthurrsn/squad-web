@@ -99,6 +99,8 @@
   /* Prévia dos kits de perfil: o fundo do app (#121212, o mesmo da medida de contraste no servidor), a capa padrão
      da Squad e as cores das texturas e efeitos prontos. */
   --kit-app-fundo: #121212;
+  /* O amarelo da marca (tertiary do app) nos números do perfil: posição no mês e a etiqueta do nível. */
+  --kit-amarelo-texto: #fbbf24;
   --kit-capa-padrao: linear-gradient(160deg, #1d3b26 0%, #121212 85%);
   --kit-brasa: rgba(255, 138, 61, 0.9);
   --kit-areia: rgba(251, 218, 160, 0.85);

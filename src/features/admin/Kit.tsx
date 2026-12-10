@@ -2,12 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { navegar } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
 import { buscarFontes, buscarKit, criarKit, duplicarKit, salvarKit } from './api.ts'
+import { guardarDegrade } from './coresRecentes.ts'
 import { erroDaTela, mensagemDoErro, perdeuOPainel } from './erros.ts'
 import { Icone } from './Icone'
 import { JanelaDaFonte } from './JanelaDaFonte'
 import {
-  avisoDeUso, corpoDoKit, errosDoKit, estadoDoContraste, etiquetaDoKit, lerFontes, lerKit, PECAS_VAZIAS,
-  type Fonte, type KitLido, type Pecas,
+  avisoDeUso, camadasMexiveis, corpoDoKit, errosDoKit, estadoDoContraste, etiquetaDoKit, lerFontes, lerKit, PECAS_VAZIAS,
+  type CamadaDoKit, type Fonte, type KitLido, type Pecas,
 } from './regrasDosKits.ts'
 import { objeto, texto } from './ler.ts'
 import { PreviaDoKit } from './PreviaDoKit'
@@ -53,6 +54,7 @@ export function Kit({ id }: { id: string | null }) {
   const [subirFonte, setSubirFonte] = useState(false)
   const [salvando, setSalvando] = useState<'rascunho' | 'kit' | 'duplicar' | null>(null)
   const [erros, setErros] = useState<Erros>(SEM_ERROS)
+  const [camada, setCamada] = useState<CamadaDoKit | null>(null)
   const [salvo, setSalvo] = useState<string | null>(null)
   const familias = useFamilias(fontes)
 
@@ -100,12 +102,16 @@ export function Kit({ id }: { id: string | null }) {
     setSalvo(null)
     try {
       const corpo = corpoDoKit(nome, rascunho, pecas)
+      // O degradê do fundo entra nas cores recentes só quando o kit salva (como o da borda do post).
+      const degrade = pecas.fundo && 'degrade' in pecas.fundo ? pecas.fundo.degrade : null
       if (!id) {
         const novo = texto(objeto(await criarKit(corpo))?.id)
+        if (degrade) guardarDegrade(degrade)
         if (novo) navegar(`/admin/kits/${encodeURIComponent(novo)}`, true)
         return
       }
       const lido = lerKit(await salvarKit(id, corpo))
+      if (degrade) guardarDegrade(degrade)
       if (lido) {
         setKit(lido)
         setNome(lido.nome)
@@ -145,6 +151,9 @@ export function Kit({ id }: { id: string | null }) {
   if (kit === undefined) return <p className="cx estado" role="status">Carregando o kit…</p>
 
   const contraste = estadoDoContraste(pecas.capa)
+  // A camada em ajuste: a escolhida, se ainda existe no kit; senão a primeira que dá para mexer.
+  const mexiveis = camadasMexiveis(pecas)
+  const mexendo = camada && mexiveis.includes(camada) ? camada : mexiveis[0] ?? null
   const aviso = kit ? avisoDeUso(kit.usadoPor) : null
   const tag = kit ? etiquetaDoKit(kit.situacao, kit.usadoPor) : null
 
@@ -189,6 +198,8 @@ export function Kit({ id }: { id: string | null }) {
             fontes={fontes === undefined ? [] : fontes}
             familias={familias}
             aoSubirFonte={() => setSubirFonte(true)}
+            mexendo={mexendo}
+            aoMexer={setCamada}
           />
           <div className="salvar">
             <span className={contraste.ok ? 'ck' : 'ck ruim'} role="status">
@@ -206,7 +217,13 @@ export function Kit({ id }: { id: string | null }) {
           {erros.geral && <p className="erro kfim" role="alert">{erros.geral}</p>}
           {salvo && <p className="aviso-ok kfim" role="status">{salvo}</p>}
         </form>
-        <PreviaDoKit pecas={pecas} titulo={nome} familiaDoNome={pecas.fonteId ? familias[pecas.fonteId] ?? null : null} />
+        <PreviaDoKit
+          pecas={pecas}
+          titulo={nome}
+          familiaDoNome={pecas.fonteId ? familias[pecas.fonteId] ?? null : null}
+          mexendo={mexendo}
+          aoAjustar={(c, a) => mudar((p) => ({ ...p, ajustes: { ...p.ajustes, [c]: a } }))}
+        />
       </div>
       {subirFonte && (
         <JanelaDaFonte

@@ -41,15 +41,29 @@
 .kcab { position: relative; overflow: hidden; aspect-ratio: 1080 / 900; color: #fff; font-family: var(--font-display); }
 .kcab-capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .kcab-capa.padrao { background: var(--kit-capa-padrao); }
-.kcab-tex { position: absolute; inset: 0; opacity: 0.55; pointer-events: none; }
-.kcab-tex.tx-arq { background-repeat: repeat; background-size: 64px; }
-.kcab-tex.tx-brasa { background: radial-gradient(circle, var(--kit-brasa) 1.2px, transparent 1.6px) 0 0 / 14px 14px; }
-.kcab-tex.tx-areia { background: radial-gradient(circle, var(--kit-areia) 1px, transparent 1.4px) 0 0 / 9px 11px; }
-.kcab-tex.tx-rede { background: linear-gradient(var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px; }
-.kcab-tex.tx-grafite { background: repeating-linear-gradient(-35deg, var(--kit-rede) 0 2px, transparent 2px 9px); }
+/* No editor, a capa sem imagem é o degradê da cor principal (CapaDoPerfil sem capa, no app). */
+.adm .kcel .kcab-capa.padrao { background: linear-gradient(color-mix(in srgb, var(--k-principal) 34%, var(--kit-app-fundo)), transparent); }
+.adm .kcel-rolo .kcab, .adm .kcel-rolo .kcel-corpo { position: relative; }
+/* O fundo do perfil é da página inteira (a cor ou o degradê no .kcel), com a textura e o grafite parados por cima. */
+.adm .kcel { container-type: inline-size; }
+.kpag { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ktex { position: absolute; inset: -150%; }
+.ktex.tx-arq { background-repeat: repeat; background-size: 64px; }
+.kgraf {
+  position: absolute; inset: -10% -20% auto; font: 900 64px/0.9 var(--font-grito); text-transform: uppercase; color: rgba(255, 255, 255, 0.28);
+  rotate: -12deg; word-break: break-all;
+}
+.ktex.tx-brasa { background: radial-gradient(circle, var(--kit-brasa) 1.2px, transparent 1.6px) 0 0 / 14px 14px; }
+.ktex.tx-areia { background: radial-gradient(circle, var(--kit-areia) 1px, transparent 1.4px) 0 0 / 9px 11px; }
+.ktex.tx-rede { background: linear-gradient(var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px; }
+.ktex.tx-grafite { background: repeating-linear-gradient(-35deg, var(--kit-rede) 0 2px, transparent 2px 9px); }
 /* A sombra do alto (atrás da barra) e a capa sumindo no fundo do app, como CapaDoPerfil no Flutter. */
-.kcab::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 40%), linear-gradient(transparent 45%, var(--kit-app-fundo)); }
-.kcab > :not(.kcab-capa, .kcab-tex) { z-index: 1; }
+/* A capa some até a página (o fundo do kit aparece embaixo dela) e o alto escurece atrás da barra, como no app. */
+.kcab-oculto { display: contents; }
+.kcab-some { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(#000 45%, transparent); }
+.kcab::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 40%); }
+.kcab-oculto > :not(.kcab-some) { z-index: 1; }
+.kcab .ctz-mexer { z-index: 3; }
 .kcab-barra { position: absolute; left: 4%; right: 4%; top: 15%; display: flex; justify-content: space-between; align-items: center; }
 .kcab-volta { width: 9px; height: 9px; border: 2px solid #fff; border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .kcab-ics { display: flex; gap: 8px; }
@@ -131,6 +145,14 @@
 .adm .kprev { position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .adm .kprev-r { align-self: flex-start; font: 700 9.5px var(--font-mono); letter-spacing: 1.4px; color: var(--painel-texto-3); }
 .adm .kcel { position: relative; width: 100%; overflow: hidden; border-radius: 30px; border: 8px solid #26271f; background: var(--kit-app-fundo); }
+/* A prévia rola sozinha, separada da página; o fundo, a textura e o grafite ficam parados atrás, como no app. */
+.adm .kcel { display: flex; flex-direction: column; max-height: calc(100vh - 160px); }
+.adm .kcel-rolo { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.adm .kcel-rolo::-webkit-scrollbar { display: none; }
+.adm .kcab-corte { overflow: hidden; height: calc((900 - 2 * var(--corte)) / 1080 * 100cqw); }
+.adm .kcab-corte > .kcab { margin-top: calc(var(--corte) / -1080 * 100cqw); }
+/* No perfil da própria pessoa, o Editar perfil fica no topo, embaixo do @ (como no app). */
+.adm .kcab .kcab-editar { position: absolute; top: 84.3%; left: 4.4%; background: rgba(18, 18, 18, 0.35); }
 .adm .kcel-corpo { padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 8px; }
 .adm .kbio { margin: 0; font: 500 11px var(--font-display); color: rgba(255, 255, 255, 0.8); }
 .adm .kesps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -152,6 +174,37 @@
 .adm .kz2 { left: 3%; top: 26%; width: 27%; height: 32%; border-color: var(--painel-roxo); color: var(--painel-roxo-texto); }
 .adm .kz3 { left: 1%; right: 1%; top: 59%; height: 29%; border-color: var(--painel-roxo); color: var(--painel-roxo-texto); }
 .adm .kz4 { left: 0; right: 0; bottom: 0; height: 11.7%; }
+/* Visualização real: o perfil inteiro como o app desenha, com dados de exemplo. */
+.adm .kreal { gap: 10px; }
+.adm .kr-seg { margin: 0; font: 500 10px var(--font-display); color: rgba(255, 255, 255, 0.65); }
+.adm .kr-seg b { font: 700 12px var(--font-mono); color: #fff; }
+.adm .kr-seg b + b, .adm .kr-seg b:not(:first-child) { margin-left: 8px; }
+.adm .kr-editar { align-self: flex-start; padding: 6px 14px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--k-principal) 45%, rgba(255, 255, 255, 0.3)); font: 700 10px var(--font-display); }
+.adm .kr-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.adm .kr-chips span { padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25); font: 600 9.5px var(--font-display); }
+.adm .kr-chips .on { background: var(--k-principal); border-color: var(--k-principal); }
+.adm .kr-nums { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 10px 0; border-block: 1px solid rgba(255, 255, 255, 0.14); }
+.adm .kr-nums span { display: flex; flex-direction: column; gap: 3px; font: 500 9px var(--font-display); color: rgba(255, 255, 255, 0.65); }
+.adm .kr-nums b { align-self: flex-start; font: 700 19px/1 var(--font-mono); color: #fff; }
+.adm .kr-nums b small { font: 700 19px/1 var(--font-display); }
+.adm .kr-nums .am { color: var(--kit-amarelo-texto); }
+.adm .kr-nums .tag { padding: 1px 5px; background: var(--kit-amarelo-texto); color: var(--kit-app-fundo); }
+.adm .kr-pos { margin: 0; font: 500 11px var(--font-display); }
+.adm .kr-vit { display: flex; flex-direction: column; gap: 14px; }
+.adm .kr-vit small { font: 700 7px var(--font-mono); letter-spacing: 1px; color: rgba(255, 255, 255, 0.6); }
+.adm .kr-tit {
+  position: relative; width: 96px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+  border-radius: 10px; border: 2px solid var(--k-destaque); background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--k-destaque) 30%, #1b1c15), #1b1c15 70%);
+}
+.adm .kr-tit > i { position: absolute; top: -10px; padding: 1px 8px; border-radius: 0 0 6px 6px; background: var(--k-destaque); color: var(--kit-app-fundo); font: 700 6.5px var(--font-mono); font-style: normal; letter-spacing: 0.8px; }
+.adm .kr-tit .ic { width: 30px; height: 30px; color: var(--k-destaque); }
+.adm .kr-tit b { font: 900 12px/1 var(--font-grito); }
+.adm .kr-tit em { font: 500 8px var(--font-display); font-style: normal; color: rgba(255, 255, 255, 0.65); }
+.adm .kr-abas { display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+.adm .kr-abas span { flex: 1; text-align: center; padding: 7px 0; font: 600 10px var(--font-display); color: rgba(255, 255, 255, 0.55); }
+.adm .kr-abas .on { color: #fff; box-shadow: inset 0 -2px #fff; }
+.adm .kr-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 -10px; }
+.adm .kr-grade i { aspect-ratio: 1; background: rgba(255, 255, 255, 0.09); }
 .adm .tg2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .adm .tg2 button { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--painel-linha); background: var(--painel-caixa); color: var(--painel-texto-2); font: 600 12px var(--font-display); }
 .adm .tg2 button[aria-pressed='true'] { background: var(--painel-vermelho-fundo); border-color: var(--painel-sombra-vermelha); color: var(--painel-vermelho-texto); }
@@ -214,4 +267,10 @@
   /* No celular a prévia vem depois do formulário e a zona segura some. */
   .adm .kprev.zs .kz, .adm .tg2 .so-largo { display: none; }
   .adm .kits-pag { flex-direction: column; }
+}
+
+/* O "i" do tutorial do efeito de chegada. */
+.adm .ktuto-i {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 8px; border-radius: 50%; vertical-align: -3px;
+  border: 1.5px solid currentColor; font: 700 11px/1 var(--font-mono); font-style: normal;
 }
