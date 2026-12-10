@@ -32,7 +32,7 @@ import { mensagemDoErro, perdeuOPainel } from './erros.ts'
 import { lerFicha, type Ficha } from './fichaDoCampeonato.ts'
 import { enviarArte, erroDoEnvio } from './envioDaArte.ts'
 import { Icone } from './Icone'
-import { Chips, Secao } from './PartesDoForm'
+import { Chips, Regua, Secao } from './PartesDoForm'
 import { SeletorDeCor } from './SeletorDeCor'
 
 type Props = { ficha: Ficha; aoSalvo: (f: Ficha) => void; aoMudarSujo: (s: Sujo) => void }
@@ -299,19 +299,6 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
           }
         />
       </Celular>
-    </div>
-  )
-}
-
-/** Uma régua com o valor em %, para tamanho e visibilidade da camada. */
-function Regua({ id, rotulo, min, max, passo, valor, aoMudar }: { id: string; rotulo: string; min: number; max: number; passo: number; valor: number; aoMudar: (v: number) => void }) {
-  return (
-    <div className="cmp">
-      <label className="rot" htmlFor={id}>{rotulo}</label>
-      <div className="ctz-esc">
-        <input id={id} type="range" min={min} max={max} step={passo} value={valor} onChange={(e) => aoMudar(Number(e.target.value))} />
-        <output htmlFor={id}>{valor}%</output>
-      </div>
     </div>
   )
 }

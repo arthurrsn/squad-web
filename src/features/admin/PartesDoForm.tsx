@@ -38,3 +38,16 @@ export function Chips<T extends string>({ rotulo, opcoes, valor, travado, erro, 
     </fieldset>
   )
 }
+
+/** Uma régua com o valor em %, para tamanho e visibilidade da camada. */
+export function Regua({ id, rotulo, min, max, passo, valor, aoMudar }: { id: string; rotulo: string; min: number; max: number; passo: number; valor: number; aoMudar: (v: number) => void }) {
+  return (
+    <div className="cmp">
+      <label className="rot" htmlFor={id}>{rotulo}</label>
+      <div className="ctz-esc">
+        <input id={id} type="range" min={min} max={max} step={passo} value={valor} onChange={(e) => aoMudar(Number(e.target.value))} />
+        <output htmlFor={id}>{valor}%</output>
+      </div>
+    </div>
+  )
+}
