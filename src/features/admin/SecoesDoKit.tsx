@@ -61,11 +61,12 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
         <Miniatura a={pecas.capa} capa />
         <div className="up-tx">
           <b>{pecas.capa?.nome ?? 'Sem capa: fica a da Squad'}</b>
-          <span>JPG ou PNG 1080 × 900 até 1 MB. A faixa da barra do app e o lugar da foto e do nome ficam marcados na prévia: nada importante ali.</span>
+          <span>JPG ou PNG 1080 × 900 até 1 MB. O modelo mostra o que pode ser cortado, onde ficam a barra do app, a foto e o nome, e a área livre para a arte.</span>
           <div className="up-acs">
             {botaoDeArquivo('KIT_CAPA', 'image/png,image/jpeg,.png,.jpg,.jpeg', <><Icone nome="up" />{pecas.capa ? 'Trocar' : 'Subir capa'}</>, (a) => mudar((p) => ({ ...p, capa: a })))}
             {botaoDeArquivo('KIT_CAPA', LOTTIE, <>Animada <em className="em">Lottie até 300 KB</em></>, (a) => mudar((p) => ({ ...p, capa: a })))}
             {pecas.capa && <button type="button" className="bt sm" onClick={() => mudar((p) => ({ ...p, capa: null }))}>Tirar</button>}
+            <a className="bt sm" href="/modelos/modelo-capa-1080x900.png" download>Baixar modelo</a>
           </div>
         </div>
       </div>
@@ -77,10 +78,11 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
           <Miniatura a={pecas.moldura} />
           <div className="up-tx">
             <b>{pecas.moldura ? `Moldura · ${pecas.moldura.nome ?? 'arquivo'}` : 'Moldura'}</b>
-            <span>512 × 512, transparente e vazada no meio, ou Lottie até 300 KB</span>
+            <span>512 × 512, transparente, com o círculo da foto (366 px no meio) vazado, ou Lottie até 300 KB</span>
             <div className="up-acs">
               {botaoDeArquivo('KIT_MOLDURA', `${PNG},${LOTTIE}`, <><Icone nome="up" />{pecas.moldura ? 'Trocar' : 'Subir'}</>, (a) => mudar((p) => ({ ...p, moldura: a })))}
               {pecas.moldura && <button type="button" className="bt sm" onClick={() => mudar((p) => ({ ...p, moldura: null }))}>Tirar</button>}
+              <a className="bt sm" href="/modelos/modelo-moldura-512x512.png" download>Baixar modelo</a>
             </div>
           </div>
         </div>
