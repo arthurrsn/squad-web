@@ -231,7 +231,7 @@ function Lista({ dados, erro, carregando, busca, editando, aoEditar, aoTentar }:
                   }}
                   aria-hidden="true"
                 >
-                  S
+                  {p.arteUrl ? <img src={p.arteUrl} alt="" loading="lazy" decoding="async" /> : 'S'}
                 </span>
                 <span className="c-tit">{p.titulo}</span>
                 <span className="c-pub"><span className="rotc">Quem vê: </span>{publicoDoPost(p.quemVe)}</span>
