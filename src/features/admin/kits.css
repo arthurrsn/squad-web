@@ -47,28 +47,29 @@
 .kcab-tex.tx-areia { background: radial-gradient(circle, var(--kit-areia) 1px, transparent 1.4px) 0 0 / 9px 11px; }
 .kcab-tex.tx-rede { background: linear-gradient(var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, var(--kit-rede) 1px, transparent 1px) 0 0 / 12px 12px; }
 .kcab-tex.tx-grafite { background: repeating-linear-gradient(-35deg, var(--kit-rede) 0 2px, transparent 2px 9px); }
-.kcab-barra { position: absolute; left: 5%; right: 5%; top: 5%; display: flex; justify-content: space-between; align-items: center; }
-.kcab-barra b { font: 700 clamp(10px, 4.2cqw, 15px) var(--font-display); }
+/* A sombra do alto (atrás da barra) e a capa sumindo no fundo do app, como CapaDoPerfil no Flutter. */
+.kcab::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 40%), linear-gradient(transparent 45%, var(--kit-app-fundo)); }
+.kcab > :not(.kcab-capa, .kcab-tex) { z-index: 1; }
+.kcab-barra { position: absolute; left: 4%; right: 4%; top: 15%; display: flex; justify-content: space-between; align-items: center; }
+.kcab-volta { width: 9px; height: 9px; border: 2px solid #fff; border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .kcab-ics { display: flex; gap: 8px; }
 .kcab-ics i { width: 12px; height: 10px; border: 2px solid #fff; border-width: 2px 0; }
-.kcab-foto { position: absolute; left: 4%; top: 22%; width: 26%; aspect-ratio: 1; }
+.kcab-foto { position: absolute; left: 4.4%; top: 27%; width: 23.9%; aspect-ratio: 1; }
 .kcab-av {
   position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
   background: var(--painel-caixa-2); border: 3px solid var(--k-principal, var(--green)); font: 900 clamp(16px, 8cqw, 30px) var(--font-grito);
 }
-.kcab-mold { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; }
-.kcab-selo { position: absolute; right: -8%; bottom: -8%; width: 40%; height: 40%; }
-.kcab-num { position: absolute; left: 36%; right: 4%; top: 30%; display: flex; justify-content: space-around; text-align: center; }
-.kcab-num span { display: flex; flex-direction: column; font: 500 clamp(8px, 2.8cqw, 11px) var(--font-display); color: rgba(255, 255, 255, 0.75); }
-.kcab-num b { font: 900 clamp(18px, 7.5cqw, 30px)/1 var(--font-grito); color: #fff; }
-.kcab-nome { position: absolute; left: 4%; right: 4%; top: 68%; font: 900 clamp(18px, 8.5cqw, 32px)/1 var(--font-grito); letter-spacing: 0.5px; }
-.kcab-tit { position: absolute; left: 4%; right: 4%; top: 86%; font: 900 clamp(8px, 3cqw, 11px) var(--font-grito); letter-spacing: 1px; color: var(--k-destaque, var(--painel-amarelo)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Como no app: a moldura de 112 sobre a foto com anel de 86 (130%), o círculo da foto com 366 dos 512 px. */
+.kcab-mold { position: absolute; left: -15.1%; top: -15.1%; width: 130.2%; height: 130.2%; pointer-events: none; }
+.kcab-selo { position: absolute; right: -7%; bottom: -7%; width: 41.9%; height: 41.9%; }
+.kcab-nome { position: absolute; left: 4.4%; right: 4%; top: 59.5%; font: 900 clamp(14px, 6.7cqw, 28px)/1.2 var(--font-grito); letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kcab-tit { position: absolute; left: 4.4%; right: 4%; top: 70.5%; font: 900 clamp(8px, 3.6cqw, 13px) var(--font-grito); letter-spacing: 1px; color: var(--k-destaque, var(--painel-amarelo)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kcab-arroba { position: absolute; left: 4.4%; top: 77.5%; font: 500 clamp(9px, 4.4cqw, 16px) var(--font-display); color: var(--painel-roxo-texto); }
 .kcab-anim { position: absolute; right: 4%; top: 16%; font: 700 8px var(--font-mono); letter-spacing: 1px; padding: 3px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); }
 .kcab-anim.baixo { top: auto; bottom: 4%; }
 .kcab { container-type: inline-size; }
 .kcab.kcab-card { aspect-ratio: 37 / 17; }
 .kcab-card .kcab-foto { top: 28%; width: 22%; }
-.kcab-card .kcab-num { left: 32%; top: 40%; }
 
 /* editor */
 .adm .ked { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
@@ -146,8 +147,11 @@
 .adm .kvit b { align-self: flex-start; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--k-destaque); font: 900 14px var(--font-grito); }
 .adm .kz { position: absolute; display: none; border: 1.5px dashed var(--painel-vermelho); font: 700 7px var(--font-mono); font-style: normal; letter-spacing: 1px; color: var(--painel-vermelho-texto); padding: 2px 4px; pointer-events: none; }
 .adm .kprev.zs .kz { display: block; }
-.adm .kz1 { left: 1%; right: 1%; top: 1%; height: 14%; }
-.adm .kz2 { left: 2%; top: 19%; width: 52%; height: 66%; }
+.adm .kz0 { left: 0; right: 0; top: 0; height: 11.7%; }
+.adm .kz1 { left: 1%; right: 1%; top: 12.5%; height: 19%; border-color: var(--painel-amarelo); color: var(--painel-amarelo); }
+.adm .kz2 { left: 3%; top: 26%; width: 27%; height: 32%; border-color: var(--painel-roxo); color: var(--painel-roxo-texto); }
+.adm .kz3 { left: 1%; right: 1%; top: 59%; height: 29%; border-color: var(--painel-roxo); color: var(--painel-roxo-texto); }
+.adm .kz4 { left: 0; right: 0; bottom: 0; height: 11.7%; }
 .adm .tg2 { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .adm .tg2 button { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--painel-linha); background: var(--painel-caixa); color: var(--painel-texto-2); font: 600 12px var(--font-display); }
 .adm .tg2 button[aria-pressed='true'] { background: var(--painel-vermelho-fundo); border-color: var(--painel-sombra-vermelha); color: var(--painel-vermelho-texto); }

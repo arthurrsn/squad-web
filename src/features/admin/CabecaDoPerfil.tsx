@@ -12,7 +12,10 @@ type Props = {
   children?: ReactNode
 }
 
-/** O topo do perfil do app vestindo o kit: capa, textura, barra, foto com moldura e selo e os números. */
+/**
+ * O topo do perfil do app vestindo o kit, nas posições que o app desenha (medidas no Flutter, as mesmas do modelo da
+ * capa): a barra por cima da capa, a foto à esquerda e o nome embaixo dela, com a capa sumindo no fundo.
+ */
 export function CabecaDoPerfil({ capaUrl, capaAnimada, molduraUrl, seloUrl, textura, principal, classe, children }: Props) {
   const estilo = principal ? ({ '--k-principal': principal } as CSSProperties) : undefined
   const tex = textura ? ('chave' in textura ? { classe: `tx-${textura.chave.toLowerCase()}`, url: null } : { classe: 'tx-arq', url: textura.arquivo.url }) : null
@@ -22,18 +25,13 @@ export function CabecaDoPerfil({ capaUrl, capaAnimada, molduraUrl, seloUrl, text
       {capaAnimada && <span className="kcab-anim">CAPA ANIMADA</span>}
       {tex && <div className={`kcab-tex ${tex.classe}`} style={tex.url ? { backgroundImage: `url("${tex.url}")` } : undefined} />}
       <div className="kcab-barra">
-        <b>{EXEMPLO.arroba}</b>
-        <span className="kcab-ics"><i /><i /></span>
+        <i className="kcab-volta" />
+        <span className="kcab-ics"><i /></span>
       </div>
       <div className="kcab-foto">
         <span className="kcab-av">{EXEMPLO.iniciais}</span>
         {molduraUrl && <img className="kcab-mold" src={molduraUrl} alt="" />}
         {seloUrl && <img className="kcab-selo" src={seloUrl} alt="" />}
-      </div>
-      <div className="kcab-num">
-        <span><b>48</b>jogos</span>
-        <span><b>23</b>na galera</span>
-        <span><b>12</b>posts</span>
       </div>
       {children}
     </div>

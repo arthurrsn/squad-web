@@ -42,10 +42,14 @@ export function PreviaDoKit({ pecas, titulo, familiaDoNome }: Props) {
           <span className="kcab-tit" style={familiaDoNome ? { fontFamily: `"${familiaDoNome}", var(--font-grito)` } : undefined}>
             1º LUGAR · {(titulo.trim() || 'TÍTULO DO CAMPEONATO').toUpperCase()}
           </span>
+          <span className="kcab-arroba">{EXEMPLO.arroba}</span>
           {zona && (
             <>
+              <i className="kz kz0">PODE SER CORTADO</i>
               <i className="kz kz1">BARRA DO APP</i>
-              <i className="kz kz2">FOTO E NOME</i>
+              <i className="kz kz2">FOTO</i>
+              <i className="kz kz3">NOME, TÍTULO E @</i>
+              <i className="kz kz4">PODE SER CORTADO</i>
             </>
           )}
           {animadas.length > 0 && <span className="kcab-anim baixo">{animadas.join(' E ')} ANIMADA</span>}
