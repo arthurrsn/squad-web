@@ -230,6 +230,14 @@ export const buscarPendencias = (id: string, sinal?: AbortSignal) => get<unknown
 export const buscarQuadras = (busca: string, sinal?: AbortSignal) =>
   get<unknown>(`/admin/quadras?busca=${encodeURIComponent(busca)}`, sinal)
 
+/** O ponto do endereço escolhido, para o mapa do local do campeonato (só a equipe). */
+export const resolverLugar = (id: string, sessao: string, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/lugares/resolver?id=${encodeURIComponent(id)}&sessao=${encodeURIComponent(sessao)}`, sinal)
+
+/** O endereço onde cai o pino (busca reversa). */
+export const enderecoDoPonto = (latitude: number, longitude: number, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/lugares/endereco?latitude=${latitude}&longitude=${longitude}`, sinal)
+
 /** A busca de endereços do app; a sessão liga as buscas de uma digitação (BuscaDeLugares). */
 export const buscarLugares = (q: string, sessao: string, sinal?: AbortSignal) =>
   get<unknown>(`/lugares?q=${encodeURIComponent(q)}&sessao=${encodeURIComponent(sessao)}`, sinal)

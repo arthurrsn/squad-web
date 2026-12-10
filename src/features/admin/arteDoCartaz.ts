@@ -7,6 +7,20 @@ export type Posicao = 'CANTO' | 'GIGANTE' | 'NENHUMA'
 export type TipoDeFundo = 'DEGRADE' | 'FOTO' | 'LISO'
 export type TipoDeTextura = 'NENHUMA' | 'PONTOS' | 'LISTRAS' | 'GRAFITE' | 'ARQUIVO'
 
+/**
+ * O ajuste fino de uma camada (o mesmo de AjusteDaCamada no servidor): dx e dy em % do cartaz, escala em % do tamanho
+ * que o modelo dá à camada e opacidade em %. No app, a arte e o grafite andam dx/dy e crescem pela escala a partir do
+ * centro; a textura é o ladrilho no tamanho natural × escala, deslocado dx/dy.
+ */
+export type Ajuste = { dx: number; dy: number; escala: number; opacidade: number }
+export type Camada = 'arte' | 'textura' | 'grafite'
+export const LIMITES = { desloca: 50, escalaMin: 25, escalaMax: 300, opacidadeMin: 5 }
+export const AJUSTE_PADRAO: Record<Camada, Ajuste> = {
+  arte: { dx: 0, dy: 0, escala: 100, opacidade: 100 },
+  textura: { dx: 0, dy: 0, escala: 100, opacidade: 100 },
+  grafite: { dx: 0, dy: 0, escala: 100, opacidade: 25 },
+}
+
 export type Arte = {
   arteChave: string | null
   arteUrl: string | null
@@ -14,10 +28,13 @@ export type Arte = {
   fundo: { tipo: TipoDeFundo; fotoChave: string | null; fotoUrl: string | null; escurecer: number }
   textura: { tipo: TipoDeTextura; arquivoChave: string | null; arquivoUrl: string | null }
   corPrincipal: string
+  /** O "CAMPEONATO" e a etiqueta INSCRIÇÕES ABERTAS: separada do fundo, para continuar aparecendo com fundo liso. */
+  corDestaque: string
   corFundo: string
   fita: string
   corFita: string
   selo: string
+  ajustes: Record<Camada, Ajuste>
 }
 
 export const SELO = 'SQUAD OFICIAL'
@@ -96,10 +113,25 @@ export const ARTE_PADRAO: Arte = {
   fundo: { tipo: 'DEGRADE', fotoChave: null, fotoUrl: null, escurecer: 60 },
   textura: { tipo: 'PONTOS', arquivoChave: null, arquivoUrl: null },
   corPrincipal: '#FF6A1A',
+  corDestaque: '#FF6A1A',
   corFundo: '#24160F',
   fita: '',
   corFita: '#FBBF24',
   selo: SELO,
+  ajustes: AJUSTE_PADRAO,
+}
+
+const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v)))
+
+/** Prende o ajuste nos limites do servidor (o arrasto passa do cartaz, a resposta pode vir fora do formato). */
+export function ajusteValido(a: Partial<Ajuste> | null | undefined, padrao: Ajuste): Ajuste {
+  const n = (v: unknown, p: number) => (typeof v === 'number' && Number.isFinite(v) ? v : p)
+  return {
+    dx: entre(n(a?.dx, padrao.dx), -LIMITES.desloca, LIMITES.desloca),
+    dy: entre(n(a?.dy, padrao.dy), -LIMITES.desloca, LIMITES.desloca),
+    escala: entre(n(a?.escala, padrao.escala), LIMITES.escalaMin, LIMITES.escalaMax),
+    opacidade: entre(n(a?.opacidade, padrao.opacidade), LIMITES.opacidadeMin, 100),
+  }
 }
 
 export function lerArte(v: unknown): Arte {
@@ -123,10 +155,16 @@ export function lerArte(v: unknown): Arte {
       arquivoUrl: url(t?.arquivoUrl),
     },
     corPrincipal: cor(a?.corPrincipal)?.toUpperCase() ?? ARTE_PADRAO.corPrincipal,
+    corDestaque: (cor(a?.corDestaque) ?? cor(a?.corPrincipal))?.toUpperCase() ?? ARTE_PADRAO.corDestaque,
     corFundo: cor(a?.corFundo)?.toUpperCase() ?? ARTE_PADRAO.corFundo,
     fita: texto(a?.fita) ?? '',
     corFita: cor(a?.corFita)?.toUpperCase() ?? ARTE_PADRAO.corFita,
     selo: SELO,
+    ajustes: {
+      arte: ajusteValido(objeto(objeto(a?.ajustes)?.arte), AJUSTE_PADRAO.arte),
+      textura: ajusteValido(objeto(objeto(a?.ajustes)?.textura), AJUSTE_PADRAO.textura),
+      grafite: ajusteValido(objeto(objeto(a?.ajustes)?.grafite), AJUSTE_PADRAO.grafite),
+    },
   }
 }
 
@@ -140,10 +178,12 @@ export function corpoDaArte(a: Arte) {
     fundo: { tipo: a.fundo.tipo, fotoChave: foto ? a.fundo.fotoChave : null, escurecer: foto ? a.fundo.escurecer : null },
     textura: { tipo: a.textura.tipo, arquivoChave: arquivo ? a.textura.arquivoChave : null },
     corPrincipal: a.corPrincipal,
+    corDestaque: a.corDestaque,
     corFundo: a.corFundo,
     fita: a.fita.trim() || null,
     corFita: a.corFita,
     selo: SELO,
+    ajustes: a.ajustes,
   }
 }
 
@@ -186,9 +226,10 @@ export function travaDaArte(a: Arte): string | null {
 
 export type UsoDaArte = 'CAMPEONATO' | 'CAMPEONATO_FUNDO' | 'CAMPEONATO_TEXTURA' | 'MOMENTO_FOTO' | 'POST'
 
-const REGRAS: Record<UsoDaArte, { teto: number; tipos: string[]; medida?: [number, number]; proporcao?: [number, number] }> = {
+// recorte: o painel corta a foto nessa medida antes de subir (centro, cobrindo tudo); a foto escolhida só precisa ter pelo menos isso.
+const REGRAS: Record<UsoDaArte, { teto: number; tipos: string[]; recorte?: [number, number]; proporcao?: [number, number] }> = {
   CAMPEONATO: { teto: 2_000_000, tipos: ['image/png'] },
-  CAMPEONATO_FUNDO: { teto: 1_000_000, tipos: ['image/jpeg', 'image/png'], medida: [1080, 900] },
+  CAMPEONATO_FUNDO: { teto: 4_000_000, tipos: ['image/jpeg', 'image/png'], recorte: [1080, 900] },
   CAMPEONATO_TEXTURA: { teto: 200_000, tipos: ['image/png'] },
   MOMENTO_FOTO: { teto: 2_000_000, tipos: ['image/jpeg', 'image/png'] },
   POST: { teto: 2_000_000, tipos: ['image/jpeg', 'image/png'], proporcao: [4, 5] },
@@ -201,11 +242,22 @@ export function problemaDaArte(uso: UsoDaArte, tipo: string, bytes: number, medi
   const r = REGRAS[uso]
   if (!r.tipos.includes(tipo)) return r.tipos.length === 1 ? 'Use PNG.' : 'Use JPG ou PNG.'
   if (bytes > r.teto) return `A imagem pode ter até ${tamanho(r.teto)}.`
-  if (r.medida && medida && (medida[0] !== r.medida[0] || medida[1] !== r.medida[1])) {
-    return `A foto precisa ter ${r.medida[0]} × ${r.medida[1]} (essa tem ${medida[0]} × ${medida[1]}).`
+  if (r.recorte && medida && (medida[0] < r.recorte[0] || medida[1] < r.recorte[1])) {
+    return `A foto precisa ter pelo menos ${r.recorte[0]} × ${r.recorte[1]} (essa tem ${medida[0]} × ${medida[1]}).`
   }
   if (r.proporcao && medida && Math.abs(medida[0] / medida[1] - r.proporcao[0] / r.proporcao[1]) > 0.01) {
     return 'A imagem precisa ser 4:5 (em pé), como o post no app.'
   }
   return null
+}
+
+/** A medida em que o painel corta a foto antes de subir, ou nulo quando sobe como veio. */
+export const recorteDoUso = (uso: UsoDaArte): [number, number] | null => REGRAS[uso].recorte ?? null
+
+/** O pedaço central da foto (largura × altura) que cobre o alvo sem distorcer: o que sobra nas bordas sai. */
+export function recorteCentral(largura: number, altura: number, alvo: [number, number]): { x: number; y: number; l: number; a: number } {
+  const escala = Math.max(alvo[0] / largura, alvo[1] / altura)
+  const l = alvo[0] / escala
+  const a = alvo[1] / escala
+  return { x: (largura - l) / 2, y: (altura - a) / 2, l, a }
 }

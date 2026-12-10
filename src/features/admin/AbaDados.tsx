@@ -1,19 +1,23 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { navegar } from '../../core/caminho.ts'
 import { codigoDoErro, erroDoCampo } from '../../core/api/erros.ts'
-import celular from '../../assets/celular-campeonato-oficial.webp'
 import { criarCampeonato, salvarDados } from './api.ts'
 import { ESPORTES, nomeDoEsporte } from './campeonatos.ts'
 import type { Sujo } from './Campeonato'
+import { ARTE_PADRAO } from './arteDoCartaz.ts'
+import { Cartaz } from './Cartaz'
 import { Celular } from './Celular'
+import { TelaDoApp } from './TelaDoApp'
 import { mensagemDoErro, perdeuOPainel } from './erros.ts'
 import {
   contaDosGrupos,
   corpoDosDados,
+  doCampo,
   errosDasDatas,
   FORM_NOVO,
   formDosDados,
   FORMATOS,
+  inteiroDoCampo,
   lerFicha,
   oQueMudou,
   REGULAMENTO_MAX,
@@ -24,6 +28,7 @@ import { Icone } from './Icone'
 import { objeto, texto } from './ler.ts'
 import { Chips, Secao } from './PartesDoForm'
 import { LocalDoCampeonato } from './LocalDoCampeonato'
+import { ComoFicaOFormato } from './ComoFicaOFormato'
 import { diaEMes } from './tempo.ts'
 
 type Props = { ficha: Ficha | null; aoSalvo: (f: Ficha) => void; aoMudarSujo: (s: Sujo) => void }
@@ -165,19 +170,22 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
         />
 
         <Secao n={2} titulo="Quando" />
-        <div className="duas-c">
-          <div className="cmp">
-            <label className="rot" htmlFor={`${id}-ins`}>INSCRIÇÕES ATÉ</label>
-            <input id={`${id}-ins`} type="datetime-local" value={f.inscricoesAte} aria-invalid={erros.inscricoesAte ? true : undefined} onChange={(e) => mudar({ inscricoesAte: e.target.value })} />
-            {erros.inscricoesAte ? <p className="erro">{erros.inscricoesAte}</p> : <p className="aj">Fecha nesse dia mesmo sem encher.</p>}
-          </div>
+        <div className="cp-quando">
           <fieldset className="cmp">
-            <legend className="rot">COMEÇA E TERMINA</legend>
-            <div className="datas">
-              <label><span className="so-leitor">Começa</span><input type="date" value={f.comecaEm} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ comecaEm: e.target.value })} /></label>
-              <label><span className="so-leitor">Termina</span><input type="date" value={f.terminaEm} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ terminaEm: e.target.value })} /></label>
+            <legend className="rot">INSCRIÇÕES FECHAM</legend>
+            <div className="cp-dia-hora">
+              <label><span className="cp-mini">Dia</span><input type="date" value={f.inscricoesAte.slice(0, 10)} aria-invalid={erros.inscricoesAte ? true : undefined} onChange={(e) => mudar({ inscricoesAte: e.target.value ? `${e.target.value}T${f.inscricoesAte.slice(11, 16) || '23:59'}` : '' })} /></label>
+              <label><span className="cp-mini">Hora</span><input type="time" value={f.inscricoesAte.slice(11, 16)} disabled={!f.inscricoesAte} onChange={(e) => mudar({ inscricoesAte: `${f.inscricoesAte.slice(0, 10)}T${e.target.value || '23:59'}` })} /></label>
             </div>
-            {erros.comecaEm ? <p className="erro">{erros.comecaEm}</p> : <p className="aj">Tem que ser depois do fim das inscrições.</p>}
+            {erros.inscricoesAte ? <p className="erro">{erros.inscricoesAte}</p> : <p className="aj">Fecha nesse dia mesmo sem encher.</p>}
+          </fieldset>
+          <fieldset className="cmp">
+            <legend className="rot">O CAMPEONATO</legend>
+            <div className="cp-dia-hora">
+              <label><span className="cp-mini">Começa</span><input type="date" value={f.comecaEm} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ comecaEm: e.target.value })} /></label>
+              <label><span className="cp-mini">Termina</span><input type="date" value={f.terminaEm} min={f.comecaEm || undefined} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ terminaEm: e.target.value })} /></label>
+            </div>
+            {erros.comecaEm ? <p className="erro">{erros.comecaEm}</p> : <p className="aj">Começa depois que as inscrições fecham.</p>}
           </fieldset>
         </div>
 
@@ -199,20 +207,25 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
           {f.formato === 'GRUPOS_E_MATA_MATA' && (
             <fieldset className="cmp">
               <legend className="rot">GRUPOS {trava}</legend>
-              <div className="datas">
-                <label className="cp-pre-in"><span>De</span><input inputMode="numeric" aria-label="Times por grupo" value={f.tamanhoDoGrupo} disabled={travado} onChange={(e) => mudar({ tamanhoDoGrupo: e.target.value })} /><span>times</span></label>
-                <label className="cp-pre-in"><span>Passam</span><input inputMode="numeric" aria-label="Quantos passam de cada grupo" value={f.passam} disabled={travado} onChange={(e) => mudar({ passam: e.target.value })} /></label>
+              <div className="cp-frase">
+                <input inputMode="numeric" aria-label="Times por grupo" value={f.tamanhoDoGrupo} disabled={travado} onChange={(e) => mudar({ tamanhoDoGrupo: e.target.value })} />
+                <span>times por grupo, passam</span>
+                <input inputMode="numeric" aria-label="Quantos passam de cada grupo" value={f.passam} disabled={travado} onChange={(e) => mudar({ passam: e.target.value })} />
               </div>
               {grupos.texto && <p className="aj">{grupos.texto}</p>}
             </fieldset>
           )}
         </div>
+        <ComoFicaOFormato formato={f.formato} times={inteiroDoCampo(f.maxTimes)} tamanho={inteiroDoCampo(f.tamanhoDoGrupo)} passam={inteiroDoCampo(f.passam)} />
         <div className="duas-c">
           <fieldset className="cmp">
             <legend className="rot">ELENCO POR TIME</legend>
-            <div className="datas">
-              <label className="cp-pre-in"><span>De</span><input inputMode="numeric" aria-label="Mínimo de pessoas" value={f.elencoMin} placeholder="7" onChange={(e) => mudar({ elencoMin: e.target.value })} /></label>
-              <label className="cp-pre-in"><span>a</span><input inputMode="numeric" aria-label="Máximo de pessoas" value={f.elencoMax} placeholder="12" onChange={(e) => mudar({ elencoMax: e.target.value })} /><span>pessoas</span></label>
+            <div className="cp-frase">
+              <span>De</span>
+              <input inputMode="numeric" aria-label="Mínimo de pessoas" value={f.elencoMin} placeholder="7" onChange={(e) => mudar({ elencoMin: e.target.value })} />
+              <span>a</span>
+              <input inputMode="numeric" aria-label="Máximo de pessoas" value={f.elencoMax} placeholder="12" onChange={(e) => mudar({ elencoMax: e.target.value })} />
+              <span>pessoas</span>
             </div>
             {erros.elenco ? <p className="erro">{erros.elenco}</p> : <p className="aj">Mudar depois do sorteio vale só para quem entrar dali em diante.</p>}
           </fieldset>
@@ -244,10 +257,31 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
       </form>
       <Celular
         rotulo="Assim aparece no app"
-        imagem={celular}
-        alt="A tela do campeonato oficial no app"
-        legenda={`A tela do campeonato oficial aprovada (campeonato-app).${rascunho ? ' Rascunho: só a equipe vê.' : ''}`}
-      />
+        legenda={`Muda enquanto você preenche. A arte e as cores entram na aba Arte e cores. Os times são de exemplo.${rascunho ? ' Rascunho: só a equipe vê.' : ''}`}
+      >
+        <TelaDoApp
+          maxTimes={/^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 8}
+          arte={ficha?.arte ?? ARTE_PADRAO}
+          fotoUrl={ficha?.arte.fundo.fotoUrl ?? null}
+          texturaUrl={ficha?.arte.textura.arquivoUrl ?? null}
+          cartaz={<Cartaz
+          naPagina
+          arte={ficha?.arte ?? ARTE_PADRAO}
+          dados={{
+            nome: f.nome.trim(),
+            edicao: f.edicao.trim() || null,
+            subtitulo: f.subtitulo.trim() || null,
+            esporte: f.esporte,
+            maxTimes: /^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 0,
+            localNome: f.localNome.trim() || null,
+            comecaEm: doCampo(f.comecaEm),
+          }}
+          arteUrl={ficha?.arte.arteUrl ?? null}
+          fotoUrl={ficha?.arte.fundo.fotoUrl ?? null}
+          texturaUrl={ficha?.arte.textura.arquivoUrl ?? null}
+        />}
+        />
+      </Celular>
     </div>
   )
 }

@@ -306,7 +306,7 @@ export const FORM_NOVO: FormDeDados = {
   tamanhoDoGrupo: '4', passam: '2', elencoMin: '', elencoMax: '', inscricao: 'APROVACAO', regulamento: '',
 }
 
-const inteiroDoCampo = (t: string): number | null => (/^\d{1,3}$/.test(t.trim()) ? Number(t.trim()) : null)
+export const inteiroDoCampo = (t: string): number | null => (/^\d{1,3}$/.test(t.trim()) ? Number(t.trim()) : null)
 
 /**
  * O corpo de PUT .../dados e de POST /admin/campeonatos. A data que não mudou volta como o servidor mandou, para o servidor
@@ -344,7 +344,7 @@ export function corpoDosDados(f: FormDeDados, original: Dados | null) {
   }
 }
 
-const NOME_DA_RODADA: Record<number, string> = { 2: 'final', 4: 'semifinal', 8: 'quartas', 16: 'oitavas' }
+export const NOME_DA_RODADA: Record<number, string> = { 2: 'final', 4: 'semifinal', 8: 'quartas', 16: 'oitavas' }
 
 const CHAVES_SEM_FOLGA = [2, 4, 8, 16]
 const GRUPOS_MAX = 8

@@ -150,13 +150,8 @@ export function Campeonato({ eu, id, aba, sub, jogo }: Props) {
         {ABAS.map((a) => {
           const on = a.aba === aba
           const pendentes = a.aba === 'organizar' && ficha && !rascunho && ficha.pendentes > 0 ? ficha.pendentes : 0
-          if (!id) {
-            return (
-              <span key={a.aba} className={on ? 'cp-aba on' : 'cp-aba off'} aria-disabled={!on || undefined} title={on ? undefined : 'Salve os dados primeiro'}>
-                {a.rotulo}
-              </span>
-            )
-          }
+          // O campeonato novo só tem Dados: as outras abas aparecem depois de criar o rascunho.
+          if (!id) return on ? <span key={a.aba} className="cp-aba on">{a.rotulo}</span> : null
           return (
             <Link key={a.aba} para={linkDaAba(id, a.aba)} classe={on ? 'cp-aba on' : 'cp-aba'} atual={on}>
               {a.rotulo}
