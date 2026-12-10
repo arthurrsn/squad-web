@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { CampoDeArquivo } from './CampoDeArquivo'
 import { Icone } from './Icone'
-import { CHAVES, LIMITES_DO_MOMENTO, moverFoto, type Foto, type Momento, inserirChave } from './momentos.ts'
+import { BOTAO_PADRAO, CHAVES, LIMITES_DO_MOMENTO, moverFoto, type Foto, type Momento, inserirChave } from './momentos.ts'
 import { CORES_DA_BORDA, CORES_DO_BOTAO } from './posts.ts'
 import { SeletorDeCor } from './SeletorDeCor'
 
@@ -60,14 +60,43 @@ export function EditorDoMomento({ m, erro, aoMudar }: Props) {
         </div>
         {erro && <p className="erro" role="alert">{erro}</p>}
       </div>
-      <div className="duas-c">
-        <div className="cmp">
-          <label className="rot" htmlFor={`${id}-bt`}>TEXTO DO BOTÃO</label>
-          <input id={`${id}-bt`} value={m.botaoTexto} maxLength={LIMITES_DO_MOMENTO.botao} placeholder="Ver campeonato" onChange={(e) => aoMudar({ botaoTexto: e.target.value })} />
-        </div>
-        <SeletorDeCor rotulo="COR DO BOTÃO" atalhos={CORES_DO_BOTAO} valor={m.corBotao} ajuda="Sem cor, o verde da Squad." aoMudar={(c) => aoMudar({ corBotao: c })} />
+      <SeletorDeCor
+        rotulo="COR DA BORDA"
+        atalhos={CORES_DA_BORDA}
+        valor={m.corDaBorda}
+        aoMudar={(c) => aoMudar({ corDaBorda: c })}
+        degrade={m.degradeDaBorda}
+        aoMudarDegrade={(d) => aoMudar({ degradeDaBorda: d })}
+        ajuda="A moldura e o brilho em volta do post no app. Sem escolha, fica o roxo da Squad. No + vale qualquer cor; no Degradê, junte cores e gire a direção."
+      />
+      <div className="pf-sec-l">
+        <span className="rot">BOTÃO</span>
+        <label className="tgl">
+          Mostrar botão
+          <input type="checkbox" role="switch" checked={m.comBotao} onChange={(e) => aoMudar({ comBotao: e.target.checked })} />
+          <i aria-hidden="true" />
+        </label>
       </div>
-      <SeletorDeCor rotulo="COR DA BORDA" atalhos={CORES_DA_BORDA} valor={m.corDaBorda} ajuda="Sem cor, o roxo da Squad." aoMudar={(c) => aoMudar({ corDaBorda: c })} />
+      {m.comBotao ? (
+        <div className="duas-c">
+          <div className="cmp">
+            <label className="rot" htmlFor={`${id}-bt`}>TEXTO DO BOTÃO</label>
+            <input id={`${id}-bt`} value={m.botaoTexto} maxLength={LIMITES_DO_MOMENTO.botao} placeholder={BOTAO_PADRAO} onChange={(e) => aoMudar({ botaoTexto: e.target.value })} />
+            <p className="aj">Até {LIMITES_DO_MOMENTO.botao} letras. Leva para o campeonato. Vazio, sai "{BOTAO_PADRAO}".</p>
+          </div>
+          <SeletorDeCor
+            rotulo="COR DO BOTÃO"
+            atalhos={CORES_DO_BOTAO}
+            valor={m.corBotao}
+            aoMudar={(c) => aoMudar({ corBotao: c })}
+            degrade={m.degradeDoBotao}
+            aoMudarDegrade={(d) => aoMudar({ degradeDoBotao: d })}
+            ajuda="O texto fica escuro ou claro sozinho, para dar leitura em todas as cores."
+          />
+        </div>
+      ) : (
+        <p className="aj">Sem botão, o post é só a imagem e o texto.</p>
+      )}
       {m.tipo === 'MELHORES_MOMENTOS' && <Fotos fotos={m.fotos} aoMudar={(fotos) => aoMudar({ fotos })} />}
     </div>
   )

@@ -61,3 +61,17 @@ test('red team: ligar um momento sem texto é recusado no próprio momento, como
   const anuncio = { ...lerMomentos([])[0], ligado: true, texto: '   ' }
   assert.notEqual(erroDoMomento(anuncio), null)
 })
+
+test('momento na base do Post da Squad: botão liga e desliga, degradê na borda e no botão', () => {
+  const [anuncio] = lerMomentos([{ tipo: 'ANUNCIO', texto: 'Saiu!', botaoTexto: null, degradeDaBorda: { angulo: 90, cores: ['#A855F7', '#22C55E'] } }])
+  assert.equal(anuncio.comBotao, false, 'sem texto de botão, salvo sem botão')
+  assert.deepEqual(anuncio.degradeDaBorda?.cores, ['#A855F7', '#22C55E'])
+  const sem = corpoDoFeed([{ ...anuncio, corBotao: '#22C55E', degradeDoBotao: { angulo: 0, cores: ['#FBBF24', '#F97316'] } }]).momentos[0]
+  assert.equal(sem.botaoTexto, null)
+  assert.equal(sem.corBotao, null)
+  assert.equal(sem.degradeDoBotao, null)
+  assert.deepEqual(sem.degradeDaBorda, anuncio.degradeDaBorda)
+  const com = corpoDoFeed([{ ...anuncio, comBotao: true, degradeDoBotao: { angulo: 0, cores: ['#FBBF24', '#F97316'] } }]).momentos[0]
+  assert.equal(com.botaoTexto, 'Ver campeonato', 'ligado sem texto sai com o padrão')
+  assert.deepEqual(com.degradeDoBotao?.cores, ['#FBBF24', '#F97316'])
+})
