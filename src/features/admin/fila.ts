@@ -50,7 +50,7 @@ const MOTIVOS: Record<string, string> = {
 const CAMPOS: Record<string, string> = {
   nome: 'Nome',
   sobrenome: 'Sobrenome',
-  arroba: '@',
+  arroba: 'Arroba',
   bio: 'Bio',
   foto: 'Foto',
   localNome: 'Local',

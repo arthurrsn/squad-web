@@ -38,6 +38,17 @@ function Miniatura({ url, alt }: { url: string; alt: string }) {
   )
 }
 
+/** Sem foto, ou com a foto que não abre mais, fica uma caixa com o aviso, e não a imagem quebrada. */
+function FotoDoPerfil({ url }: { url: string | null }) {
+  const [falhou, setFalhou] = useState(false)
+  if (!url || falhou) return <span className="foto-denunciada">{url ? 'Foto indisponível' : 'Sem foto'}</span>
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer">
+      <img className="foto-denunciada" src={url} alt="Foto do perfil na hora da denúncia" onError={() => setFalhou(true)} />
+    </a>
+  )
+}
+
 function Textos({ copia }: { copia: Cartao['copia'] }) {
   const textos = textosDaCopia(copia)
   if (textos.length === 0) return null
@@ -79,7 +90,7 @@ export function ConteudoDoCartao({ cartao }: { cartao: Cartao }) {
   const foto = fotoDaCopia(cartao.copia)
   return (
     <>
-      {foto && <img className="foto-denunciada" src={foto} alt="Foto do perfil na hora da denúncia" />}
+      {cartao.alvo === 'PERFIL' && <FotoDoPerfil url={foto} />}
       <Textos copia={cartao.copia} />
     </>
   )
