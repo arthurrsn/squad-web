@@ -282,6 +282,8 @@
   .adm .duo { grid-template-columns: 1fr; }
   .adm .up { flex-direction: column; }
   .adm .sec p { display: none; }
+  /* O aviso de contraste ocupa a linha dele: sem isso os dois botões dividiam o resto com ele e ficavam espremidos. */
+  .adm .salvar .ck { flex-basis: 100%; }
   .adm .salvar .bt { flex: 1; min-height: 50px; }
   /* No celular a prévia vem depois do formulário e a zona segura some. */
   .adm .kprev.zs .kz, .adm .tg2 .so-largo { display: none; }

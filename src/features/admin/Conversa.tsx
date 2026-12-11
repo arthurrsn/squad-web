@@ -196,7 +196,7 @@ function Mensagens({ conversa, filtro }: { conversa: DadosDaConversa; filtro: Fi
               {m.de === 'NOTA' && <span className="int-t"><Icone nome="nota" />NOTA DA EQUIPE · SÓ A EQUIPE VÊ</span>}
               <p>{m.texto}</p>
               {m.fotoUrls.map((u, n) => (
-                <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="print">
+                <a key={`${n}-${u}`} href={u} target="_blank" rel="noopener noreferrer" className="print">
                   <img src={u} alt={`Imagem ${n + 1} da mensagem`} loading="lazy" />
                 </a>
               ))}
