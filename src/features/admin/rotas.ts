@@ -1,4 +1,4 @@
-import { ehSituacao, type Filtro } from './regrasDoChamado.ts'
+import { ehSituacao, lerOrdem, lerResponsavel, TODAS_AS_SITUACOES, type Filtro } from './regrasDoChamado.ts'
 
 export type Rota =
   | { tela: 'entrar' }
@@ -39,8 +39,12 @@ export function linkDaAba(id: string, aba: AbaDoCampeonato, sub?: SubDeOrganizar
 function filtroDoAtendimento(q: URLSearchParams): Filtro {
   const situacao = q.get('situacao')
   const pagina = Number(q.get('pagina'))
+  const responsavel = lerResponsavel(q.get('responsavel'))
+  const ordem = lerOrdem(q.get('ordem'))
   return {
-    situacao: ehSituacao(situacao) ? situacao : 'ESPERANDO_SQUAD',
+    ...(responsavel && { responsavel }),
+    ...(ordem && { ordem }),
+    situacao: ehSituacao(situacao) ? situacao : situacao === TODAS_AS_SITUACOES ? null : 'ESPERANDO_SQUAD',
     busca: q.get('busca')?.trim() || null,
     pagina: Number.isInteger(pagina) && pagina >= 1 && pagina <= 1000 ? pagina : 1,
   }

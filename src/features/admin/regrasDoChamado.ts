@@ -9,7 +9,7 @@ export type Assunto = 'PARTIDA' | 'CAMPEONATO' | 'CONTA' | 'QUADRA' | 'GALERA' |
 
 export type PessoaDoChamado = { userId: string; nome: string | null; arroba: string | null; fotoUrl: string | null }
 
-export type DaEquipe = { userId: string; nome: string | null }
+export type DaEquipe = { userId: string; nome: string | null; fotoUrl: string | null }
 
 export type ItemDaFila = {
   id: string
@@ -23,7 +23,15 @@ export type ItemDaFila = {
   responsavel: DaEquipe | null
 }
 
-export type Fila = { itens: ItemDaFila[]; total: number; pagina: number; tamanho: number; porSituacao: Record<Situacao, number> }
+export type Fila = {
+  itens: ItemDaFila[]
+  total: number
+  pagina: number
+  tamanho: number
+  porSituacao: Record<Situacao, number>
+  /** Quem da equipe está com algum chamado aberto: as opções do filtro por atendente. */
+  atendentes: DaEquipe[]
+}
 
 export type Mensagem = {
   id: string
@@ -87,10 +95,10 @@ export type Conversa = {
   anteriores: Anterior[]
 }
 
-export const SITUACOES: { situacao: Situacao; rotulo: string; ordem: string }[] = [
-  { situacao: 'ESPERANDO_SQUAD', rotulo: 'Esperando a Squad', ordem: 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO' },
-  { situacao: 'ESPERANDO_PESSOA', rotulo: 'Esperando a pessoa', ordem: 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO' },
-  { situacao: 'RESOLVIDO', rotulo: 'Resolvidos', ordem: 'OS RESOLVIDOS MAIS RECENTES PRIMEIRO' },
+export const SITUACOES: { situacao: Situacao; rotulo: string }[] = [
+  { situacao: 'ESPERANDO_SQUAD', rotulo: 'Esperando a Squad' },
+  { situacao: 'ESPERANDO_PESSOA', rotulo: 'Esperando a pessoa' },
+  { situacao: 'RESOLVIDO', rotulo: 'Resolvidos' },
 ]
 
 export const ASSUNTOS: { assunto: Assunto; rotulo: string }[] = [
@@ -136,7 +144,7 @@ function lerPessoa(v: unknown): PessoaDoChamado | null {
 function lerDaEquipe(v: unknown): DaEquipe | null {
   const p = objeto(v)
   const userId = texto(p?.userId)
-  return p && userId ? { userId, nome: texto(p.nome) } : null
+  return p && userId ? { userId, nome: texto(p.nome), fotoUrl: url(p.fotoUrl) } : null
 }
 
 function lerItem(v: unknown): ItemDaFila | null {
@@ -175,6 +183,7 @@ export function lerFila(corpo: unknown): Fila {
       ESPERANDO_PESSOA: contagem(por, 'ESPERANDO_PESSOA'),
       RESOLVIDO: contagem(por, 'RESOLVIDO'),
     },
+    atendentes: lista(f?.atendentes).map(lerDaEquipe).filter(sem),
   }
 }
 
@@ -264,12 +273,12 @@ export function lerConversa(corpo: unknown): Conversa | null {
 }
 
 /** O que a fila mostra no lugar do responsável: "Com você", "Marcos respondendo" ou nada. */
-export function textoDoResponsavel(responsavel: DaEquipe | null, euId: string | null): { texto: string; inicial: string; eu: boolean } | null {
+export function textoDoResponsavel(responsavel: DaEquipe | null, euId: string | null): { texto: string; inicial: string; fotoUrl: string | null; eu: boolean } | null {
   if (!responsavel) return null
   const eu = euId !== null && responsavel.userId === euId
   const nome = primeiroNome(responsavel.nome)
   const inicial = (nome ?? '?').charAt(0).toUpperCase()
-  return { texto: eu ? 'Com você' : `${nome ?? 'Alguém da equipe'} respondendo`, inicial, eu }
+  return { texto: eu ? 'Com você' : `${nome ?? 'Alguém da equipe'} respondendo`, inicial, fotoUrl: responsavel.fotoUrl, eu }
 }
 
 /** O aviso de quem mais da equipe abriu este chamado nos últimos 2 minutos. */
@@ -303,13 +312,50 @@ export function buscaDaFila(termo: string): string | null {
   return semArroba >= 2 && semArroba <= 50 ? t : null
 }
 
-export type Filtro = { situacao: Situacao; busca: string | null; pagina: number }
+export type OrdemDaFila = 'ANTIGOS' | 'RECENTES'
+
+/**
+ * Situação nula: todas as abas juntas (tocar de novo na aba marcada). Responsável: EU, NINGUEM ou o id de quem da
+ * equipe está com o chamado; ausente, qualquer um. Ordem ausente: a de cada aba.
+ */
+export type Filtro = {
+  situacao: Situacao | null
+  busca: string | null
+  pagina: number
+  responsavel?: string | null
+  ordem?: OrdemDaFila | null
+}
+
+/** Só EU, NINGUEM ou um id; o resto do endereço é ignorado. */
+export function lerResponsavel(v: string | null): string | null {
+  if (v === 'EU' || v === 'NINGUEM') return v
+  return v && /^[0-9a-f-]{36}$/i.test(v) ? v : null
+}
+
+export const lerOrdem = (v: string | null): OrdemDaFila | null => (v === 'ANTIGOS' || v === 'RECENTES' ? v : null)
+
+/** A ordem que a aba usa sem escolha: na espera, quem espera há mais tempo; nos resolvidos, o mais recente. */
+export const ordemPadrao = (situacao: Situacao | null): OrdemDaFila => (situacao === 'RESOLVIDO' ? 'RECENTES' : 'ANTIGOS')
+
+/** O texto acima da lista, que é também o botão de inverter a ordem. */
+export function textoDaOrdem(situacao: Situacao | null, ordem: OrdemDaFila | null | undefined): string {
+  const atual = ordem ?? ordemPadrao(situacao)
+  if (situacao === null) return atual === 'ANTIGOS' ? ORDEM_DE_TODOS : 'QUEM ESPERA VEM ANTES · MAIS RECENTES PRIMEIRO'
+  if (situacao === 'RESOLVIDO') return atual === 'RECENTES' ? 'OS RESOLVIDOS MAIS RECENTES PRIMEIRO' : 'OS RESOLVIDOS MAIS ANTIGOS PRIMEIRO'
+  return atual === 'ANTIGOS' ? 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO' : 'OS QUE CHEGARAM AGORA PRIMEIRO'
+}
+
+/** O que vai no endereço quando nenhuma aba está marcada: sem nada, a lista abre em Esperando a Squad. */
+export const TODAS_AS_SITUACOES = 'TODOS'
+const ORDEM_DE_TODOS = 'QUEM ESPERA VEM ANTES DOS RESOLVIDOS'
 
 /** O endereço da lista (ou de um chamado dela), guardando aba, busca e página para o voltar e para recarregar. */
 export function enderecoDoAtendimento(filtro: Filtro, id?: string): string {
   const q = new URLSearchParams()
-  if (filtro.situacao !== 'ESPERANDO_SQUAD') q.set('situacao', filtro.situacao)
+  if (filtro.situacao !== 'ESPERANDO_SQUAD') q.set('situacao', filtro.situacao ?? TODAS_AS_SITUACOES)
   if (filtro.busca) q.set('busca', filtro.busca)
+  if (filtro.responsavel) q.set('responsavel', filtro.responsavel)
+  if (filtro.ordem && filtro.ordem !== ordemPadrao(filtro.situacao)) q.set('ordem', filtro.ordem)
   if (filtro.pagina > 1) q.set('pagina', String(filtro.pagina))
   const base = id ? `/admin/atendimento/${encodeURIComponent(id)}` : '/admin/atendimento'
   const resto = q.toString()

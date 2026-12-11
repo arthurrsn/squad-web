@@ -13,3 +13,10 @@ export function Avatar({ fotoUrl, nome, grande }: { fotoUrl: string | null; nome
     </span>
   )
 }
+
+/** A bolinha de quem da equipe está com o chamado: a foto, ou a inicial se não tiver ou não carregar. */
+export function BolinhaDaEquipe({ fotoUrl, inicial }: { fotoUrl: string | null; inicial: string }) {
+  const [falhou, setFalhou] = useState(false)
+  if (fotoUrl && !falhou) return <img className="bol" src={fotoUrl} alt="" loading="lazy" onError={() => setFalhou(true)} />
+  return <i aria-hidden="true">{inicial}</i>
+}

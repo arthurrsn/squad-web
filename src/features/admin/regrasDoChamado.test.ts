@@ -11,6 +11,7 @@ import {
   etiquetaDoAssunto,
   lerConversa,
   lerFila,
+  textoDaOrdem,
   numeroDoChamado,
   paginacao,
   respostasProntas,
@@ -52,7 +53,7 @@ test('as abas são Esperando a Squad, Esperando a pessoa e Resolvidos, com a con
   assert.deepEqual(lida.itens.map((i) => i.id), ['c1'])
   assert.equal(lida.itens[0].reaberto, true)
   assert.equal(lerFila(null).porSituacao.RESOLVIDO, 0)
-  assert.equal(SITUACOES[0].ordem, 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO')
+  assert.equal(textoDaOrdem(SITUACOES[0].situacao, null), 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO')
 })
 
 test('a busca acha por nome, @ ou nº do chamado, e o que o backend recusa não vai', () => {
@@ -77,13 +78,43 @@ test('a paginação mostra "1–20 de 46" e "1 de 3", e o endereço guarda aba, 
   // Página ou aba fora do que o backend aceita volta para a primeira página de Esperando a Squad.
   const r = rotaDoAdmin('/admin/atendimento?pagina=-3&situacao=LIXO')
   assert.ok(r.tela === 'atendimento' && r.pagina === 1 && r.situacao === 'ESPERANDO_SQUAD')
+
+  // Tocar de novo na aba marcada desmarca: todas as situações juntas, e o endereço guarda isso.
+  const todos = enderecoDoAtendimento({ situacao: null, busca: null, pagina: 1 })
+  assert.equal(todos, '/admin/atendimento?situacao=TODOS')
+  const t = rotaDoAdmin(todos)
+  assert.ok(t.tela === 'atendimento' && t.situacao === null)
+})
+
+test('filtro por responsável e ordem vão para o endereço e voltam dele; a ordem padrão da aba não suja o endereço', () => {
+  const filtro = { situacao: 'RESOLVIDO' as const, busca: null, pagina: 1, responsavel: 'EU', ordem: 'ANTIGOS' as const }
+  const endereco = enderecoDoAtendimento(filtro)
+  assert.equal(endereco, '/admin/atendimento?situacao=RESOLVIDO&responsavel=EU&ordem=ANTIGOS')
+  assert.deepEqual(rotaDoAdmin(endereco), { tela: 'atendimento', id: null, ...filtro })
+  assert.equal(enderecoDoAtendimento({ ...filtro, ordem: 'RECENTES' }), '/admin/atendimento?situacao=RESOLVIDO&responsavel=EU')
+  const id = '0a1b2c3d-0000-4000-8000-000000000001'
+  const r = rotaDoAdmin(`/admin/atendimento?responsavel=${id}&ordem=RECENTES`)
+  assert.ok(r.tela === 'atendimento' && r.responsavel === id && r.ordem === 'RECENTES')
+  // Valor estranho no endereço não vira filtro.
+  const lixo = rotaDoAdmin('/admin/atendimento?responsavel=DROP&ordem=ALEATORIA')
+  assert.ok(lixo.tela === 'atendimento' && lixo.responsavel === undefined && lixo.ordem === undefined)
+  assert.equal(textoDaOrdem('ESPERANDO_SQUAD', null), 'QUEM ESPERA HÁ MAIS TEMPO PRIMEIRO')
+  assert.equal(textoDaOrdem('ESPERANDO_SQUAD', 'RECENTES'), 'OS QUE CHEGARAM AGORA PRIMEIRO')
+  assert.equal(textoDaOrdem('RESOLVIDO', 'ANTIGOS'), 'OS RESOLVIDOS MAIS ANTIGOS PRIMEIRO')
+})
+
+test('a fila traz os atendentes e ignora os que vierem sem id', () => {
+  const fila = lerFila({ itens: [], atendentes: [{ userId: 's1', nome: 'Sofia Ramos' }, { nome: 'sem id' }, 'lixo'] })
+  assert.deepEqual(fila.atendentes, [{ userId: 's1', nome: 'Sofia Ramos', fotoUrl: null }])
+  assert.deepEqual(lerFila({}).atendentes, [])
 })
 
 test('o responsável aparece como "Com você" ou "Marcos respondendo"', () => {
-  assert.deepEqual(textoDoResponsavel({ userId: 'eu', nome: 'Arthur Ribeiro' }, 'eu'), { texto: 'Com você', inicial: 'A', eu: true })
-  assert.deepEqual(textoDoResponsavel({ userId: 'm1', nome: 'Marcos Lima' }, 'eu'), {
+  assert.deepEqual(textoDoResponsavel({ userId: 'eu', nome: 'Arthur Ribeiro', fotoUrl: 'https://f/a.jpg' }, 'eu'), { texto: 'Com você', inicial: 'A', fotoUrl: 'https://f/a.jpg', eu: true })
+  assert.deepEqual(textoDoResponsavel({ userId: 'm1', nome: 'Marcos Lima', fotoUrl: null }, 'eu'), {
     texto: 'Marcos respondendo',
     inicial: 'M',
+    fotoUrl: null,
     eu: false,
   })
   assert.equal(textoDoResponsavel(null, 'eu'), null)

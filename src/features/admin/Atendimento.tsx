@@ -9,12 +9,14 @@ import {
   lerFila,
   paginacao,
   POR_PAGINA,
+  textoDaOrdem,
+  ordemPadrao,
   SITUACOES,
   textoDoResponsavel,
   type Fila,
   type Filtro,
 } from './regrasDoChamado.ts'
-import { Avatar } from './Avatar'
+import { Avatar, BolinhaDaEquipe } from './Avatar'
 import { Conversa } from './Conversa'
 import { erroDaTela } from './erros.ts'
 import type { Eu } from './eu.ts'
@@ -55,12 +57,12 @@ export function Atendimento({ eu, id, filtro, aoMudar }: Props) {
 }
 
 function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: Filtro; versao: number }) {
-  const { situacao, busca, pagina } = filtro
+  const { situacao, busca, pagina, responsavel, ordem } = filtro
   const [termo, setTermo] = useState(busca ?? '')
   const [buscaVista, setBuscaVista] = useState(busca)
   const [estado, setEstado] = useState<{ chave: string; fila?: Fila; erro?: string }>({ chave: '' })
   const [tentativa, setTentativa] = useState(0)
-  const chave = `${situacao}|${busca ?? ''}|${pagina}|${versao}|${tentativa}`
+  const chave = `${situacao}|${busca ?? ''}|${pagina}|${responsavel ?? ''}|${ordem ?? ''}|${versao}|${tentativa}`
   const [agora, setAgora] = useState(() => new Date())
 
   // A busca mudou por fora (atalho da ficha de Contas, busca do topo): o campo passa a mostrar a nova.
@@ -72,7 +74,7 @@ function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: 
   // A chave junta aba, busca, página e as recargas: cada uma vai uma vez ao servidor.
   useEffect(() => {
     const controle = new AbortController()
-    buscarChamados({ situacao, busca, pagina }, POR_PAGINA, controle.signal)
+    buscarChamados({ situacao, busca, pagina, responsavel, ordem }, POR_PAGINA, controle.signal)
       .then((corpo) => {
         setEstado({ chave, fila: lerFila(corpo) })
         setAgora(new Date())
@@ -81,32 +83,36 @@ function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: 
         if (!controle.signal.aborted) setEstado({ chave, erro: erroDaTela(e) })
       })
     return () => controle.abort()
-  }, [chave, situacao, busca, pagina])
+  }, [chave, situacao, busca, pagina, responsavel, ordem])
 
   // Resolver o último da última página deixa a página vazia: vai para a última que ainda tem chamado.
   const ultimaPagina = estado.chave === chave && estado.fila ? paginacao(estado.fila).paginas : null
   useEffect(() => {
     if (ultimaPagina !== null && pagina > ultimaPagina) {
-      navegar(enderecoDoAtendimento({ situacao, busca, pagina: ultimaPagina }, id ?? undefined), true)
+      navegar(enderecoDoAtendimento({ situacao, busca, responsavel, ordem, pagina: ultimaPagina }, id ?? undefined), true)
     }
-  }, [ultimaPagina, pagina, situacao, busca, id])
+  }, [ultimaPagina, pagina, situacao, busca, responsavel, ordem, id])
 
   // A busca vai para o endereço depois que a pessoa para de digitar, voltando para a página 1.
   useEffect(() => {
     const nova = buscaDaFila(termo)
     if (nova === busca) return
     const espera = setTimeout(
-      () => navegar(enderecoDoAtendimento({ situacao, busca: nova, pagina: 1 }, id ?? undefined), true),
+      () => navegar(enderecoDoAtendimento({ situacao, busca: nova, responsavel, ordem, pagina: 1 }, id ?? undefined), true),
       ESPERA_MS,
     )
     return () => clearTimeout(espera)
-  }, [termo, situacao, busca, id])
+  }, [termo, situacao, busca, responsavel, ordem, id])
 
   const fila = estado.chave === chave ? estado.fila : undefined
   const erro = estado.chave === chave ? estado.erro : undefined
   // A fila velha fica na tela enquanto a nova chega (troca de página, recarga depois de responder).
   const mostrar = fila ?? (estado.fila && !erro ? estado.fila : undefined)
-  const ordem = SITUACOES.find((s) => s.situacao === filtro.situacao)?.ordem
+  const ordemAtual = ordem ?? ordemPadrao(situacao)
+  // Mudar de filtro volta para a página 1, mantendo o resto.
+  const com = (mudanca: Partial<Filtro>) => enderecoDoAtendimento({ ...filtro, pagina: 1, ...mudanca })
+  const atendentes = (mostrar?.atendentes ?? []).filter((a) => a.userId !== eu.userId)
+  const outro = responsavel && responsavel !== 'EU' && responsavel !== 'NINGUEM' ? responsavel : ''
   const pag = mostrar && paginacao(mostrar)
 
   return (
@@ -122,7 +128,7 @@ function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: 
           {SITUACOES.map((s) => (
             <Link
               key={s.situacao}
-              para={enderecoDoAtendimento({ situacao: s.situacao, busca: filtro.busca, pagina: 1 })}
+              para={com({ situacao: s.situacao === filtro.situacao ? null : s.situacao, ordem: null })}
               classe={s.situacao === filtro.situacao ? 'aba on' : 'aba'}
               atual={s.situacao === filtro.situacao}
             >
@@ -130,8 +136,35 @@ function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: 
             </Link>
           ))}
         </div>
+        <div className="fil quem" role="group" aria-label="Com quem está o chamado">
+          <Link para={com({ responsavel: responsavel === 'EU' ? null : 'EU' })} classe={responsavel === 'EU' ? 'aba on' : 'aba'} atual={responsavel === 'EU'}>
+            Comigo
+          </Link>
+          <Link
+            para={com({ responsavel: responsavel === 'NINGUEM' ? null : 'NINGUEM' })}
+            classe={responsavel === 'NINGUEM' ? 'aba on' : 'aba'}
+            atual={responsavel === 'NINGUEM'}
+          >
+            Sem responsável
+          </Link>
+          <label className={outro ? 'aba sel on' : 'aba sel'}>
+            <span className="so-leitor">Atendente</span>
+            <select value={outro} onChange={(e) => navegar(com({ responsavel: e.target.value || null }))}>
+              <option value="">Atendente</option>
+              {atendentes.map((a) => (
+                <option key={a.userId} value={a.userId}>{a.nome ?? 'Conta apagada'}</option>
+              ))}
+              {outro && !atendentes.some((a) => a.userId === outro) && <option value={outro}>Quem você escolheu</option>}
+            </select>
+          </label>
+        </div>
       </div>
-      <div className="ordem">{ordem}</div>
+      <Link
+        para={com({ ordem: ordemAtual === 'ANTIGOS' ? 'RECENTES' : 'ANTIGOS' })}
+        classe="ordem"
+      >
+        {textoDaOrdem(situacao, ordem)} <span aria-hidden="true">⇅</span>
+      </Link>
       {erro ? (
         <div className="estado" role="alert">
           <p>{erro}</p>
@@ -164,7 +197,7 @@ function Lista({ eu, id, filtro, versao }: { eu: Eu; id: string | null; filtro: 
                       {c.encerrado && <span className="tag">ENCERRADO</span>}
                       {dono && (
                         <span className={dono.eu ? 'dono eu' : 'dono'}>
-                          <i aria-hidden="true">{dono.inicial}</i>{dono.texto}
+                          <BolinhaDaEquipe fotoUrl={dono.fotoUrl} inicial={dono.inicial} />{dono.texto}
                         </span>
                       )}
                     </span>
