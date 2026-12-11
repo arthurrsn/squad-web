@@ -1,3 +1,9 @@
+/* A fonte da logo (Seens, arquivo SENNZ). Só para a marca: o selo SQUAD OFICIAL do cartaz. */
+@font-face {
+  font-family: 'Sennz';
+  src: url('./assets/fontes/Sennz.ttf') format('truetype');
+  font-display: swap;
+}
 @font-face {
   font-family: 'Sora';
   src: url('./assets/fontes/Sora.woff2') format('woff2');
@@ -51,6 +57,7 @@
   /* Painel da equipe: sempre escuro, como o desenho (design-lab/painel-web). */
   --font-grito: 'Big Shoulders Display', 'Sora', system-ui, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-marca: 'Sennz', var(--font-display);
   --painel-fundo: #0e0f0c;
   --painel-lateral: #0a0b08;
   --painel-caixa: #141510;
@@ -73,6 +80,15 @@
   --painel-azul-texto: #7dd3fc;
   --painel-azul-fundo: #0b2f45;
   --painel-roxo: #a855f7;
+  /* Uma cor por grupo na prévia do campeonato (até 8 grupos): as três da marca primeiro. */
+  --grupo-1: #22c55e;
+  --grupo-2: #a855f7;
+  --grupo-3: #fbbf24;
+  --grupo-4: #38bdf8;
+  --grupo-5: #fb923c;
+  --grupo-6: #f472b6;
+  --grupo-7: #2dd4bf;
+  --grupo-8: #f87171;
   --painel-roxo-texto: #c4b5fd;
   --painel-laranja: #ff6a1a;
   --painel-pv-topo: #1a1326;
@@ -83,6 +99,8 @@
   /* Prévia dos kits de perfil: o fundo do app (#121212, o mesmo da medida de contraste no servidor), a capa padrão
      da Squad e as cores das texturas e efeitos prontos. */
   --kit-app-fundo: #121212;
+  /* O amarelo da marca (tertiary do app) nos números do perfil: posição no mês e a etiqueta do nível. */
+  --kit-amarelo-texto: #fbbf24;
   --kit-capa-padrao: linear-gradient(160deg, #1d3b26 0%, #121212 85%);
   --kit-brasa: rgba(255, 138, 61, 0.9);
   --kit-areia: rgba(251, 218, 160, 0.85);

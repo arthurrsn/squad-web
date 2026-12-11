@@ -17,6 +17,7 @@ const ACEITA: Record<UsoDaArte, string> = {
   CAMPEONATO: 'image/png',
   CAMPEONATO_FUNDO: 'image/jpeg,image/png',
   CAMPEONATO_TEXTURA: 'image/png',
+  CAMPEONATO_VITRINE: 'image/png',
   MOMENTO_FOTO: 'image/jpeg,image/png',
   POST: 'image/jpeg,image/png',
 }

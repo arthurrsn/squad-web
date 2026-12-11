@@ -64,6 +64,8 @@ test('a ficha lê o e-mail mascarado, o tipo de conta e o histórico; o gênero 
   assert.equal(tipoDeConta('MEMBRO_EQUIPE'), 'Membro da equipe')
   assert.equal(f.historico.length, 4)
   assert.ok(!('genero' in f))
+  assert.equal(f.historicoOculto, false)
+  assert.equal(ficha({ papel: 'DONO', historico: [], historicoOculto: true }).historicoOculto, true)
   assert.equal(lerFicha({ nome: 'sem id' }), null)
 })
 
@@ -89,8 +91,8 @@ test('conta ativa: Suspender, Tornar dono de quadra, Adicionar à equipe (só ad
   assert.deepEqual(acoes(ficha(), DONO), ['suspender', 'dono', 'equipe', 'banir'])
   assert.deepEqual(acoes(ficha(), MEMBRO), ['suspender', 'dono', 'banir'])
   assert.deepEqual(etiquetaDaFicha(ficha()), { texto: 'CONTA ATIVA', classe: 'ok' })
-  // Dono de quadra não vira dono de novo nem entra na equipe.
-  assert.deepEqual(acoes(ficha({ papel: 'DONO_QUADRA' }), ADMIN), ['suspender', 'banir'])
+  // Dono de quadra não entra na equipe; pode voltar a ser conta comum.
+  assert.deepEqual(acoes(ficha({ papel: 'DONO_QUADRA' }), ADMIN), ['suspender', 'semDono', 'banir'])
 })
 
 test('conta suspensa: Encerrar a suspensão, Tornar dono de quadra e Banir', () => {

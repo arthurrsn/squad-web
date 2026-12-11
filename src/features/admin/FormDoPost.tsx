@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type Ref } from 'react'
-import { criarPost, editarPost, enviarArquivo, pedirEnvioDaArte, tirarPostDoAr } from './api.ts'
+import { criarPost, editarPost, excluirPost, pedirEnvioDaArte, subirArquivo, tirarPostDoAr } from './api.ts'
 import { DestinoDoBotao } from './DestinoDoBotao'
 import { erroDaTela } from './erros.ts'
 import { Icone } from './Icone'
@@ -10,14 +10,15 @@ import {
   ESPORTES,
   erroDaArte,
   LIMITES,
-  lerEnvio,
   PUBLICOS,
   TIPOS_DA_ARTE,
   type PostNaLista,
 } from './posts.ts'
 import { errosDoServidor, formDoPost, formVazio, montarCorpo, type Erros, type Form } from './corpoDoPost.ts'
 import { PreviaDoPost } from './PreviaDoPost'
+import { lerEnvio } from './regrasDosKits.ts'
 import { SeletorDeCor } from './SeletorDeCor'
+import { guardarDegrade } from './coresRecentes.ts'
 import { diaDoCampo } from './tempo.ts'
 
 type Props = { post: PostNaLista | null; aoSalvo: (mensagem: string) => void; aoCancelar: () => void; ref?: Ref<HTMLElement> }
@@ -31,11 +32,14 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
   const [f, setF] = useState<Form>(() => (post ? formDoPost(post) : { ...formVazio(), inicio: diaDoCampo(new Date().toISOString()) }))
   const [erros, setErros] = useState<Erros>({})
   const [geral, setGeral] = useState<string>()
-  const [salvando, setSalvando] = useState<'rascunho' | 'publicar' | 'tirar' | null>(null)
+  const [salvando, setSalvando] = useState<'rascunho' | 'publicar' | 'tirar' | 'excluir' | null>(null)
   const [enviandoArte, setEnviandoArte] = useState(false)
   const [confirmarTirada, setConfirmarTirada] = useState(false)
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false)
   const muda = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }))
   const publicado = post !== null && post.situacao !== 'RASCUNHO'
+  // Terminado (tirado ou com o fim passado): salvar publicado coloca no ar de novo, se o período estiver certo.
+  const terminado = post?.situacao === 'TERMINADO'
   const ocupado = salvando !== null || enviandoArte
 
   // A prévia da imagem escolhida é um blob local: some quando troca ou a tela fecha.
@@ -67,7 +71,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
       return
     }
     try {
-      await enviarArquivo(envio.url, arquivo)
+      await subirArquivo(envio, arquivo)
     } catch {
       falhou(FALHA_NO_ENVIO)
       return
@@ -89,7 +93,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
     try {
       if (post) await editarPost(post.id, montado.corpo)
       else await criarPost(montado.corpo)
-      aoSalvo(!publicar ? 'Rascunho salvo.' : publicado ? 'Post salvo.' : 'Post publicado.')
+      // O degradê entra nas recentes quando o post é salvo, não a cada ajuste no meio do caminho.
+      if (f.botaoDegrade && f.comBotao) guardarDegrade(f.botaoDegrade)
+      if (f.degradeDaBorda) guardarDegrade(f.degradeDaBorda)
+      aoSalvo(!publicar ? 'Rascunho salvo.' : terminado ? 'Post de volta no ar.' : publicado ? 'Post salvo.' : 'Post publicado.')
     } catch (e) {
       setErros(errosDoServidor(e))
       setGeral(erroDaTela(e))
@@ -110,12 +117,27 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
     }
   }
 
+  async function excluir() {
+    if (!post) return
+    setSalvando('excluir')
+    try {
+      await excluirPost(post.id)
+      aoSalvo('Post excluído.')
+    } catch (e) {
+      setGeral(erroDaTela(e))
+      setSalvando(null)
+      setConfirmarExclusao(false)
+    }
+  }
+
   const campo = (nome: string) => ({
     'aria-invalid': erros[nome] ? true : undefined,
     'aria-describedby': `${id}-${nome}-aj`,
   })
   const erroDe = (nome: string) => erros[nome] && <p className="erro">{erros[nome]}</p>
   const podeTirar = post !== null && post.situacao !== 'TERMINADO'
+  // O rascunho já tem o Apagar; o post de momento do campeonato só sai do ar (apagado, o momento sairia de novo).
+  const podeExcluir = post !== null && post.situacao !== 'RASCUNHO' && post.origem !== 'CAMPEONATO'
   const tituloDaTirada = post?.situacao === 'RASCUNHO' ? 'Apagar o rascunho?' : 'Tirar do ar?'
 
   return (
@@ -146,7 +168,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               {f.arteUrl ? <img src={f.arteUrl} alt="" /> : <span className="arte-v"><Icone nome="enviar" /></span>}
               <div>
                 <b>{f.arteNome ?? (f.arteUrl ? 'Imagem do post' : 'Nenhuma imagem')}</b>
-                <p className="aj" id={`${id}-arteChave-aj`}>A imagem do post. JPG ou PNG, 4:5, até 2 MB.</p>
+                <p className="aj" id={`${id}-arteChave-aj`}>A imagem do post. JPG ou PNG, 4:5, até 4 MB.</p>
                 {f.arteUrl && !f.arteChave && <p className="aj">Para salvar, envie a imagem de novo.</p>}
                 <div className="arte-b">
                   <label className={enviandoArte ? 'bt sm off' : 'bt sm'}>
@@ -184,8 +206,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               atalhos={CORES_DA_BORDA}
               valor={f.corDaBorda}
               aoMudar={(c) => muda({ corDaBorda: c })}
-              ajuda="A moldura em volta do post no app. Sem escolha, fica o roxo da Squad. No + vale qualquer cor."
-              erro={erros.corDaBorda}
+              degrade={f.degradeDaBorda}
+              aoMudarDegrade={(d) => muda({ degradeDaBorda: d })}
+              ajuda="A moldura e o brilho em volta do post no app. Sem escolha, fica o roxo da Squad. No + vale qualquer cor; no Degradê, junte cores e gire a direção."
+              erro={erros.corDaBorda ?? erros.degradeDaBorda}
             />
 
             <div className="pf-sec-l">
@@ -210,8 +234,10 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
                     atalhos={CORES_DO_BOTAO}
                     valor={f.botaoCor}
                     aoMudar={(c) => muda({ botaoCor: c })}
-                    ajuda="O texto fica escuro ou claro sozinho, para dar leitura."
-                    erro={erros['botao.cor']}
+                    degrade={f.botaoDegrade}
+                    aoMudarDegrade={(d) => muda({ botaoDegrade: d })}
+                    ajuda="O texto fica escuro ou claro sozinho, para dar leitura em todas as cores."
+                    erro={erros['botao.cor'] ?? erros['botao.degrade']}
                   />
                 </div>
                 <DestinoDoBotao f={f} muda={muda} erro={erros['botao.destino']} />
@@ -278,11 +304,14 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               <p className="aj">Entra no topo da Resenha, uma vez por pessoa.</p>
               {geral && <p className="erro" role="alert">{geral}</p>}
               <div className="pf-b">
-                {post && <button type="button" className="bt" disabled={ocupado} onClick={aoCancelar}>Cancelar</button>}
+                <button type="button" className="bt" disabled={ocupado} onClick={aoCancelar}>Cancelar</button>
                 {podeTirar && (
                   <button type="button" className="bt vm" disabled={ocupado} onClick={() => setConfirmarTirada(true)}>
                     {post?.situacao === 'RASCUNHO' ? 'Apagar rascunho' : 'Tirar do ar'}
                   </button>
+                )}
+                {podeExcluir && (
+                  <button type="button" className="bt vm" disabled={ocupado} onClick={() => setConfirmarExclusao(true)}>Excluir</button>
                 )}
                 {!publicado && (
                   <button type="button" className="bt" disabled={ocupado} onClick={() => void salvar(false)}>
@@ -290,7 +319,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
                   </button>
                 )}
                 <button type="submit" className="bt pri" disabled={ocupado}>
-                  {salvando === 'publicar' ? 'Salvando…' : publicado ? 'Salvar' : 'Publicar'}
+                  {salvando === 'publicar' ? 'Salvando…' : terminado ? 'Colocar no ar' : publicado ? 'Salvar' : 'Publicar'}
                 </button>
               </div>
             </div>
@@ -305,6 +334,17 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
         )}
       </section>
       <PreviaDoPost f={f} />
+      {confirmarExclusao && post && (
+        <Janela titulo="Excluir o post?" aoFechar={() => setConfirmarExclusao(false)} ocupado={salvando === 'excluir'}>
+          <p className="mt">“{post.titulo}” some do painel e do app de vez, com os números de visto e toque. Não dá para desfazer.</p>
+          <div className="mb">
+            <button type="button" className="bt" disabled={salvando === 'excluir'} onClick={() => setConfirmarExclusao(false)}>Cancelar</button>
+            <button type="button" className="bt vm pri" disabled={salvando === 'excluir'} onClick={() => void excluir()}>
+              {salvando === 'excluir' ? 'Excluindo…' : 'Excluir'}
+            </button>
+          </div>
+        </Janela>
+      )}
       {confirmarTirada && post && (
         <Janela titulo={tituloDaTirada} aoFechar={() => setConfirmarTirada(false)} ocupado={salvando === 'tirar'}>
           <p className="mt">

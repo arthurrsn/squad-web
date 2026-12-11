@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { ApiError } from '../../core/api/http.ts'
 import {
-  avisoDeUso, conferenciasDaFonte, contrasteDoNome, corpoDoKit, erroDaFonte, errosDoKit, estadoDoContraste,
+  avisoDeUso, camadasMexiveis, conferenciasDaFonte, contrasteDoNome, corpoDoKit, erroDaFonte, errosDoKit, estadoDoContraste,
   etiquetaDoKit, faixaDaPagina, lerEnvio, lerFontes, lerHex, lerKit, lerListaDeKits, linhaDaOrigem, nomeDaFonte,
   arquivoDeFonte, paginas, PECAS_VAZIAS, POR_PAGINA, problemaDoArquivo, rotuloDasPecas, tipoDoArquivo, trocarCor,
   type Arquivo,
@@ -41,7 +41,10 @@ test('a biblioteca lê cada cartão com situação, origem e peças, e conta as 
   assert.deepEqual(etiquetaDoKit('EM_USO', 9), { texto: 'EM USO · 9 PESSOAS', classe: 'vd' })
   assert.equal(etiquetaDoKit('RASCUNHO').texto, 'RASCUNHO')
   assert.equal(etiquetaDoKit('MODELO').texto, 'MODELO')
-  assert.deepEqual(lerListaDeKits(null), { itens: [], total: 0, porSituacao: { EM_USO: 0, RASCUNHO: 0, MODELO: 0 } })
+  assert.deepEqual(lerListaDeKits(null), { itens: [], total: 0, pastas: [], porSituacao: { EM_USO: 0, RASCUNHO: 0, MODELO: 0 } })
+  const comPastas = lerListaDeKits({ itens: [{ id: 'k1', situacao: 'MODELO', pasta: 'Fuligem' }], pastas: [{ nome: 'Fuligem', kits: 4 }, { kits: 2 }] })
+  assert.equal(comPastas.itens[0].pasta, 'Fuligem')
+  assert.deepEqual(comPastas.pastas, [{ nome: 'Fuligem', kits: 4 }])
 })
 
 test('a biblioteca mostra 6 por página, com a faixa e os números do rodapé', () => {
@@ -82,19 +85,50 @@ test('o editor lê o kit do servidor e manda de volta só as chaves, com peça a
     nome: 'Fuligem · Campeão',
     rascunho: false,
     pecas: {
-      capa: { arquivoChave: 'painel/artes/capa.png' },
+      capa: { arquivoChave: 'painel/artes/capa.png', ajuste: { dx: 0, dy: 0, escala: 100, opacidade: 100 } },
       moldura: { arquivoChave: 'painel/artes/moldura.json' },
       selo: null,
       paleta: { principal: '#FF6A1A', destaque: '#FBBF24' },
-      textura: { chave: 'BRASA' },
+      textura: { chave: 'BRASA', ajuste: { dx: 0, dy: 0, escala: 100, opacidade: 55 } },
       fonteNome: { fonteId: 'f1' },
       efeito: { arquivoChave: 'painel/artes/efeito.json' },
+      fundo: null,
+      grafite: null,
     },
   })
   assert.deepEqual(corpoDoKit('Novo', true, PECAS_VAZIAS).pecas, {
-    capa: null, moldura: null, selo: null, paleta: null, textura: null, fonteNome: null, efeito: null,
+    capa: null, moldura: null, selo: null, paleta: null, textura: null, fonteNome: null, efeito: null, fundo: null, grafite: null,
   })
   assert.equal(lerKit({ id: 'k1', situacao: 'X' }), null)
+})
+
+test('fundo da página, grafite e ajustes das camadas vão e voltam do servidor', () => {
+  const kit = lerKit({
+    id: 'k2', nome: 'Maré', rascunho: false, situacao: 'MODELO', usadoPor: 0,
+    pecas: {
+      capa: { arquivoChave: 'painel/artes/capa.png', url: 'https://cdn/capa.png', ajuste: { dx: 10, dy: -5, escala: 150, opacidade: 80 } },
+      textura: { chave: 'REDE', ajuste: { dx: 3, dy: 4, escala: 999, opacidade: 40 } },
+      fundo: { degrade: { angulo: 180, cores: ['#a855f7', '#0e0f0c'] } },
+      grafite: { ajuste: { dx: 0, dy: 20, escala: 200, opacidade: 30 } },
+    },
+  })
+  assert.ok(kit)
+  assert.deepEqual(kit.pecas.fundo, { degrade: { angulo: 180, cores: ['#A855F7', '#0E0F0C'] } })
+  assert.equal(kit.pecas.grafite, true)
+  assert.deepEqual(kit.pecas.ajustes.capa, { dx: 10, dy: -5, escala: 150, opacidade: 80 })
+  // Fora da faixa do servidor, a escala fica presa no teto.
+  assert.equal(kit.pecas.ajustes.textura.escala, 300)
+  assert.deepEqual(camadasMexiveis(kit.pecas), ['capa', 'textura', 'grafite'])
+  const corpo = corpoDoKit('Maré', false, kit.pecas).pecas
+  assert.deepEqual(corpo.fundo, { degrade: { angulo: 180, cores: ['#A855F7', '#0E0F0C'] } })
+  assert.deepEqual(corpo.grafite, { ajuste: { dx: 0, dy: 20, escala: 200, opacidade: 30 } })
+  // Sem grafite e com fundo liso; sem ajuste, cada camada fica no padrão dela (textura 55%, grafite 25%).
+  const liso = lerKit({ id: 'k3', situacao: 'MODELO', pecas: { fundo: { cor: '#22c55e' }, textura: { chave: 'AREIA' } } })
+  assert.deepEqual(liso?.pecas.fundo, { cor: '#22C55E' })
+  assert.equal(liso?.pecas.grafite, false)
+  assert.equal(liso?.pecas.ajustes.textura.opacidade, 55)
+  assert.equal(liso?.pecas.ajustes.grafite.opacidade, 25)
+  assert.deepEqual(camadasMexiveis(liso!.pecas), ['textura'])
 })
 
 test('cor livre: o campo hex aceita com ou sem #, e escolher uma cor completa a paleta com a da Squad', () => {

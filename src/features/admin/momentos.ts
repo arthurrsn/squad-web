@@ -1,4 +1,5 @@
 import { cor, lista, numero, objeto, texto, url } from './ler.ts'
+import { lerDegrade, type Degrade } from './posts.ts'
 
 /** A aba No feed (w06): os cinco momentos do campeonato que viram Post da Squad. */
 
@@ -16,6 +17,10 @@ export type Momento = {
   botaoTexto: string
   corBotao: string | null
   corDaBorda: string | null
+  /** A mesma base do Post da Squad: o botão liga e desliga, e borda e botão aceitam degradê. */
+  comBotao: boolean
+  degradeDaBorda: Degrade | null
+  degradeDoBotao: Degrade | null
   fotos: Foto[]
   situacao: SituacaoDoMomento
   publicadoEm: string | null
@@ -26,6 +31,8 @@ export type Momento = {
 }
 
 export const LIMITES_DO_MOMENTO = { texto: 300, botao: 24, fotos: 10 }
+/** Botão ligado sem texto sai com este. */
+export const BOTAO_PADRAO = 'Ver campeonato'
 export const CHAVES = ['fase', 'hora', 'jogos', 'local'] as const
 
 export const MOMENTOS: { tipo: TipoDeMomento; titulo: string; quando: string; capa: string; corDaCapa: string }[] = [
@@ -43,6 +50,7 @@ const inteiro = (v: unknown) => Math.max(0, Math.trunc(numero(v) ?? 0))
 function momentoVazio(tipo: TipoDeMomento): Momento {
   return {
     tipo, ligado: false, arteChave: null, arteUrl: null, texto: '', botaoTexto: '', corBotao: null, corDaBorda: null,
+    comBotao: false, degradeDaBorda: null, degradeDoBotao: null,
     fotos: [], situacao: 'DESLIGADO', publicadoEm: null, vezes: 0, vistos: 0, toques: 0, proximoEm: null,
   }
 }
@@ -65,6 +73,10 @@ export function lerMomentos(v: unknown): Momento[] {
       botaoTexto: texto(o.botaoTexto) ?? '',
       corBotao: cor(o.corBotao)?.toUpperCase() ?? null,
       corDaBorda: cor(o.corDaBorda)?.toUpperCase() ?? null,
+      // Sem texto de botão, o momento sai sem botão (regra do servidor).
+      comBotao: texto(o.botaoTexto) !== null,
+      degradeDaBorda: lerDegrade(o.degradeDaBorda),
+      degradeDoBotao: lerDegrade(o.degradeDoBotao),
       fotos,
       situacao: SITUACOES.includes(o.situacao as SituacaoDoMomento) ? (o.situacao as SituacaoDoMomento) : 'DESLIGADO',
       publicadoEm: texto(o.publicadoEm),
@@ -84,9 +96,11 @@ export function corpoDoFeed(momentos: Momento[]) {
       ligado: m.ligado,
       arteChave: m.arteChave,
       texto: m.texto.trim(),
-      botaoTexto: m.botaoTexto.trim(),
-      corBotao: m.corBotao,
+      botaoTexto: m.comBotao ? m.botaoTexto.trim() || BOTAO_PADRAO : null,
+      corBotao: m.comBotao ? m.corBotao : null,
+      degradeDoBotao: m.comBotao ? m.degradeDoBotao : null,
       corDaBorda: m.corDaBorda,
+      degradeDaBorda: m.degradeDaBorda,
       fotoChaves: m.tipo === 'MELHORES_MOMENTOS' ? m.fotos.map((f) => f.chave) : [],
     })),
   }

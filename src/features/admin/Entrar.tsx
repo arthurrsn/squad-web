@@ -3,7 +3,6 @@ import { CampoSenha } from '../../core/CampoSenha'
 import { codigoDoErro } from '../../core/api/erros.ts'
 import { guardarSessao, limparSessao } from '../../core/sessao.ts'
 import icone from '../../assets/icone-squad.png'
-import foto from '../../assets/jogo-futebol-campo.jpg'
 import { confirmarEntrada, entrar, meuPerfil, pedirEntrada, sair } from './api.ts'
 import { CampoDoCodigo } from './CampoDoCodigo'
 import { aguardar, erroDoCodigo, erroDoLogin, mensagemDoErro } from './erros.ts'
@@ -58,14 +57,6 @@ export function Entrar({ voltaPara, aoEntrar }: Props) {
           </>
         )}
       </main>
-      <div className="en-f" aria-hidden="true">
-        <img src={foto} alt="" />
-        <div>
-          <small>QUEM ENTRA AQUI</small>
-          <b>Cuida da galera que joga</b>
-          <span>Chamados, denúncias, campeonatos e posts da Squad, num lugar só.</span>
-        </div>
-      </div>
     </div>
   )
 }

@@ -12,7 +12,7 @@ import {
   type Filtro,
   type Mensagem,
 } from './regrasDoChamado.ts'
-import { Avatar } from './Avatar'
+import { Avatar, BolinhaDaEquipe } from './Avatar'
 import { CaixaDeResposta } from './CaixaDeResposta'
 import { erroDaTela } from './erros.ts'
 import { primeiroNome, type Eu } from './eu.ts'
@@ -113,7 +113,7 @@ export function Conversa({ id, eu, filtro, aoMudar }: Props) {
           </div>
           <div className="acs">
             <span className={dono?.eu ? 'dono eu grande' : 'dono grande'}>
-              <i aria-hidden="true">{dono?.inicial ?? '–'}</i>
+              {dono ? <BolinhaDaEquipe fotoUrl={dono.fotoUrl} inicial={dono.inicial} /> : <i aria-hidden="true">–</i>}
               {dono?.texto ?? 'Sem responsável'}
               <button type="button" onClick={() => setJanela('passar')}>{dono ? 'Passar' : 'Pegar'}</button>
             </span>

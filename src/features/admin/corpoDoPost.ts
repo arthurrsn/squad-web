@@ -1,7 +1,7 @@
 import { ApiError } from '../../core/api/http.ts'
 import { lerCoordenada, textoDaCoordenada } from '../../core/coordenada.ts'
 import { objeto } from './ler.ts'
-import { chaveDaArte, type Botao, type Destino, type Esporte, type PostNaLista, type QuemVe, type Tela, type TipoDeDestino, type TipoDePublico } from './posts.ts'
+import { chaveDaArte, type Botao, type Degrade, type Destino, type Esporte, type PostNaLista, type QuemVe, type Tela, type TipoDeDestino, type TipoDePublico } from './posts.ts'
 import { diaDoCampo } from './tempo.ts'
 
 /** O formulário de novo post ou editar e o corpo de POST e PUT /admin/posts-da-squad. */
@@ -13,9 +13,11 @@ export type Form = {
   arteNome: string | null
   texto: string
   corDaBorda: string | null
+  degradeDaBorda: Degrade | null
   comBotao: boolean
   botaoTexto: string
   botaoCor: string | null
+  botaoDegrade: Degrade | null
   destinoTipo: TipoDeDestino
   destinoId: string | null
   destinoNome: string | null
@@ -35,9 +37,11 @@ export const formVazio = (): Form => ({
   arteNome: null,
   texto: '',
   corDaBorda: null,
+  degradeDaBorda: null,
   comBotao: false,
   botaoTexto: '',
   botaoCor: null,
+  botaoDegrade: null,
   destinoTipo: 'CAMPEONATO',
   destinoId: null,
   destinoNome: null,
@@ -60,9 +64,11 @@ export function formDoPost(p: PostNaLista): Form {
     arteUrl: p.arteUrl,
     texto: p.texto ?? '',
     corDaBorda: p.corDaBorda,
+    degradeDaBorda: p.degradeDaBorda,
     comBotao: p.botao !== null,
     botaoTexto: p.botao?.texto ?? '',
     botaoCor: p.botao?.cor ?? null,
+    botaoDegrade: p.botao?.degrade ?? null,
     destinoTipo: d?.tipo ?? 'CAMPEONATO',
     destinoId: d && d.tipo !== 'TELA' ? d.id : null,
     tela: d?.tipo === 'TELA' ? d.tela : null,
@@ -80,6 +86,7 @@ export type Corpo = {
   arteChave: string | null
   texto: string | null
   corDaBorda: string | null
+  degradeDaBorda: Degrade | null
   botao: Botao | null
   quemVe: QuemVe
   inicio: string | null
@@ -137,7 +144,7 @@ export function montarCorpo(f: Form, publicar: boolean): { corpo: Corpo } | { er
     const destino = destinoDoForm(f)
     if (!f.botaoTexto.trim()) erros['botao.texto'] = 'Escreva o texto do botão.'
     if (!destino) erros['botao.destino'] = 'Escolha para onde o botão leva.'
-    if (destino) botao = { texto: f.botaoTexto.trim(), cor: f.botaoCor, destino }
+    if (destino) botao = { texto: f.botaoTexto.trim(), cor: f.botaoCor, degrade: f.botaoDegrade, destino }
   }
   const quemVe = publicoDoForm(f, erros)
   if (Object.keys(erros).length > 0) return { erros }
@@ -147,6 +154,7 @@ export function montarCorpo(f: Form, publicar: boolean): { corpo: Corpo } | { er
       arteChave: f.arteChave,
       texto: desc || null,
       corDaBorda: f.corDaBorda,
+      degradeDaBorda: f.degradeDaBorda,
       botao,
       quemVe,
       inicio: f.inicio ? comecoDoDia(f.inicio) : null,

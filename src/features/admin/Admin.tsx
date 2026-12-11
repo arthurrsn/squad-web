@@ -2,13 +2,14 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { navegar, useCaminho } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
 import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
-import { buscarResumo, sair } from './api.ts'
+import { buscarResumo, meuPerfil, sair } from './api.ts'
 import { Atendimento } from './Atendimento'
 import { Contas } from './Contas'
 import { Denuncias } from './Denuncias'
 import { Entrar } from './Entrar'
 import { erroDaTela } from './erros.ts'
-import { esquecerEu, euGuardado, type Eu } from './eu.ts'
+import { esquecerEu, euGuardado, guardarEu, type Eu } from './eu.ts'
+import { url } from './ler.ts'
 import { Kit } from './Kit'
 import { Kits } from './Kits'
 import { Lateral } from './Lateral'
@@ -63,6 +64,27 @@ export function Admin() {
     if (eu && rota.tela === 'entrar') navegar(destinoDaVolta(volta), true)
     if (!eu && rota.tela !== 'entrar') navegar('/admin/entrar', true)
   }, [eu, rota.tela, volta])
+
+  // Sessão guardada antes da foto vir no Eu: busca o perfil uma vez e guarda junto (sem foto, fica a inicial).
+  const semFotoGuardada = eu !== null && eu.fotoUrl === undefined
+  useEffect(() => {
+    if (!semFotoGuardada) return
+    let vivo = true
+    void meuPerfil()
+      .then((p) => {
+        if (!vivo) return
+        setEu((atual) => {
+          if (!atual) return atual
+          const novo = { ...atual, fotoUrl: url((p as { fotoUrl?: unknown } | null)?.fotoUrl) }
+          guardarEu(novo)
+          return novo
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      vivo = false
+    }
+  }, [semFotoGuardada])
 
   // O resumo alimenta os números do menu e a Visão geral: vem uma vez por entrada e de novo depois de cada decisão.
   useEffect(() => {
@@ -148,7 +170,7 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
         <Atendimento
           eu={eu}
           id={rota.id}
-          filtro={{ situacao: rota.situacao, busca: rota.busca, pagina: rota.pagina }}
+          filtro={{ situacao: rota.situacao, busca: rota.busca, pagina: rota.pagina, responsavel: rota.responsavel, ordem: rota.ordem }}
           aoMudar={recarregar}
         />
       )

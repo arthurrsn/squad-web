@@ -1,4 +1,4 @@
-import { ApiError, del, get, post, put } from '../../core/api/http.ts'
+import { del, get, post, put } from '../../core/api/http.ts'
 import type { Assunto, Filtro } from './regrasDoChamado.ts'
 import type { Alvo, Decisao } from './fila.ts'
 import type { Envio } from './regrasDosKits.ts'
@@ -15,7 +15,8 @@ export const confirmarEntrada = (codigo: string) => post<void>('/admin/entrada/c
 
 export const meuPerfil = () => get<unknown>('/profiles/me')
 
-export const buscarResumo = (sinal?: AbortSignal) => get<unknown>('/admin/resumo', sinal)
+export const buscarResumo = (sinal?: AbortSignal, pagina = 1) =>
+  get<unknown>(pagina === 1 ? '/admin/resumo' : `/admin/resumo?pagina=${pagina}`, sinal)
 
 export const buscarTudo = (q: string, sinal?: AbortSignal) =>
   get<unknown>(`/admin/busca?q=${encodeURIComponent(q)}`, sinal)
@@ -67,10 +68,15 @@ export const liberarEmail = (userId: string, porque: string) => del(conta(userId
 
 export const tornarDonoDeQuadra = (userId: string) => post<void>(conta(userId, 'dono-de-quadra'), {})
 
+export const tirarDonoDeQuadra = (userId: string, porque: string) => del(conta(userId, 'dono-de-quadra'), { porque })
+
 const chamado = (id: string, resto = '') => `/admin/chamados/${encodeURIComponent(id)}${resto}`
 
 export const buscarChamados = (filtro: Filtro, tamanho: number, sinal?: AbortSignal) => {
-  const q = new URLSearchParams({ situacao: filtro.situacao, pagina: String(filtro.pagina), tamanho: String(tamanho) })
+  const q = new URLSearchParams({ pagina: String(filtro.pagina), tamanho: String(tamanho) })
+  if (filtro.situacao) q.set('situacao', filtro.situacao)
+  if (filtro.responsavel) q.set('responsavel', filtro.responsavel)
+  if (filtro.ordem) q.set('ordem', filtro.ordem)
   if (filtro.busca) q.set('busca', filtro.busca)
   return get<unknown>(`/admin/chamados?${q}`, sinal)
 }
@@ -123,10 +129,11 @@ export const mudarNivel = (userId: string, nivel: NivelDaEquipe, arroba: string,
 
 export const tirarDaEquipe = (userId: string, porque: string) => del(conta(userId, 'equipe'), { porque })
 
-export const buscarKits = (situacao: string | null, busca: string, pagina: number, tamanho: number, sinal?: AbortSignal) => {
+export const buscarKits = (situacao: string | null, busca: string, pasta: string | null, pagina: number, tamanho: number, sinal?: AbortSignal) => {
   const q = new URLSearchParams({ pagina: String(pagina), tamanho: String(tamanho) })
   if (situacao) q.set('situacao', situacao)
   if (busca) q.set('busca', busca)
+  if (pasta) q.set('pasta', pasta)
   return get<unknown>(`/admin/kits?${q}`, sinal)
 }
 
@@ -139,6 +146,8 @@ export const criarKit = (corpo: unknown) => post<unknown>('/admin/kits', corpo)
 export const salvarKit = (id: string, corpo: unknown) => put<unknown>(kit(id), corpo)
 
 export const duplicarKit = (id: string) => post<unknown>(`${kit(id)}/duplicar`, {})
+
+export const moverKitParaPasta = (id: string, pasta: string | null) => put<void>(`${kit(id)}/pasta`, { pasta })
 
 export const pedirEnvioDeArte = (uso: string, tipo: string, tamanho: number) =>
   post<unknown>('/admin/artes/envio', { uso, tipo, tamanho })
@@ -179,21 +188,11 @@ export const editarPost = (id: string, corpo: unknown) => put<void>(`/admin/post
 /** Rascunho se apaga; post agendado ou no ar sai do ar. */
 export const tirarPostDoAr = (id: string) => del(`/admin/posts-da-squad/${encodeURIComponent(id)}`)
 
+export const excluirPost = (id: string) => post<void>(`/admin/posts-da-squad/${encodeURIComponent(id)}/exclusao`, {})
+
 export const pedirEnvioDaArte = (tipo: string, tamanho: number) =>
   post<unknown>('/admin/artes/envio', { tipo, tamanho, uso: 'POST' })
 
-const ENVIO_MS = 60_000
-
-/** O PUT direto no link assinado do armazenamento: o tipo precisa ser o mesmo que foi assinado. */
-export async function enviarArquivo(destino: string, arquivo: File): Promise<void> {
-  const res = await fetch(destino, {
-    method: 'PUT',
-    headers: { 'Content-Type': arquivo.type },
-    body: arquivo,
-    signal: AbortSignal.timeout(ENVIO_MS),
-  })
-  if (!res.ok) throw new ApiError(res.status, null)
-}
 
 /** As partidas abertas do app, para escolher o destino do botão do post. */
 export const buscarPartidas = (sinal?: AbortSignal) => get<unknown>('/partidas', sinal)
@@ -239,6 +238,14 @@ export const buscarPendencias = (id: string, sinal?: AbortSignal) => get<unknown
 
 export const buscarQuadras = (busca: string, sinal?: AbortSignal) =>
   get<unknown>(`/admin/quadras?busca=${encodeURIComponent(busca)}`, sinal)
+
+/** O ponto do endereço escolhido, para o mapa do local do campeonato (só a equipe). */
+export const resolverLugar = (id: string, sessao: string, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/lugares/resolver?id=${encodeURIComponent(id)}&sessao=${encodeURIComponent(sessao)}`, sinal)
+
+/** O endereço onde cai o pino (busca reversa). */
+export const enderecoDoPonto = (latitude: number, longitude: number, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/lugares/endereco?latitude=${latitude}&longitude=${longitude}`, sinal)
 
 /** A busca de endereços do app; a sessão liga as buscas de uma digitação (BuscaDeLugares). */
 export const buscarLugares = (q: string, sessao: string, sinal?: AbortSignal) =>

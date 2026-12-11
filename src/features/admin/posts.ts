@@ -7,7 +7,9 @@ export type SituacaoDoPost = 'RASCUNHO' | 'AGENDADO' | 'NO_AR' | 'TERMINADO'
 export type Tela = 'EXPLORAR' | 'CRIAR_PARTIDA' | 'RANKING' | 'AJUDA' | 'PERFIL'
 export type TipoDeDestino = 'PARTIDA' | 'CAMPEONATO' | 'TELA'
 export type Destino = { tipo: 'PARTIDA' | 'CAMPEONATO'; id: string } | { tipo: 'TELA'; tela: Tela }
-export type Botao = { texto: string; cor: string | null; destino: Destino }
+/** Degradê linear: de 2 a 5 cores e o ângulo em graus, como no CSS (0 para cima, 90 para a direita). */
+export type Degrade = { angulo: number; cores: string[] }
+export type Botao = { texto: string; cor: string | null; degrade: Degrade | null; destino: Destino }
 export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI'
 export type TipoDePublico = 'TODOS' | 'ESPORTE' | 'CIDADE' | 'NOVAS_CONTAS'
 export type QuemVe = {
@@ -24,6 +26,7 @@ export type PostNaLista = {
   arteUrl: string | null
   texto: string | null
   corDaBorda: string | null
+  degradeDaBorda: Degrade | null
   botao: Botao | null
   quemVe: QuemVe
   inicio: string | null
@@ -96,13 +99,13 @@ export const CORES_DO_BOTAO: Atalho[] = [
 
 export const LIMITES = { titulo: 60, texto: 300, botao: 24 }
 
-/** A arte do post: JPG ou PNG até 2 MB (a regra do uso POST no backend, que confere de novo). */
+/** A arte do post: JPG ou PNG até 4 MB (a regra do uso POST no backend, que confere de novo). */
 export const TIPOS_DA_ARTE = ['image/png', 'image/jpeg']
-export const ARTE_MAX = 2_000_000
+export const ARTE_MAX = 4_000_000
 
 export function erroDaArte(arquivo: { type: string; size: number }): string | null {
   if (!TIPOS_DA_ARTE.includes(arquivo.type)) return 'Use uma imagem JPG ou PNG.'
-  if (arquivo.size > ARTE_MAX) return 'A imagem passa de 2 MB. Diminua e tente de novo.'
+  if (arquivo.size > ARTE_MAX) return 'A imagem passa de 4 MB. Diminua e tente de novo.'
   return null
 }
 
@@ -132,7 +135,17 @@ function lerBotao(v: unknown): Botao | null {
   const b = objeto(v)
   const t = texto(b?.texto)
   const destino = lerDestino(b?.destino)
-  return b && t && destino ? { texto: t, cor: cor(b.cor), destino } : null
+  return b && t && destino ? { texto: t, cor: cor(b.cor), degrade: lerDegrade(b.degrade), destino } : null
+}
+
+export const DEGRADE_MAX = 5
+
+export function lerDegrade(v: unknown): Degrade | null {
+  const d = objeto(v)
+  const angulo = numero(d?.angulo)
+  const cores = lista(d?.cores).map(cor).filter((c): c is string => c !== null)
+  if (angulo === null || angulo < 0 || angulo > 359 || cores.length < 2 || cores.length > DEGRADE_MAX) return null
+  return { angulo: Math.round(angulo), cores }
 }
 
 function lerQuemVe(v: unknown): QuemVe {
@@ -158,6 +171,7 @@ export function lerPost(v: unknown): PostNaLista | null {
     arteUrl: url(p.arteUrl),
     texto: texto(p.texto),
     corDaBorda: cor(p.corDaBorda),
+    degradeDaBorda: lerDegrade(p.degradeDaBorda),
     botao: lerBotao(p.botao),
     quemVe: lerQuemVe(p.quemVe),
     inicio: texto(p.inicio),
@@ -186,14 +200,6 @@ export function lerPagina(corpo: unknown): PaginaDePosts {
 /** A contagem da aba; "Todos" é a soma. */
 export const contagemDaAba = (por: Contagem, situacao: SituacaoDoPost | null) =>
   situacao ? por[situacao] : SITUACOES.reduce((soma, s) => soma + por[s], 0)
-
-/** O link assinado de POST /admin/artes/envio. */
-export function lerEnvio(corpo: unknown): { chave: string; url: string } | null {
-  const c = objeto(corpo)
-  const chave = texto(c?.chave)
-  const destino = url(c?.url)
-  return chave && destino ? { chave, url: destino } : null
-}
 
 /**
  * A lista não devolve a chave da arte, só a URL pública (endereço do armazenamento + "/" + chave). Para editar sem
@@ -319,6 +325,39 @@ export function textoSobre(fundo: string): string {
   const comClaro = 1.05 / (l + 0.05)
   const comEscuro = (l + 0.05) / (luminancia(ESCURO) + 0.05)
   return comEscuro >= comClaro ? ESCURO : CLARO
+}
+
+/** O CSS do degradê ou da cor lisa. */
+export const fundoDe = (lisa: string, d: Degrade | null) =>
+  d ? `linear-gradient(${d.angulo}deg, ${d.cores.join(', ')})` : lisa
+
+/**
+ * O brilho em volta do card. Com degradê, cada cor brilha do lado dela na direção escolhida: é a "atmosfera" do post.
+ * A mesma conta do app (CorPostDaSquad.brilho).
+ */
+export function brilhoDaBorda(lisa: string, d: Degrade | null): string {
+  if (!d) return `0 14px 40px -18px ${lisa}`
+  const rad = (d.angulo * Math.PI) / 180
+  const [x, y] = [Math.sin(rad), -Math.cos(rad)]
+  return d.cores
+    .map((c, i) => {
+      const k = (i / (d.cores.length - 1) - 0.5) * 2 * 20
+      return `${Math.round(x * k)}px ${Math.round(y * k + 8)}px 40px -14px ${c}CC`
+    })
+    .join(', ')
+}
+
+/**
+ * O texto sobre o degradê: o que tiver o melhor contraste na pior cor do degradê, para ler em qualquer ponto do botão.
+ */
+export function textoSobreDegrade(cores: string[]): string {
+  const pior = (texto: string) => Math.min(...cores.map((c) => contraste(c, texto)))
+  return pior(ESCURO) >= pior(CLARO) ? ESCURO : CLARO
+}
+
+function contraste(a: string, b: string): number {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
 }
 
 /** O que a pessoa digita no campo hex: "#ff6a1a", "FF6A1A". Nulo se não for uma cor. */

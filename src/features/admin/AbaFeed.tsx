@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import icone from '../../assets/icone-squad.png'
 import { mandarMelhoresMomentos, salvarFeed } from './api.ts'
 import type { Sujo } from './Campeonato'
 import { EditorDoMomento } from './EditorDoMomento'
@@ -9,6 +8,7 @@ import type { Ficha } from './fichaDoCampeonato.ts'
 import { Icone } from './Icone'
 import { objeto } from './ler.ts'
 import {
+  BOTAO_PADRAO,
   corpoDoFeed,
   erroDoMomento,
   etiquetaDoMomento,
@@ -19,7 +19,8 @@ import {
   type Momento,
   type TipoDeMomento,
 } from './momentos.ts'
-import { ROXO, textoSobre, VERDE } from './posts.ts'
+import { CartaoDoPost } from './PreviaDoPost'
+import { guardarDegrade } from './coresRecentes.ts'
 
 type Props = { ficha: Ficha; aoSalvo: (f: Ficha) => void; aoMudarSujo: (s: Sujo) => void }
 
@@ -57,6 +58,11 @@ export function AbaFeed({ ficha, aoSalvo, aoMudarSujo }: Props) {
     setErro(undefined)
     try {
       guardar(await salvarFeed(ficha.id, corpo))
+      // Como no Post da Squad: o degradê entra nas recentes quando é salvo.
+      for (const m of momentos) {
+        if (m.degradeDaBorda) guardarDegrade(m.degradeDaBorda)
+        if (m.comBotao && m.degradeDoBotao) guardarDegrade(m.degradeDoBotao)
+      }
       setSalvo('Salvo.')
       return true
     } catch (e: unknown) {
@@ -176,39 +182,25 @@ export function AbaFeed({ ficha, aoSalvo, aoMudarSujo }: Props) {
   )
 }
 
-/** O card do momento como sai no topo da Resenha; as chaves aparecem com um dia de exemplo. */
+/** O card do momento como sai no topo da Resenha: o mesmo card do Post da Squad; as chaves aparecem com um dia de exemplo. */
 function CardDoMomento({ m, local }: { m: Momento; local: string }) {
   const info = MOMENTOS.find((x) => x.tipo === m.tipo)
-  const borda = m.corDaBorda ?? ROXO
-  const corDoBotao = m.corBotao ?? VERDE
-  const texto = textoDeExemplo(m.texto.trim(), local)
   const capa = m.tipo === 'MELHORES_MOMENTOS' ? m.fotos[0]?.url ?? m.arteUrl : m.arteUrl
   return (
     <aside className="pv" aria-label="Prévia do momento no app">
       <small className="pv-k">ASSIM APARECE NO APP · {info?.titulo.toUpperCase()}</small>
       <div className="pv-cel">
-        <article className="pv-card" style={{ borderColor: borda, boxShadow: `0 0 32px ${borda}40` }}>
-          <header>
-            <img src={icone} alt="" width={30} height={30} />
-            <div>
-              <b>Squad</b>
-              <small>CAMPEONATO OFICIAL</small>
-            </div>
-          </header>
-          {capa ? (
-            <img className="pv-arte" src={capa} alt="A imagem do momento" />
-          ) : (
-            <div className="pv-arte vazia" style={{ background: info?.corDaCapa }}>{info?.capa}</div>
-          )}
-          <div className="pv-pe">
-            {texto && <p>{texto}</p>}
-            <span className="pv-bot" style={{ background: corDoBotao, color: textoSobre(corDoBotao) }}>
-              {m.botaoTexto.trim() || 'Ver campeonato'}
-            </span>
-          </div>
-        </article>
+        <CartaoDoPost
+          rotulo="CAMPEONATO OFICIAL"
+          borda={m.corDaBorda}
+          degradeDaBorda={m.degradeDaBorda}
+          arteUrl={capa}
+          semArte={{ texto: info?.capa ?? '', cor: info?.corDaCapa }}
+          texto={textoDeExemplo(m.texto.trim(), local)}
+          botao={m.comBotao ? { texto: m.botaoTexto.trim() || BOTAO_PADRAO, cor: m.corBotao, degrade: m.degradeDoBotao } : null}
+        />
       </div>
-      <p className="aj">{m.texto.includes('{') ? 'As chaves aparecem com um dia de exemplo.' : 'O card muda junto com o formulário.'}</p>
+      <p className="aj">{m.texto.includes('{') ? 'As chaves aparecem com um dia de exemplo.' : 'O card muda junto com o formulário: imagem, texto, borda e botão.'}</p>
     </aside>
   )
 }

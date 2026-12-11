@@ -30,12 +30,15 @@ export type Ficha = {
   denunciasRecebidas: number
   chamados: number
   historico: ItemDoHistorico[]
+  /** O histórico do Dono da Squad, que só o próprio Dono vê. */
+  historicoOculto: boolean
 }
 
 export type Acao =
   | 'suspender'
   | 'encerrar'
   | 'dono'
+  | 'semDono'
   | 'equipe'
   | 'tornarAdmin'
   | 'tornarMembro'
@@ -89,6 +92,7 @@ export function lerFicha(corpo: unknown): Ficha | null {
     denunciasRecebidas: inteiro(f.denunciasRecebidas),
     chamados: inteiro(f.chamados),
     historico: lista(f.historico).map(lerItem).filter((i): i is ItemDoHistorico => i !== null),
+    historicoOculto: f.historicoOculto === true,
   }
 }
 
@@ -155,7 +159,7 @@ export function botoesDaFicha(f: Ficha, eu: Eu): { botoes: BotaoDaFicha[]; aviso
   const donoDeQuadra = f.papel === 'DONO_QUADRA'
   const botoes: BotaoDaFicha[] =
     f.situacao === 'SUSPENSA' ? [{ acao: 'encerrar', travado: false }] : [{ acao: 'suspender', travado: false }]
-  if (!donoDeQuadra) botoes.push({ acao: 'dono', travado: false })
+  botoes.push({ acao: donoDeQuadra ? 'semDono' : 'dono', travado: false })
   if (f.situacao === 'ATIVA' && !donoDeQuadra && eu.podeMexerNaEquipe) botoes.push({ acao: 'equipe', travado: false })
   botoes.push({ acao: 'banir', travado: false })
   return { botoes, aviso: null }
@@ -165,6 +169,7 @@ export const ROTULO_DA_ACAO: Record<Acao, string> = {
   suspender: 'Suspender',
   encerrar: 'Encerrar a suspensão',
   dono: 'Tornar dono de quadra',
+  semDono: 'Tirar de dono de quadra',
   equipe: 'Adicionar à equipe',
   tornarAdmin: 'Tornar administrador',
   tornarMembro: 'Tornar membro',

@@ -10,25 +10,30 @@ import {
   CORES_PRINCIPAIS,
   corpoDaArte,
   FITA_MAX,
+  FORCA_MIN,
   FUNDOS,
   MODELOS,
   modeloAtual,
   POSICOES,
-  SELO,
   textoDoContraste,
   TEXTURAS,
   travaDaArte,
+  AJUSTE_PADRAO,
+  LIMITES,
+  type Ajuste,
   type Arte,
+  type Camada,
 } from './arteDoCartaz.ts'
 import { CampoDeArquivo } from './CampoDeArquivo'
 import type { Sujo } from './Campeonato'
 import { Cartaz } from './Cartaz'
 import { Celular } from './Celular'
+import { TelaDoApp } from './TelaDoApp'
 import { mensagemDoErro, perdeuOPainel } from './erros.ts'
 import { lerFicha, type Ficha } from './fichaDoCampeonato.ts'
 import { enviarArte, erroDoEnvio } from './envioDaArte.ts'
 import { Icone } from './Icone'
-import { Chips, Secao } from './PartesDoForm'
+import { Chips, Regua, Secao } from './PartesDoForm'
 import { SeletorDeCor } from './SeletorDeCor'
 
 type Props = { ficha: Ficha; aoSalvo: (f: Ficha) => void; aoMudarSujo: (s: Sujo) => void }
@@ -44,6 +49,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
   const [erro, setErro] = useState<string>()
   const [salvo, setSalvo] = useState(false)
   const [subindoTextura, setSubindoTextura] = useState(false)
+  const [camadaEscolhida, setCamadaEscolhida] = useState<Camada>('arte')
   const [erroDaTextura, setErroDaTextura] = useState<string>()
   const mudou = JSON.stringify(corpoDaArte(a)) !== JSON.stringify(corpoDaArte(inicial))
   const contraste = contrasteDoNome(a)
@@ -74,7 +80,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
       return true
     } catch (e: unknown) {
       perdeuOPainel(e)
-      const campo = ['fundo.fotoChave', 'fundo.escurecer', 'textura.arquivoChave', 'fita', 'corPrincipal', 'corFundo', 'corFita', 'arteChave']
+      const campo = ['fundo.fotoChave', 'fundo.escurecer', 'forcaDaCor', 'textura.arquivoChave', 'fita', 'corPrincipal', 'corDestaque', 'corFundo', 'corFita', 'arteChave']
         .map((c) => erroDoCampo(e, c)).find(Boolean)
       setErro(campo ?? mensagemDoErro(e))
       return false
@@ -106,10 +112,18 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
     }
   }
 
+  // As camadas que existem no cartaz agora: só elas aparecem para ajustar.
+  const camadas: { camada: Camada; rotulo: string }[] = [
+    ...(a.arteUrl && a.artePosicao !== 'NENHUMA' ? [{ camada: 'arte' as const, rotulo: 'Arte' }] : []),
+    ...(a.textura.tipo === 'GRAFITE' ? [{ camada: 'grafite' as const, rotulo: 'Grafite' }] : []),
+    ...(a.textura.tipo !== 'NENHUMA' && a.textura.tipo !== 'GRAFITE' ? [{ camada: 'textura' as const, rotulo: 'Textura' }] : []),
+  ]
+  const ajustando = camadas.find((c) => c.camada === camadaEscolhida)?.camada ?? camadas[0]?.camada ?? null
+  const ajustar = (c: Camada, ajuste: Ajuste) => mudar({ ...a, ajustes: { ...a.ajustes, [c]: ajuste } })
   const modelo = modeloAtual(a)
   const texturaAjuda = a.textura.tipo === 'GRAFITE'
     ? 'O nome do campeonato pichado no fundo, apagando antes do título.'
-    : 'PNG que se repete, até 200 KB. Fica por cima do fundo e atrás de tudo.'
+    : 'PNG que se repete, até 4 MB. Fica por cima do fundo e atrás de tudo. Tamanho, posição e transparência se ajustam na seção 3.'
   return (
     <div className="cp-corpo">
       <form className="pds-form cfm" noValidate onSubmit={(e) => { e.preventDefault(); void salvar() }}>
@@ -119,7 +133,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
           nome={nomes.arte}
           url={a.arteUrl}
           vazio="Sem arte ainda"
-          regra="PNG transparente, até 2 MB. Vira a arte grande do cartaz, a taça da chave e o post do campeão. O perfil de quem ganha usa o kit da aba Prêmio de perfil."
+          regra="PNG transparente, até 4 MB. Vira a arte grande do cartaz, a taça da chave e o post do campeão. O perfil de quem ganha usa o kit da aba Prêmio de perfil."
           aoEnviado={(e) => {
             mudar({ ...a, arteChave: e.chave, arteUrl: e.url })
             setNomes((n) => ({ ...n, arte: e.nome }))
@@ -150,7 +164,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
               nome={nomes.foto}
               url={a.fundo.fotoUrl}
               vazio="Suba a foto do local"
-              regra="JPG ou PNG, 1080 × 900, até 1 MB. Foto do lugar, sem rosto em destaque e sem marca. A cor principal tinge o alto da foto."
+              regra="JPG ou PNG até 4 MB, de qualquer tamanho a partir de 1080 × 900. O painel corta pelo centro na medida do cartaz. Foto do lugar, sem rosto em destaque e sem marca."
               aoEnviado={(e) => {
                 mudar({ ...a, fundo: { ...a.fundo, fotoChave: e.chave, fotoUrl: e.url } })
                 setNomes((n) => ({ ...n, foto: e.nome }))
@@ -183,15 +197,72 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
           </div>
           <p className="aj">{texturaAjuda}</p>
           {erroDaTextura && <p className="erro" role="alert">{erroDaTextura}</p>}
+          <details className="ctz-tuto">
+            <summary>Como fazer uma textura que funciona</summary>
+            <div className="ctz-tuto-c">
+              <div className="ctz-tuto-ex" aria-hidden="true">
+                <span className="ladrilho" />
+                <span className="repete" />
+              </div>
+              <ol>
+                <li><b>Um ladrilho só, quadrado.</b> 200 × 200 ou 400 × 400 px. O cartaz repete esse quadrado lado a lado e para baixo, como piso.</li>
+                <li><b>Sem emenda.</b> O que sai pela borda da direita tem que continuar na borda da esquerda, e o de baixo no de cima. Senão aparece a linha do corte a cada repetição. No Photoshop: Filtro › Outros › Deslocamento; no Photopea é igual, de graça.</li>
+                <li><b>Fundo transparente e desenho claro.</b> Linhas, pontos ou rabiscos em branco ou numa cor só, finos. A textura fica por cima do fundo e atrás do nome: se for forte, o nome perde a leitura.</li>
+                <li><b>PNG até 4 MB.</b> Exporte em PNG-24 com transparência. Se passar do tamanho, diminua o ladrilho ou use menos cores.</li>
+                <li><b>Ajuste aqui.</b> Depois de subir, use a seção 3 para o tamanho, a transparência e arrastar no cartaz ao lado, e confira a leitura com os times embaixo.</li>
+              </ol>
+            </div>
+          </details>
         </fieldset>
 
-        <Secao n={3} titulo="Cores" lado="Destaque e fundo do cartaz" />
+        <Secao n={3} titulo="Ajustar no cartaz" lado="Posição, tamanho e transparência" />
+        {ajustando === null ? (
+          <p className="aj">Suba a arte ou escolha uma textura ou o grafite para ajustar aqui.</p>
+        ) : (
+          <div className="ctz-ajuste">
+            {camadas.length > 1 && (
+              <Chips rotulo="MEXENDO EM" opcoes={camadas.map((c) => ({ valor: c.camada, rotulo: c.rotulo }))} valor={ajustando} aoMudar={(v) => setCamadaEscolhida(v)} />
+            )}
+            <p className="aj"><Icone nome="dir" />Arraste no cartaz ao lado para mudar a posição. Com o cartaz selecionado, as setas movem de 1 em 1%.</p>
+            <Regua id={`${id}-tam`} rotulo="TAMANHO" min={LIMITES.escalaMin} max={LIMITES.escalaMax} passo={5} valor={a.ajustes[ajustando].escala} aoMudar={(v) => ajustar(ajustando, { ...a.ajustes[ajustando], escala: v })} />
+            <Regua id={`${id}-vis`} rotulo="VISIBILIDADE" min={LIMITES.opacidadeMin} max={100} passo={5} valor={a.ajustes[ajustando].opacidade} aoMudar={(v) => ajustar(ajustando, { ...a.ajustes[ajustando], opacidade: v })} />
+            <div className="ctz-ajuste-pe">
+              <span className="aj">Posição: {a.ajustes[ajustando].dx}% na horizontal, {a.ajustes[ajustando].dy}% na vertical.</span>
+              <button type="button" className="bt" onClick={() => ajustar(ajustando, AJUSTE_PADRAO[ajustando])}>Voltar ao padrão</button>
+            </div>
+          </div>
+        )}
+
+        <Secao n={4} titulo="Cores" lado="Fundo da página e destaque" />
         <div className="duas-c">
-          <SeletorDeCor rotulo="COR PRINCIPAL" atalhos={CORES_PRINCIPAIS} valor={a.corPrincipal} ajuda="Etiquetas, fita, textura e o tom do fundo." aoMudar={(c) => c && mudar({ ...a, corPrincipal: c })} />
-          <SeletorDeCor rotulo="COR DE FUNDO" atalhos={CORES_DE_FUNDO} valor={a.corFundo} ajuda="Onde o cartaz termina e começa o conteúdo." aoMudar={(c) => c && mudar({ ...a, corFundo: c })} />
+          {a.fundo.tipo !== 'LISO' && (
+            <SeletorDeCor
+              rotulo={a.fundo.tipo === 'FOTO' ? 'TOM DA FOTO' : 'FUNDO · COR DE CIMA'}
+              atalhos={CORES_PRINCIPAIS}
+              valor={a.corPrincipal}
+              ajuda={a.fundo.tipo === 'FOTO' ? 'Tinge o alto da foto.' : 'Onde o degradê começa, no alto da página.'}
+              aoMudar={(c) => c && mudar({ ...a, corPrincipal: c })}
+            />
+          )}
+          <SeletorDeCor
+            rotulo={a.fundo.tipo === 'LISO' ? 'COR DO FUNDO' : 'FUNDO · COR DE BAIXO'}
+            atalhos={CORES_DE_FUNDO}
+            valor={a.corFundo}
+            ajuda={a.fundo.tipo === 'LISO' ? 'A página inteira nessa cor.' : 'Onde o degradê termina e o resto da página.'}
+            aoMudar={(c) => c && mudar({ ...a, corFundo: c })}
+          />
+          <div className="cmp">
+            <label className="rot" htmlFor={`${id}-forca`}>FORÇA DA COR DO FUNDO</label>
+            <div className="ctz-esc">
+              <input id={`${id}-forca`} type="range" min={FORCA_MIN} max={100} step={5} value={a.forcaDaCor} onChange={(e) => mudar({ ...a, forcaDaCor: Number(e.target.value) })} />
+              <output htmlFor={`${id}-forca`}>{a.forcaDaCor}%</output>
+            </div>
+            <p className="aj">Menos força mistura as cores do fundo com o preto do app: um rosa forte vira um tom escuro e discreto atrás dos times.</p>
+          </div>
+          <SeletorDeCor rotulo="COR DE DESTAQUE" atalhos={CORES_PRINCIPAIS} valor={a.corDestaque} ajuda="O CAMPEONATO e a etiqueta INSCRIÇÕES ABERTAS. Não depende do fundo." aoMudar={(c) => c && mudar({ ...a, corDestaque: c })} />
         </div>
 
-        <Secao n={4} titulo="Fita e selo" />
+        <Secao n={5} titulo="Fita" />
         <div className="duas-c">
           <div className="cmp">
             <label className="rot" htmlFor={`${id}-fita`}>TEXTO DA FITA <em>OPCIONAL</em></label>
@@ -199,11 +270,6 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
             <p className="aj">Até {FITA_MAX} letras. Sem texto, fica sem fita.</p>
           </div>
           <SeletorDeCor rotulo="COR DA FITA" atalhos={CORES_DA_FITA} valor={a.corFita} ajuda="A faixa inclinada no alto do cartaz." aoMudar={(c) => c && mudar({ ...a, corFita: c })} />
-        </div>
-        <div className="cmp">
-          <label className="rot" htmlFor={`${id}-selo`}>SELO</label>
-          <input id={`${id}-selo`} value={SELO} readOnly aria-readonly="true" />
-          <p className="aj">Igual em todo campeonato da Squad; não muda.</p>
         </div>
 
         <div className="pf-pe cp-pe">
@@ -223,8 +289,24 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
           </div>
         </div>
       </form>
-      <Celular rotulo="Cartaz no app" legenda="Muda enquanto você mexe.">
-        <Cartaz arte={a} dados={ficha.dados} arteUrl={a.arteUrl} fotoUrl={a.fundo.fotoUrl} texturaUrl={a.textura.arquivoUrl} />
+      <Celular rotulo="Assim aparece no app" legenda="Muda enquanto você mexe. Arraste no cartaz para posicionar; os times são de exemplo, para conferir a leitura.">
+        <TelaDoApp
+          maxTimes={ficha.dados.maxTimes}
+          arte={a}
+          fotoUrl={a.fundo.fotoUrl}
+          texturaUrl={a.textura.arquivoUrl}
+          cartaz={
+            <Cartaz
+              arte={a}
+              dados={ficha.dados}
+              arteUrl={a.arteUrl}
+              fotoUrl={a.fundo.fotoUrl}
+              texturaUrl={a.textura.arquivoUrl}
+              mexer={ajustando ? { camada: ajustando, aoAjustar: ajustar } : undefined}
+              naPagina
+            />
+          }
+        />
       </Celular>
     </div>
   )

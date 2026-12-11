@@ -75,7 +75,7 @@ function LinhaDoJogo({ campId, j, d, aoFeito }: { campId: string; j: Jogo; d: De
       aoFeito()
     } catch (e: unknown) {
       perdeuOPainel(e)
-      setErro(erroDoCampo(e, 'inicio') ?? erroDoCampo(e, 'localNome') ?? mensagemDoErro(e))
+      setErro(erroDoCampo(e, 'inicio') ?? erroDoCampo(e, 'localNome') ?? erroDoCampo(e, 'lugarId') ?? mensagemDoErro(e))
     } finally {
       setSalvando(false)
     }

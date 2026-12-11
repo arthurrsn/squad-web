@@ -17,6 +17,7 @@ type Props = {
 
 export function Lateral({ ativo, chamados, denuncias, eu, saindo, aoSair }: Props) {
   const [aberto, setAberto] = useState(false)
+  const [semFoto, setSemFoto] = useState(false)
   const contas = { chamados, denuncias }
   const nome = primeiroNome(eu.nome)
 
@@ -64,11 +65,27 @@ export function Lateral({ ativo, chamados, denuncias, eu, saindo, aoSair }: Prop
         ))}
       </nav>
       <div className="eu">
-        <span className="ini" aria-hidden="true">{(nome ?? 'S').charAt(0).toUpperCase()}</span>
-        <div>
-          <b>{nome ?? 'Você'}</b>
-          <small>{rotuloDoNivel(eu.nivel)}</small>
-        </div>
+        {(() => {
+          const conteudo = (
+            <>
+              {eu.fotoUrl && !semFoto ? (
+                <img className="ini" src={eu.fotoUrl} alt="" onError={() => setSemFoto(true)} />
+              ) : (
+                <span className="ini" aria-hidden="true">{(nome ?? 'S').charAt(0).toUpperCase()}</span>
+              )}
+              <div>
+                <b>{nome ?? 'Você'}</b>
+                <small>{rotuloDoNivel(eu.nivel)}</small>
+              </div>
+            </>
+          )
+          // Sem o id (sessão antiga sem perfil), fica só o nome, sem link.
+          return eu.userId ? (
+            <Link para={`/admin/contas/${encodeURIComponent(eu.userId)}`} classe="eu-l" rotulo="Abrir a sua conta">{conteudo}</Link>
+          ) : (
+            <span className="eu-l">{conteudo}</span>
+          )
+        })()}
         <button type="button" className="sair" onClick={aoSair} disabled={saindo}>{saindo ? 'Saindo…' : 'Sair'}</button>
       </div>
     </aside>

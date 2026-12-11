@@ -49,7 +49,8 @@ export async function enviarPeca(uso: Uso, arquivo: File): Promise<Arquivo> {
   })
   return {
     chave: envio.chave,
-    url: imagem ? URL.createObjectURL(arquivo) : null,
+    // O Lottie também ganha endereço local: a prévia toca o efeito antes de salvar.
+    url: URL.createObjectURL(arquivo),
     animada: !imagem,
     nome: arquivo.name,
     contraste: medida?.contraste ?? null,

@@ -3,6 +3,10 @@ import { test } from 'node:test'
 import { ApiError } from '../../core/api/http.ts'
 import {
   ABAS,
+  brilhoDaBorda,
+  fundoDe,
+  lerDegrade,
+  textoSobreDegrade,
   chaveDaArte,
   contagemDaAba,
   CORES_DA_BORDA,
@@ -11,7 +15,6 @@ import {
   etiquetaDoPost,
   faixaDaPagina,
   filtrarPartidas,
-  lerEnvio,
   lerHex,
   lerPagina,
   lerPartidas,
@@ -38,7 +41,7 @@ const corpo = {
       arteUrl: ARTE,
       texto: 'O Fuligem é o campeonato oficial',
       corDaBorda: '#FF6A1A',
-      botao: { texto: 'Ver campeonato', cor: '#FBBF24', destino: { tipo: 'CAMPEONATO', id: 'k1' } },
+      botao: { texto: 'Ver campeonato', cor: '#FBBF24', degrade: null, destino: { tipo: 'CAMPEONATO', id: 'k1' } },
       quemVe: { tipo: 'ESPORTE', esporte: 'FUTEBOL', cidade: null, latitude: null, longitude: null },
       inicio: '2026-10-01T00:00:00-03:00',
       fim: '2026-12-14T23:59:59-03:00',
@@ -183,6 +186,7 @@ test('o corpo leva arte, texto, cor da borda, período em Brasília e público',
     arteChave: 'artes/post/a.png',
     texto: 'O Fuligem é o campeonato oficial.',
     corDaBorda: '#111111',
+    degradeDaBorda: null,
     botao: null,
     quemVe: { tipo: 'ESPORTE', esporte: 'VOLEI', cidade: null, latitude: null, longitude: null },
     inicio: '2026-12-08T00:00:00-03:00',
@@ -221,13 +225,13 @@ test('botão opcional: texto, cor e destino (partida, campeonato ou tela)', () =
   assert.equal(semDestino.erros['botao.destino'], 'Escolha para onde o botão leva.')
   const camp = montarCorpo({ ...preenchido(), comBotao: true, botaoTexto: ' Ver campeonato ', botaoCor: '#FBBF24', destinoTipo: 'CAMPEONATO', destinoId: 'k1' }, true)
   assert.ok('corpo' in camp)
-  assert.deepEqual(camp.corpo.botao, { texto: 'Ver campeonato', cor: '#FBBF24', destino: { tipo: 'CAMPEONATO', id: 'k1' } })
+  assert.deepEqual(camp.corpo.botao, { texto: 'Ver campeonato', cor: '#FBBF24', degrade: null, destino: { tipo: 'CAMPEONATO', id: 'k1' } })
   const partida = montarCorpo({ ...preenchido(), comBotao: true, botaoTexto: 'Entrar', destinoTipo: 'PARTIDA', destinoId: 'm1' }, true)
   assert.ok('corpo' in partida)
   assert.deepEqual(partida.corpo.botao?.destino, { tipo: 'PARTIDA', id: 'm1' })
   const tela = montarCorpo({ ...preenchido(), comBotao: true, botaoTexto: 'Abrir', destinoTipo: 'TELA', tela: 'AJUDA' }, true)
   assert.ok('corpo' in tela)
-  assert.deepEqual(tela.corpo.botao, { texto: 'Abrir', cor: null, destino: { tipo: 'TELA', tela: 'AJUDA' } })
+  assert.deepEqual(tela.corpo.botao, { texto: 'Abrir', cor: null, degrade: null, destino: { tipo: 'TELA', tela: 'AJUDA' } })
 })
 
 test('editar: o formulário volta com o que o post tem, e a chave da arte sai da URL', () => {
@@ -268,12 +272,10 @@ test('o texto do botão na prévia fica escuro ou claro sozinho', () => {
   assert.equal(textoSobre('#1D4ED8'), '#FFFFFF')
 })
 
-test('arte: só JPG ou PNG até 2 MB; o link assinado precisa vir completo', () => {
-  assert.equal(erroDaArte({ type: 'image/png', size: 2_000_000 }), null)
+test('arte: só JPG ou PNG até 4 MB', () => {
+  assert.equal(erroDaArte({ type: 'image/png', size: 4_000_000 }), null)
   assert.equal(erroDaArte({ type: 'image/gif', size: 10 }), 'Use uma imagem JPG ou PNG.')
-  assert.ok(erroDaArte({ type: 'image/jpeg', size: 2_000_001 }))
-  assert.deepEqual(lerEnvio({ chave: 'artes/post/a.png', url: 'https://s3/x?assinado', expiraEm: 'x' }), { chave: 'artes/post/a.png', url: 'https://s3/x?assinado' })
-  assert.equal(lerEnvio({ chave: 'a', url: 'ftp://x' }), null)
+  assert.ok(erroDaArte({ type: 'image/jpeg', size: 4_000_001 }))
 })
 
 test('erros do servidor vão para o campo certo', () => {
@@ -300,4 +302,37 @@ test('destino: as partidas abertas são filtradas no navegador pelo nome, local 
 test('a rota /admin/posts-da-squad abre a tela de Posts da Squad', () => {
   assert.deepEqual(rotaDoAdmin('/admin/posts-da-squad'), { tela: 'posts-da-squad' })
   assert.equal(nomeDaTela('/admin/posts-da-squad'), 'Posts da Squad')
+})
+
+test('degradê: 2 a 5 cores e ângulo de 0 a 359; o resto vira cor lisa', () => {
+  assert.deepEqual(lerDegrade({ angulo: 135, cores: ['#FF0000', '#00FF00'] }), { angulo: 135, cores: ['#FF0000', '#00FF00'] })
+  assert.equal(lerDegrade({ angulo: 135, cores: ['#FF0000'] }), null)
+  assert.equal(lerDegrade({ angulo: 360, cores: ['#FF0000', '#00FF00'] }), null)
+  assert.equal(lerDegrade({ angulo: 10, cores: ['#1', '#2', '#3', '#4', '#5', '#6'] }), null)
+  assert.equal(lerDegrade(null), null)
+  assert.equal(fundoDe('#A855F7', null), '#A855F7')
+  assert.equal(fundoDe('#A855F7', { angulo: 90, cores: ['#000000', '#FFFFFF'] }), 'linear-gradient(90deg, #000000, #FFFFFF)')
+  assert.equal(brilhoDaBorda('#A855F7', { angulo: 90, cores: ['#000000', '#FFFFFF'] }).split(', ').length, 2)
+})
+
+test('texto do botão em degradê: o que lê melhor na pior cor', () => {
+  assert.equal(textoSobreDegrade(['#FBBF24', '#F4F2EC']), '#0E0F0C')
+  assert.equal(textoSobreDegrade(['#111111', '#3B0764']), '#FFFFFF')
+})
+
+test('o degradê vai no corpo da borda e do botão', () => {
+  const f = {
+    ...formVazio(),
+    titulo: 'Degradê',
+    degradeDaBorda: { angulo: 45, cores: ['#FF0000', '#0000FF'] },
+    comBotao: true,
+    botaoTexto: 'Ir',
+    botaoDegrade: { angulo: 0, cores: ['#FBBF24', '#22C55E'] },
+    destinoTipo: 'TELA' as const,
+    tela: 'EXPLORAR' as const,
+  }
+  const r = montarCorpo(f, false)
+  assert.ok('corpo' in r)
+  assert.deepEqual(r.corpo.degradeDaBorda, f.degradeDaBorda)
+  assert.deepEqual(r.corpo.botao?.degrade, f.botaoDegrade)
 })
