@@ -67,7 +67,7 @@ test('o rodapé do menu mostra o nome e o nível de quem está no painel', () =>
   const entrada = lerEntrada({ nivel: 'DONO', pode: { mexerNaEquipe: true } })
   assert.ok(entrada)
   const eu = montarEu(entrada, { userId: 'u1', nome: 'Arthur', sobrenome: 'Ribeiro' })
-  assert.deepEqual(eu, { userId: 'u1', nome: 'Arthur Ribeiro', nivel: 'DONO', podeMexerNaEquipe: true, podeCriarCampeonato: false })
+  assert.deepEqual(eu, { userId: 'u1', nome: 'Arthur Ribeiro', fotoUrl: null, nivel: 'DONO', podeMexerNaEquipe: true, podeCriarCampeonato: false })
   assert.equal(rotuloDoNivel('DONO'), 'Dono da Squad')
   assert.equal(rotuloDoNivel('ADMIN'), 'Administrador')
   assert.equal(rotuloDoNivel('MEMBRO_EQUIPE'), 'Membro da equipe')

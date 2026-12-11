@@ -113,6 +113,10 @@ export function Ficha({ ficha, eu, aoMudar }: Props) {
       </section>
       <section className="cx hist" aria-labelledby="historico">
         <h2 id="historico">Histórico</h2>
+        {ficha.historicoOculto ? (
+          <p className="hist-vazio">O histórico do Dono da Squad só o próprio Dono vê.</p>
+        ) : (
+        <>
         <div className="fil" role="group" aria-label="Filtrar o histórico">
           {FILTROS.map((f) => (
             <button key={f.filtro} type="button" aria-pressed={f.filtro === filtro} onClick={() => setFiltro(f.filtro)}>
@@ -135,6 +139,8 @@ export function Ficha({ ficha, eu, aoMudar }: Props) {
             ))}
           </ol>
         )}
+              </>
+        )}
       </section>
       {(acao === 'suspender' || acao === 'banir') && (
         <JanelaDePunicao
@@ -148,7 +154,7 @@ export function Ficha({ ficha, eu, aoMudar }: Props) {
           }}
         />
       )}
-      {(acao === 'encerrar' || acao === 'dono' || acao === 'liberar' || acao === 'tirar') && (
+      {(acao === 'encerrar' || acao === 'dono' || acao === 'semDono' || acao === 'liberar' || acao === 'tirar') && (
         <JanelaDaConta acao={acao} ficha={ficha} aoFechar={() => setAcao(undefined)} aoConcluir={concluir} />
       )}
       {(acao === 'equipe' || acao === 'tornarAdmin' || acao === 'tornarMembro') && (

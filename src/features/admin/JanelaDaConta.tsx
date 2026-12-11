@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { encerrarSuspensao, liberarEmail, tirarDaEquipe, tornarDonoDeQuadra } from './api.ts'
+import { encerrarSuspensao, liberarEmail, tirarDaEquipe, tirarDonoDeQuadra, tornarDonoDeQuadra } from './api.ts'
 import { quem, type Ficha } from './regrasDaConta.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
 
-type Acao = 'encerrar' | 'dono' | 'liberar' | 'tirar'
+type Acao = 'encerrar' | 'dono' | 'semDono' | 'liberar' | 'tirar'
 
 type Props = { acao: Acao; ficha: Ficha; aoFechar: () => void; aoConcluir: (feito: string) => void }
 
@@ -31,6 +31,18 @@ function textos(acao: Acao, alvo: string): Texto {
         botao: 'Tornar dono de quadra',
         enviando: 'Mudando…',
         feito: 'A conta agora é de dono de quadra.',
+      }
+    case 'semDono':
+      return {
+        titulo: `Tirar ${alvo} de dono de quadra?`,
+        corpo:
+          'A conta volta a ser comum: perde o painel do dono de quadra. Os locais e as reservas que ela já tem ' +
+          'continuam no app. A mudança fica no histórico com o porquê.',
+        botao: 'Tirar de dono de quadra',
+        enviando: 'Mudando…',
+        feito: 'A conta voltou a ser comum.',
+        porque: 'POR QUÊ',
+        perigo: true,
       }
     case 'liberar':
       return {
@@ -78,6 +90,7 @@ export function JanelaDaConta({ acao, ficha, aoFechar, aoConcluir }: Props) {
     try {
       if (acao === 'encerrar') await encerrarSuspensao(ficha.userId)
       else if (acao === 'dono') await tornarDonoDeQuadra(ficha.userId)
+      else if (acao === 'semDono') await tirarDonoDeQuadra(ficha.userId, porque.trim())
       else if (acao === 'liberar') await liberarEmail(ficha.userId, porque.trim())
       else await tirarDaEquipe(ficha.userId, porque.trim())
       aoConcluir(t.feito)

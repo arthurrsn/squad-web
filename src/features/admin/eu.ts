@@ -1,4 +1,4 @@
-import { objeto, texto } from './ler.ts'
+import { objeto, texto, url } from './ler.ts'
 
 export type Nivel = 'DONO' | 'ADMIN' | 'MEMBRO_EQUIPE'
 
@@ -6,6 +6,8 @@ export type Nivel = 'DONO' | 'ADMIN' | 'MEMBRO_EQUIPE'
 export type Eu = {
   userId: string | null
   nome: string | null
+  /** undefined: a sessão foi guardada antes da foto existir aqui, e o Admin busca de novo. */
+  fotoUrl?: string | null
   nivel: Nivel
   podeMexerNaEquipe: boolean
   podeCriarCampeonato: boolean
@@ -54,6 +56,7 @@ export function montarEu(entrada: Entrada, perfil: unknown): Eu {
   return {
     userId: texto(p?.userId),
     nome: nome || null,
+    fotoUrl: url(p?.fotoUrl),
     nivel: entrada.nivel,
     podeMexerNaEquipe: entrada.podeMexerNaEquipe,
     podeCriarCampeonato: entrada.podeCriarCampeonato,
@@ -68,6 +71,7 @@ export function lerEu(guardado: string | null): Eu | null {
     return {
       userId: texto(e.userId),
       nome: texto(e.nome),
+      ...('fotoUrl' in e ? { fotoUrl: url(e.fotoUrl) } : {}),
       nivel: e.nivel,
       podeMexerNaEquipe: e.podeMexerNaEquipe === true,
       podeCriarCampeonato: e.podeCriarCampeonato === true,
