@@ -88,11 +88,24 @@ test('Prêmio: as peças em texto e o corpo com um kit por colocação', () => {
   const f = lerFicha(corpo)
   assert.ok(f)
   assert.equal(f.premio.premios[0].kitNome, 'Prata')
-  assert.deepEqual(corpoDoPremio(' 1º lugar · Fuligem ', 'DEPOIS_DE_REVISAR', f.premio.premios), {
+  assert.deepEqual(f.premio.vitrine, { arte: 'CAMPEONATO', arteChave: null, arteUrl: null, cor: null, corFundo: null, fundo: 'DEGRADE' })
+  assert.deepEqual(corpoDoPremio(' 1º lugar · Fuligem ', 'DEPOIS_DE_REVISAR', f.premio.premios, f.premio.vitrine), {
     titulo: '1º lugar · Fuligem',
     quando: 'DEPOIS_DE_REVISAR',
     premios: [{ colocacao: 'VICE', kitId: 'kit2' }],
+    vitrine: { arte: 'CAMPEONATO', arteChave: null, cor: null, corFundo: null, fundo: 'DEGRADE' },
   })
+})
+
+test('Prêmio: o card da vitrine lido da API e mandado de volta', () => {
+  const f = lerFicha({ ...corpo, premio: { ...corpo.premio, vitrine: { arte: 'ARQUIVO', arteChave: 'artes/campeonato_vitrine/a.png', arteUrl: 'https://cdn.squad/a.png', cor: '#ffc34d', corFundo: 'x', fundo: 'FOTO' } } })
+  assert.ok(f)
+  assert.equal(f.premio.vitrine.cor, '#FFC34D')
+  assert.equal(f.premio.vitrine.corFundo, null, 'cor inválida vira a do cartaz')
+  const card = corpoDoPremio('', 'NA_FINAL', [], { ...f.premio.vitrine, arte: 'TROFEU' }).vitrine
+  assert.equal(card.arteChave, null, 'a chave só vai com Outra arte')
+  const semChave = lerFicha({ ...corpo, premio: { vitrine: { arte: 'ARQUIVO' } } })
+  assert.equal(semChave?.premio.vitrine.arte, 'CAMPEONATO', 'Outra arte sem arquivo não quebra a tela')
 })
 
 test('a ficha com formato inesperado não quebra a tela', () => {

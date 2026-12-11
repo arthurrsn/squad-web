@@ -11,6 +11,7 @@ import {
 import { lerArte, type Arte } from './arteDoCartaz.ts'
 import { lerMomentos, type Momento } from './momentos.ts'
 import { lista, numero, objeto, texto, url } from './ler.ts'
+import { lerHex } from './posts.ts'
 
 /** A ficha de GET /admin/campeonatos/{id} e o formulário da aba Dados (w03). */
 
@@ -58,8 +59,22 @@ export type PremioDaColocacao = {
   quantosGanham: number
 }
 
+export type ArteDoCard = 'CAMPEONATO' | 'TROFEU' | 'ARQUIVO'
+export type FundoDoCard = 'DEGRADE' | 'LISO' | 'FOTO'
+
+/** O card do título do campeão na vitrine do perfil. Cores nulas: as do cartaz (aba Arte e cores). */
+export type CardDaVitrine = {
+  arte: ArteDoCard
+  arteChave: string | null
+  arteUrl: string | null
+  cor: string | null
+  corFundo: string | null
+  fundo: FundoDoCard
+}
+
 export type Premio = {
   titulo: string
+  vitrine: CardDaVitrine
   quando: Quando
   liberadoEm: string | null
   finalLancada: boolean
@@ -115,10 +130,25 @@ function lerDados(v: unknown): Dados {
   }
 }
 
+function lerCard(v: unknown): CardDaVitrine {
+  const c = objeto(v)
+  const arteChave = texto(c?.arteChave)
+  const arte = umDe(c?.arte, ['CAMPEONATO', 'TROFEU', 'ARQUIVO'] as const, 'CAMPEONATO')
+  return {
+    arte: arte === 'ARQUIVO' && !arteChave ? 'CAMPEONATO' : arte,
+    arteChave,
+    arteUrl: url(c?.arteUrl),
+    cor: typeof c?.cor === 'string' ? lerHex(c.cor) : null,
+    corFundo: typeof c?.corFundo === 'string' ? lerHex(c.corFundo) : null,
+    fundo: umDe(c?.fundo, ['DEGRADE', 'LISO', 'FOTO'] as const, 'DEGRADE'),
+  }
+}
+
 function lerPremio(v: unknown): Premio {
   const p = objeto(v)
   return {
     titulo: texto(p?.titulo) ?? '',
+    vitrine: lerCard(p?.vitrine),
     quando: umDe(p?.quando, ['NA_FINAL', 'DEPOIS_DE_REVISAR'] as const, 'NA_FINAL'),
     liberadoEm: texto(p?.liberadoEm),
     finalLancada: p?.finalLancada === true,
@@ -187,10 +217,11 @@ export function pecasEmTexto(pecas: string[]): string {
 export type EscolhaDoPremio = Pick<PremioDaColocacao, 'colocacao' | 'kitId' | 'kitNome' | 'miniaturaUrl' | 'pecas' | 'quantosGanham'>
 
 /** O corpo de PUT .../premio: colocação sem kit não ganha nada. */
-export const corpoDoPremio = (titulo: string, quando: Quando, premios: EscolhaDoPremio[]) => ({
+export const corpoDoPremio = (titulo: string, quando: Quando, premios: EscolhaDoPremio[], card: CardDaVitrine) => ({
   titulo: titulo.trim(),
   quando,
   premios: premios.map((p) => ({ colocacao: p.colocacao, kitId: p.kitId })),
+  vitrine: { arte: card.arte, arteChave: card.arte === 'ARQUIVO' ? card.arteChave : null, cor: card.cor, corFundo: card.corFundo, fundo: card.fundo },
 })
 
 export type Conferencia = { ok: boolean; titulo: string; detalhe: string }
