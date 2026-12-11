@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '../../core/Link'
+import { buscarResumo } from './api.ts'
 import { BuscaDoTopo } from './BuscaDoTopo'
+import { erroDaTela } from './erros.ts'
+import { Paginacao } from './Paginacao'
+import { faixaDaPagina } from './posts.ts'
 import { primeiroNome, type Eu } from './eu.ts'
 import { Icone, type NomeDoIcone } from './Icone'
 import {
@@ -13,6 +17,8 @@ import {
   type Contador,
   type Jogo,
   type ProximoJogo,
+  lerResumo,
+  type Item,
   type Resumo,
   type TimeDoJogo,
   type TipoDoItem,
@@ -60,8 +66,28 @@ export function VisaoGeral({ eu, resumo, erro, aoTentar }: Props) {
   )
 }
 
+// O servidor manda 7 por página e até 10 páginas.
+const POR_PAGINA = 7
+const PAGINAS_MAX = 10
+
 function Painel({ resumo, agora }: { resumo: Resumo; agora: Date }) {
   const { contadores: c, precisaDeVoce } = resumo
+  const [pagina, setPagina] = useState(1)
+  const [outra, setOutra] = useState<{ pagina: number; itens?: Item[]; erro?: string }>()
+  const paginas = Math.min(PAGINAS_MAX, Math.ceil(precisaDeVoce.total / POR_PAGINA))
+  // A página 1 é a do resumo que o Admin já buscou; as outras vêm só quando pedidas.
+  useEffect(() => {
+    if (pagina === 1) return
+    const controle = new AbortController()
+    buscarResumo(controle.signal, pagina)
+      .then((corpo) => setOutra({ pagina, itens: lerResumo(corpo).precisaDeVoce.itens }))
+      .catch((e: unknown) => {
+        if (!controle.signal.aborted) setOutra({ pagina, erro: erroDaTela(e) })
+      })
+    return () => controle.abort()
+  }, [pagina])
+  const daPagina = pagina === 1 ? precisaDeVoce.itens : outra?.pagina === pagina ? outra.itens : undefined
+  const erroDaPagina = pagina !== 1 && outra?.pagina === pagina ? outra.erro : undefined
   const denuncias = c.denunciasAbertas
   const chamados = c.chamadosEsperando
   const desdeDenuncia = haQuantoFrase(denuncias.quando, agora)
@@ -115,8 +141,13 @@ function Painel({ resumo, agora }: { resumo: Resumo; agora: Date }) {
         ) : (
           <section className="cx" aria-labelledby="precisa">
             <h2 id="precisa">Precisa de você agora <span className="h2-n">{precisaDeVoce.total} ao todo</span></h2>
+            {erroDaPagina ? (
+              <p className="estado" role="alert">{erroDaPagina}</p>
+            ) : !daPagina ? (
+              <p className="estado" role="status">Carregando…</p>
+            ) : (
             <ul className="lns">
-              {precisaDeVoce.itens.map((i, n) => {
+              {daPagina.map((i, n) => {
                 const etiqueta = etiquetaDoItem(i.tipo)
                 const conteudo = (
                   <>
@@ -138,6 +169,10 @@ function Painel({ resumo, agora }: { resumo: Resumo; agora: Date }) {
                 )
               })}
             </ul>
+            )}
+            {paginas > 1 && (
+              <Paginacao pagina={pagina} paginas={paginas} faixa={faixaDaPagina(pagina, POR_PAGINA, precisaDeVoce.total)} irPara={setPagina} />
+            )}
           </section>
         )}
         {resumo.campeonatoDoDia ? (
