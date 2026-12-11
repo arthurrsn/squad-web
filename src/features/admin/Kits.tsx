@@ -5,9 +5,10 @@ import { CabecaDoPerfil } from './CabecaDoPerfil'
 import { erroDaTela } from './erros.ts'
 import { Icone } from './Icone'
 import { JanelaDeFontes } from './JanelaDeFontes'
+import { JanelaDePasta } from './JanelaDePasta'
 import {
   etiquetaDoKit, faixaDaPagina, lerListaDeKits, linhaDaOrigem, paginas, POR_PAGINA, rotuloDasPecas,
-  type ListaDeKits, type Situacao,
+  type ItemDoKit, type ListaDeKits, type Situacao,
 } from './regrasDosKits.ts'
 import './kits.css'
 
@@ -23,6 +24,8 @@ export function Kits() {
   const [erro, setErro] = useState<string>()
   const [versao, setVersao] = useState(0)
   const [fontes, setFontes] = useState(false)
+  const [pasta, setPasta] = useState<string | null>(null)
+  const [movendo, setMovendo] = useState<ItemDoKit>()
 
   // A busca vai ao servidor só quando a pessoa para de digitar.
   useEffect(() => {
@@ -35,7 +38,7 @@ export function Kits() {
 
   useEffect(() => {
     const controle = new AbortController()
-    buscarKits(aba, busca, pagina, POR_PAGINA, controle.signal)
+    buscarKits(aba, busca, pasta, pagina, POR_PAGINA, controle.signal)
       .then((corpo) => {
         setLista(lerListaDeKits(corpo))
         setErro(undefined)
@@ -44,7 +47,7 @@ export function Kits() {
         if (!controle.signal.aborted) setErro(erroDaTela(e))
       })
     return () => controle.abort()
-  }, [aba, busca, pagina, versao])
+  }, [aba, busca, pasta, pagina, versao])
 
   const contagem = lista?.porSituacao
   const todos = contagem ? contagem.EM_USO + contagem.RASCUNHO + contagem.MODELO : null
@@ -88,6 +91,28 @@ export function Kits() {
           <input type="search" value={termo} placeholder="Buscar kit" maxLength={60} onChange={(e) => setTermo(e.target.value)} />
         </label>
       </div>
+      {lista && (lista.pastas.length > 0 || pasta) && (
+        <div className="kits-pastas" role="group" aria-label="Pasta">
+          {[null, ...lista.pastas.map((p) => p.nome)].map((nome) => {
+            const n = nome === null ? null : lista.pastas.find((p) => p.nome === nome)?.kits
+            return (
+              <button
+                key={nome ?? ''}
+                type="button"
+                className="kch"
+                aria-pressed={pasta === nome}
+                onClick={() => {
+                  setPasta(nome)
+                  setPagina(1)
+                }}
+              >
+                {nome === null ? 'Todas as pastas' : <><Icone nome="pasta" />{nome}</>}
+                {n !== null && n !== undefined && <i>{n}</i>}
+              </button>
+            )
+          })}
+        </div>
+      )}
       {erro ? (
         <div className="cx estado" role="alert">
           <p>{erro}</p>
@@ -108,7 +133,7 @@ export function Kits() {
             {lista.itens.map((k) => {
               const tag = etiquetaDoKit(k.situacao)
               return (
-                <li key={k.id}>
+                <li key={k.id} className="kli">
                   <Link para={`/admin/kits/${encodeURIComponent(k.id)}`} classe="kc">
                     <CabecaDoPerfil capaUrl={k.miniaturaUrl} classe="kcab-card" />
                     <span className="kc-t">
@@ -117,6 +142,9 @@ export function Kits() {
                       <small>{rotuloDasPecas(k.pecas) || 'SEM PEÇAS: TUDO NO PADRÃO'}</small>
                     </span>
                   </Link>
+                  <button type="button" className="kc-pasta" onClick={() => setMovendo(k)} aria-label={`Pasta de ${k.nome}`}>
+                    <Icone nome="pasta" />{k.pasta ?? 'Pôr na pasta'}
+                  </button>
                 </li>
               )
             })}
@@ -134,6 +162,19 @@ export function Kits() {
         </>
       )}
       {fontes && <JanelaDeFontes aoFechar={() => setFontes(false)} />}
+      {movendo && lista && (
+        <JanelaDePasta
+          kit={movendo}
+          pastas={lista.pastas.map((p) => p.nome)}
+          aoFechar={() => setMovendo(undefined)}
+          aoMover={(nova) => {
+            setMovendo(undefined)
+            // Saiu da pasta aberta e ela ficou vazia: volta para todas.
+            if (pasta && nova !== pasta && lista.pastas.find((p) => p.nome === pasta)?.kits === 1) setPasta(null)
+            setVersao((v) => v + 1)
+          }}
+        />
+      )}
     </>
   )
 }

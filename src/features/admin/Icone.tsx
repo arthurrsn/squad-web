@@ -27,6 +27,7 @@ const PATHS = {
   clipe: 'M15.5 7.5 9 14a2 2 0 0 0 3 3l7-7a4 4 0 0 0-6-6l-7 7a6 6 0 0 0 8.5 8.5l5.5-5.5',
   volta: 'M15 5l-7 7 7 7',
   nota: 'M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h5',
+  pasta: 'M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
 } as const
 
 export type NomeDoIcone = keyof typeof PATHS

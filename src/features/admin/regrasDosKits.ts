@@ -42,9 +42,15 @@ export type ItemDoKit = {
   origem: string
   usadoPor: number
   pecas: TipoDePeca[]
+  pasta: string | null
 }
 
-export type ListaDeKits = { itens: ItemDoKit[]; total: number; porSituacao: Record<Situacao, number> }
+export type PastaDeKits = { nome: string; kits: number }
+
+export type ListaDeKits = { itens: ItemDoKit[]; total: number; porSituacao: Record<Situacao, number>; pastas: PastaDeKits[] }
+
+/** O teto do servidor para o nome da pasta. */
+export const PASTA_MAX = 40
 
 const situacao = (v: unknown): Situacao | null => (SITUACOES.includes(v as Situacao) ? (v as Situacao) : null)
 
@@ -64,11 +70,17 @@ export function lerListaDeKits(corpo: unknown): ListaDeKits {
       origem: texto(i.origem) ?? 'Ainda sem prêmio',
       usadoPor: numero(i.usadoPor) ?? 0,
       pecas: PECAS.filter((p) => lista(i.pecas).includes(p)),
+      pasta: texto(i.pasta),
     }]
   })
   return {
     itens,
     total: numero(o?.total) ?? itens.length,
+    pastas: lista(o?.pastas).flatMap((v): PastaDeKits[] => {
+      const p = objeto(v)
+      const nome = texto(p?.nome)
+      return nome ? [{ nome, kits: numero(p?.kits) ?? 0 }] : []
+    }),
     porSituacao: {
       EM_USO: numero(contagem?.EM_USO) ?? 0,
       RASCUNHO: numero(contagem?.RASCUNHO) ?? 0,

@@ -41,7 +41,10 @@ test('a biblioteca lê cada cartão com situação, origem e peças, e conta as 
   assert.deepEqual(etiquetaDoKit('EM_USO', 9), { texto: 'EM USO · 9 PESSOAS', classe: 'vd' })
   assert.equal(etiquetaDoKit('RASCUNHO').texto, 'RASCUNHO')
   assert.equal(etiquetaDoKit('MODELO').texto, 'MODELO')
-  assert.deepEqual(lerListaDeKits(null), { itens: [], total: 0, porSituacao: { EM_USO: 0, RASCUNHO: 0, MODELO: 0 } })
+  assert.deepEqual(lerListaDeKits(null), { itens: [], total: 0, pastas: [], porSituacao: { EM_USO: 0, RASCUNHO: 0, MODELO: 0 } })
+  const comPastas = lerListaDeKits({ itens: [{ id: 'k1', situacao: 'MODELO', pasta: 'Fuligem' }], pastas: [{ nome: 'Fuligem', kits: 4 }, { kits: 2 }] })
+  assert.equal(comPastas.itens[0].pasta, 'Fuligem')
+  assert.deepEqual(comPastas.pastas, [{ nome: 'Fuligem', kits: 4 }])
 })
 
 test('a biblioteca mostra 6 por página, com a faixa e os números do rodapé', () => {
