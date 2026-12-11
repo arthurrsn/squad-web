@@ -141,13 +141,13 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
         prontas={TEXTURAS}
         valor={pecas.textura}
         escolher={(t) => mudar((p) => ({ ...p, textura: t }))}
-        upload={botaoDeArquivo('KIT_TEXTURA', PNG, <><Icone nome="up" />Subir textura</>, (a) => mudar((p) => ({ ...p, textura: { arquivo: a } })), 'ch')}
+        upload={botaoDeArquivo('KIT_TEXTURA', PNG, <><Icone nome="up" />Subir textura</>, (a) => mudar((p) => ({ ...p, textura: { arquivo: a } })), 'kch')}
       />
       {aviso('KIT_TEXTURA', 'textura')}
       <span className="rotulo" id="kit-grafite">GRAFITE</span>
       <div className="kchs full" role="group" aria-labelledby="kit-grafite">
-        <button type="button" className="ch" aria-pressed={!pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: false }))}>Sem grafite</button>
-        <button type="button" className="ch" aria-pressed={pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: true }))}>Grafite com o nome</button>
+        <button type="button" className="kch" aria-pressed={!pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: false }))}>Sem grafite</button>
+        <button type="button" className="kch" aria-pressed={pecas.grafite} onClick={() => mudar((p) => ({ ...p, grafite: true }))}>Grafite com o nome</button>
       </div>
       <p className="aj">O nome da pessoa repetido em letra grande, inclinado, por cima do fundo.</p>
       {erros.grafite && <p className="erro" role="alert">{erros.grafite}</p>}
@@ -175,17 +175,17 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
       <Secao n={5} titulo="Nome" ajuda="Só o nome e o título usam a fonte do kit" />
       <span className="rotulo" id="kit-fonte">FONTE DO NOME</span>
       <div className="kchs" role="group" aria-labelledby="kit-fonte">
-        <button type="button" className="ch grito" aria-pressed={pecas.fonteId === null} onClick={() => mudar((p) => ({ ...p, fonteId: null }))}>
+        <button type="button" className="kch grito" aria-pressed={pecas.fonteId === null} onClick={() => mudar((p) => ({ ...p, fonteId: null }))}>
           BIG SHOULDERS · PADRÃO
         </button>
         {fontes?.map((f) => (
-          <button key={f.id} type="button" className="ch" aria-pressed={pecas.fonteId === f.id}
+          <button key={f.id} type="button" className="kch" aria-pressed={pecas.fonteId === f.id}
             style={familias[f.id] ? { fontFamily: `"${familias[f.id]}", var(--font-display)` } : undefined}
             onClick={() => mudar((p) => ({ ...p, fonteId: f.id }))}>
             {f.nome.toUpperCase()}
           </button>
         ))}
-        <button type="button" className="ch" onClick={aoSubirFonte}><Icone nome="mais" />Subir fonte</button>
+        <button type="button" className="kch" onClick={aoSubirFonte}><Icone nome="mais" />Subir fonte</button>
       </div>
       <p className="aj">
         {fonte
@@ -200,11 +200,11 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
         <div className="ctz-tuto-c">
           <ol>
             <li><b>Lottie, não vídeo.</b> Anime no After Effects e exporte com o Bodymovin, ou monte no LottieFiles. O arquivo é um .json de até 300 KB.</li>
-            <li><b>Na medida da capa.</b> Desenhe em 1080 × 900 (baixe o modelo da capa na seção 1). O efeito cobre o topo do perfil, por cima da capa.</li>
-            <li><b>Pelas bordas, fundo transparente.</b> Brasas, confete e brilho vindo dos cantos. O meio, com a foto e o nome, fica livre: a pessoa precisa se ver.</li>
+            <li><b>Na medida da tela.</b> Desenhe em 1080 × 1920, em pé. O efeito cobre a tela inteira do perfil, por cima de tudo, e corta as sobras nos celulares mais compridos ou mais largos.</li>
+            <li><b>Fundo transparente.</b> Chama subindo do pé da tela, confete caindo, brilho vindo dos cantos. Passa pelo perfil e termina vazio: a pessoa precisa se ver.</li>
             <li><b>Curto e sem repetir.</b> De 2 a 3 segundos, terminando vazio. Toca uma vez por pessoa que abre o perfil e some num toque.</li>
             <li><b>Só formas.</b> Imagem dentro do Lottie (PNG embutido ou de fora) e expressão (script) são recusadas: o servidor confere ao salvar.</li>
-            <li><b>Confira aqui.</b> Depois de subir, use Sem efeito na prévia para comparar o perfil com e sem.</li>
+            <li><b>Confira aqui.</b> Depois de subir, use Tocar efeito na prévia para ver a chegada como na primeira visita, quantas vezes quiser.</li>
           </ol>
         </div>
       </details>
@@ -214,7 +214,7 @@ export function SecoesDoKit({ pecas, mudar, erros, fontes, familias, aoSubirFont
         prontas={EFEITOS}
         valor={pecas.efeito}
         escolher={(t) => mudar((p) => ({ ...p, efeito: t }))}
-        upload={botaoDeArquivo('KIT_EFEITO', LOTTIE, <><Icone nome="up" />Subir animação</>, (a) => mudar((p) => ({ ...p, efeito: { arquivo: a } })), 'ch')}
+        upload={botaoDeArquivo('KIT_EFEITO', LOTTIE, <><Icone nome="up" />Subir animação</>, (a) => mudar((p) => ({ ...p, efeito: { arquivo: a } })), 'kch')}
       />
       <span className="so-leitor" id="kit-efeito-t">Efeito de chegada</span>
       <p className="aj">Toca só na primeira vez que cada pessoa abre o perfil, some com um toque e não aparece para quem desligou animações no celular.</p>
@@ -251,12 +251,12 @@ function Escolhas({ rotulo, nenhuma, prontas, valor, escolher, upload }: Escolha
   const chave = valor && 'chave' in valor ? valor.chave : null
   return (
     <div className="kchs full" role="group" aria-labelledby={rotulo}>
-      <button type="button" className="ch" aria-pressed={valor === null} onClick={() => escolher(null)}>{nenhuma}</button>
+      <button type="button" className="kch" aria-pressed={valor === null} onClick={() => escolher(null)}>{nenhuma}</button>
       {prontas.map(([c, nome]) => (
-        <button key={c} type="button" className="ch" aria-pressed={chave === c} onClick={() => escolher({ chave: c })}>{nome}</button>
+        <button key={c} type="button" className="kch" aria-pressed={chave === c} onClick={() => escolher({ chave: c })}>{nome}</button>
       ))}
       {valor && 'arquivo' in valor && (
-        <button type="button" className="ch" aria-pressed="true">{valor.arquivo.nome ?? 'Arquivo'}</button>
+        <button type="button" className="kch" aria-pressed="true">{valor.arquivo.nome ?? 'Arquivo'}</button>
       )}
       {upload}
     </div>

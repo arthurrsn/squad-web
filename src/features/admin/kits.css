@@ -19,7 +19,7 @@
 /* grade de cartões */
 .adm .kg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .adm .kc {
-  display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; color: inherit; text-decoration: none;
+  display: flex; flex-direction: column; align-items: stretch; height: 100%; min-height: 0; overflow: hidden; color: inherit; text-decoration: none;
   background: var(--painel-caixa); border: 1px solid var(--painel-linha); border-radius: 14px;
 }
 .adm .kc:hover { border-color: var(--painel-borda); }
@@ -28,6 +28,20 @@
 .adm .kc-t b { font: 900 24px/1 var(--font-grito); text-transform: uppercase; }
 .adm .kc-t > span:not(.l1) { font: 500 12.5px var(--font-display); color: var(--painel-texto-2); }
 .adm .kc-t small { font: 700 9px/1.6 var(--font-mono); letter-spacing: 1px; color: var(--painel-texto-3); }
+.adm .kits-pastas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.adm .kits-pastas .kch { min-height: 36px; padding: 0 14px; }
+.adm .kits-pastas .kch .ic { width: 16px; height: 16px; }
+.adm .kits-pastas .kch i { font: 700 10px var(--font-mono); font-style: normal; opacity: 0.7; }
+.adm .kli { position: relative; }
+.adm .kc { padding-bottom: 40px; }
+.adm .kc-pasta {
+  position: absolute; left: 14px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px;
+  border-radius: 14px; border: 1px solid var(--painel-linha); background: transparent; color: var(--painel-texto-2);
+  font: 600 11.5px var(--font-display); cursor: pointer;
+}
+.adm .kc-pasta:hover { border-color: var(--painel-borda); color: var(--painel-texto); }
+.adm .kc-pasta:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+.adm .kc-pasta .ic { width: 14px; height: 14px; }
 .adm .kits-pag { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; font: 500 12.5px var(--font-display); color: var(--painel-texto-3); }
 .adm .pgs { display: flex; gap: 6px; }
 .adm .pgs button {
@@ -82,7 +96,7 @@
 .kcab-anim { position: absolute; right: 4%; top: 16%; font: 700 8px var(--font-mono); letter-spacing: 1px; padding: 3px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); }
 .kcab-anim.baixo { top: auto; bottom: 4%; }
 .kcab { container-type: inline-size; }
-.kcab.kcab-card { aspect-ratio: 37 / 17; }
+.kcab.kcab-card { aspect-ratio: 37 / 17; flex-shrink: 0; }
 .kcab-card .kcab-foto { top: 28%; width: 22%; }
 
 /* editor */
@@ -115,12 +129,12 @@
 .adm label.arq:focus-within { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
 .adm label.arq.ocupado { opacity: 0.6; cursor: progress; }
 .adm .kchs { display: flex; flex-wrap: wrap; gap: 8px; }
-.adm .ch {
+.adm .kch {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #2c2d27;
   background: var(--painel-caixa); color: rgba(255, 255, 255, 0.85); font: 600 13px var(--font-display); cursor: pointer;
 }
-.adm .ch[aria-pressed='true'] { background: var(--painel-osso); border-color: var(--painel-osso); color: var(--painel-fundo); }
-.adm .ch.grito { font: 900 15px var(--font-grito); }
+.adm .kch[aria-pressed='true'] { background: var(--painel-osso); border-color: var(--painel-osso); color: var(--painel-fundo); }
+.adm .kch.grito { font: 900 15px var(--font-grito); }
 .adm .kcor .sw { display: flex; align-items: center; gap: 8px; }
 .adm .kcor .rotulo em { color: var(--painel-verde-luz); }
 .adm .sw .on { width: 46px; height: 46px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--painel-linha); }
@@ -151,6 +165,10 @@
 .adm .kcel-rolo::-webkit-scrollbar { display: none; }
 .adm .kcab-corte { overflow: hidden; height: calc((900 - 2 * var(--corte)) / 1080 * 100cqw); }
 .adm .kcab-corte > .kcab { margin-top: calc(var(--corte) / -1080 * 100cqw); }
+/* Como no app, a capa some até o pé do que aparece, não da capa inteira: senão o corte deixa um risco. */
+.adm .kcab-corte .kcab-some {
+  mask-image: linear-gradient(#000 calc((var(--corte) + 0.45 * (900 - 2 * var(--corte))) / 900 * 100%), transparent calc((900 - var(--corte)) / 900 * 100%));
+}
 /* No perfil da própria pessoa, o Editar perfil fica no topo, embaixo do @ (como no app). */
 .adm .kcab .kcab-editar { position: absolute; top: 84.3%; left: 4.4%; background: rgba(18, 18, 18, 0.35); }
 .adm .kcel-corpo { padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -211,19 +229,20 @@
 .adm .tg2 button:disabled { opacity: 0.45; }
 
 /* efeito de chegada na prévia */
-.adm .kef { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.adm .kef { position: absolute; inset: 0; z-index: 2; overflow: hidden; cursor: pointer; }
+.adm .kef svg { display: block; }
 .adm .kef i { position: absolute; bottom: -10px; left: calc(var(--i) * 7%); width: 6px; height: 6px; border-radius: 50%; background: var(--kit-brasa); opacity: 0; }
 .adm .kef-confete i { border-radius: 1px; background: var(--k-destaque); }
 .adm .kef-confete i:nth-child(2n) { background: var(--k-principal); }
 .adm .kef-areia i { width: 3px; height: 3px; background: var(--kit-areia); }
 .adm .kef-arq span { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.7); font: 700 8px var(--font-mono); letter-spacing: 0.8px; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .adm .kef i { animation: kef-sobe 2.4s ease-out calc(var(--i) * 0.12s) infinite; }
+  .adm .kef i { animation: kef-sobe 2.4s ease-out calc(var(--i) * 0.12s) 1 both; }
 }
 @keyframes kef-sobe {
   0% { transform: translateY(0); opacity: 0; }
   15% { opacity: 1; }
-  100% { transform: translateY(-420px) translateX(14px); opacity: 0; }
+  100% { transform: translateY(-640px) translateX(14px); opacity: 0; }
 }
 
 /* janela da fonte */

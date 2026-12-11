@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrastarCamada } from './ArrastarCamada'
 import type { Ajuste } from './arteDoCartaz.ts'
 import { CabecaDoPerfil } from './CabecaDoPerfil'
@@ -37,7 +37,9 @@ const imagem = (a: { url: string | null; animada: boolean } | null) => (a && !a.
 /** A prévia do celular: o perfil de exemplo vestindo o kit enquanto a equipe edita. */
 export function PreviaDoKit({ pecas, titulo, familiaDoNome, mexendo, aoAjustar }: Props) {
   const [zona, setZona] = useState(true)
-  const [semEfeito, setSemEfeito] = useState(false)
+  // Cada toque em Tocar efeito é uma nova primeira visita: a chave remonta o efeito do começo.
+  const [vez, setVez] = useState(0)
+  const [tocando, setTocando] = useState(false)
   const [outra, setOutra] = useState(false)
   const [real, setReal] = useState(false)
   const paleta = pecas.paleta ?? PALETA_DA_SQUAD
@@ -50,7 +52,11 @@ export function PreviaDoKit({ pecas, titulo, familiaDoNome, mexendo, aoAjustar }
     mexendo === c ? (
       <ArrastarCamada nome={NOME_DA_CAMADA[c]} ajuste={pecas.ajustes[c]} emLargura={c !== 'capa'} aoAjustar={(a) => aoAjustar(c, a)} />
     ) : null
-  const efeito = pecas.efeito && !semEfeito ? pecas.efeito : null
+  const efeito = pecas.efeito && tocando ? pecas.efeito : null
+  const tocar = () => {
+    setVez((v) => v + 1)
+    setTocando(true)
+  }
   const animadas = [pecas.moldura?.animada && 'MOLDURA', pecas.selo?.animada && 'SELO'].filter(Boolean)
 
   return (
@@ -119,25 +125,76 @@ export function PreviaDoKit({ pecas, titulo, familiaDoNome, mexendo, aoAjustar }
         </div>
         {mexer('textura')}
         {mexer('grafite')}
-        {efeito && (
-          <div className={'chave' in efeito ? `kef kef-${efeito.chave.toLowerCase()}` : 'kef kef-arq'} aria-hidden="true">
-            {'chave' in efeito ? (
-              Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)
-            ) : (
-              <span>EFEITO DE CHEGADA · {efeito.arquivo.nome ?? 'animação'} · toca no app</span>
-            )}
-          </div>
-        )}
+        {/* Como no app: o efeito cobre a tela inteira, por cima do perfil. */}
+        {efeito && <EfeitoDeChegada key={vez} efeito={efeito} aoAcabar={() => setTocando(false)} />}
       </div>
       <div className="tg2">
         <button type="button" className="so-largo" aria-pressed={zona && !real} onClick={() => setZona(!zona)} disabled={real}>Zona segura</button>
-        <button type="button" aria-pressed={semEfeito} onClick={() => setSemEfeito(!semEfeito)} disabled={!pecas.efeito}>
-          Sem efeito
-        </button>
+        <button type="button" onClick={tocar} disabled={!pecas.efeito}>Tocar efeito</button>
         <button type="button" aria-pressed={outra} onClick={() => setOutra(!outra)}>Visto por outra pessoa</button>
         <button type="button" aria-pressed={real} onClick={() => setReal(!real)}>Visualização real</button>
       </div>
     </section>
+  )
+}
+
+/**
+ * O efeito de chegada na tela inteira, como no app: toca uma vez e some, ou some num clique. O Lottie é
+ * baixado só aqui (import sob demanda), para o painel não carregar o tocador sem precisar.
+ */
+function EfeitoDeChegada({ efeito, aoAcabar }: { efeito: Pronta; aoAcabar: () => void }) {
+  const caixa = useRef<HTMLDivElement>(null)
+  const [falhou, setFalhou] = useState(false)
+  const url = 'arquivo' in efeito ? efeito.arquivo.url : null
+  const fim = useRef(aoAcabar)
+  useEffect(() => {
+    fim.current = aoAcabar
+  })
+
+  useEffect(() => {
+    // Os prontos são CSS: sem animação no sistema eles não terminam sozinhos, então somem no tempo do efeito.
+    if (!url) {
+      const t = setTimeout(() => fim.current(), 4200)
+      return () => clearTimeout(t)
+    }
+    let vivo = true
+    let animacao: { destroy: () => void } | null = null
+    import('lottie-web/build/player/lottie_light')
+      .then(({ default: lottie }) => {
+        if (!vivo || !caixa.current) return
+        const a = lottie.loadAnimation({
+          container: caixa.current,
+          renderer: 'svg',
+          loop: false,
+          autoplay: true,
+          path: url,
+          // Como o BoxFit.cover do app: cobre o topo inteiro e corta o que sobra.
+          rendererSettings: { preserveAspectRatio: 'xMidYMid slice' },
+        })
+        a.addEventListener('complete', () => fim.current())
+        a.addEventListener('data_failed', () => setFalhou(true))
+        animacao = a
+      })
+      .catch(() => vivo && setFalhou(true))
+    return () => {
+      vivo = false
+      animacao?.destroy()
+    }
+  }, [url])
+
+  if ('chave' in efeito) {
+    return (
+      <div className={`kef kef-${efeito.chave.toLowerCase()}`} onClick={aoAcabar} aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <i key={i} style={{ '--i': i } as CSSProperties} />
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div className="kef kef-arq" ref={caixa} onClick={aoAcabar} aria-hidden="true">
+      {(falhou || !url) && <span>Não deu para tocar o efeito aqui. Confira o arquivo.</span>}
+    </div>
   )
 }
 
