@@ -10,6 +10,7 @@ import {
   CORES_PRINCIPAIS,
   corpoDaArte,
   FITA_MAX,
+  FORCA_MIN,
   FUNDOS,
   MODELOS,
   modeloAtual,
@@ -79,7 +80,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
       return true
     } catch (e: unknown) {
       perdeuOPainel(e)
-      const campo = ['fundo.fotoChave', 'fundo.escurecer', 'textura.arquivoChave', 'fita', 'corPrincipal', 'corDestaque', 'corFundo', 'corFita', 'arteChave']
+      const campo = ['fundo.fotoChave', 'fundo.escurecer', 'forcaDaCor', 'textura.arquivoChave', 'fita', 'corPrincipal', 'corDestaque', 'corFundo', 'corFita', 'arteChave']
         .map((c) => erroDoCampo(e, c)).find(Boolean)
       setErro(campo ?? mensagemDoErro(e))
       return false
@@ -122,7 +123,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
   const modelo = modeloAtual(a)
   const texturaAjuda = a.textura.tipo === 'GRAFITE'
     ? 'O nome do campeonato pichado no fundo, apagando antes do título.'
-    : 'PNG que se repete, até 200 KB. Fica por cima do fundo e atrás de tudo. Tamanho, posição e transparência se ajustam na seção 3.'
+    : 'PNG que se repete, até 4 MB. Fica por cima do fundo e atrás de tudo. Tamanho, posição e transparência se ajustam na seção 3.'
   return (
     <div className="cp-corpo">
       <form className="pds-form cfm" noValidate onSubmit={(e) => { e.preventDefault(); void salvar() }}>
@@ -132,7 +133,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
           nome={nomes.arte}
           url={a.arteUrl}
           vazio="Sem arte ainda"
-          regra="PNG transparente, até 2 MB. Vira a arte grande do cartaz, a taça da chave e o post do campeão. O perfil de quem ganha usa o kit da aba Prêmio de perfil."
+          regra="PNG transparente, até 4 MB. Vira a arte grande do cartaz, a taça da chave e o post do campeão. O perfil de quem ganha usa o kit da aba Prêmio de perfil."
           aoEnviado={(e) => {
             mudar({ ...a, arteChave: e.chave, arteUrl: e.url })
             setNomes((n) => ({ ...n, arte: e.nome }))
@@ -207,7 +208,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
                 <li><b>Um ladrilho só, quadrado.</b> 200 × 200 ou 400 × 400 px. O cartaz repete esse quadrado lado a lado e para baixo, como piso.</li>
                 <li><b>Sem emenda.</b> O que sai pela borda da direita tem que continuar na borda da esquerda, e o de baixo no de cima. Senão aparece a linha do corte a cada repetição. No Photoshop: Filtro › Outros › Deslocamento; no Photopea é igual, de graça.</li>
                 <li><b>Fundo transparente e desenho claro.</b> Linhas, pontos ou rabiscos em branco ou numa cor só, finos. A textura fica por cima do fundo e atrás do nome: se for forte, o nome perde a leitura.</li>
-                <li><b>PNG até 200 KB.</b> Exporte em PNG-24 com transparência. Se passar do tamanho, diminua o ladrilho ou use menos cores.</li>
+                <li><b>PNG até 4 MB.</b> Exporte em PNG-24 com transparência. Se passar do tamanho, diminua o ladrilho ou use menos cores.</li>
                 <li><b>Ajuste aqui.</b> Depois de subir, use a seção 3 para o tamanho, a transparência e arrastar no cartaz ao lado, e confira a leitura com os times embaixo.</li>
               </ol>
             </div>
@@ -250,6 +251,14 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
             ajuda={a.fundo.tipo === 'LISO' ? 'A página inteira nessa cor.' : 'Onde o degradê termina e o resto da página.'}
             aoMudar={(c) => c && mudar({ ...a, corFundo: c })}
           />
+          <div className="cmp">
+            <label className="rot" htmlFor={`${id}-forca`}>FORÇA DA COR DO FUNDO</label>
+            <div className="ctz-esc">
+              <input id={`${id}-forca`} type="range" min={FORCA_MIN} max={100} step={5} value={a.forcaDaCor} onChange={(e) => mudar({ ...a, forcaDaCor: Number(e.target.value) })} />
+              <output htmlFor={`${id}-forca`}>{a.forcaDaCor}%</output>
+            </div>
+            <p className="aj">Menos força mistura as cores do fundo com o preto do app: um rosa forte vira um tom escuro e discreto atrás dos times.</p>
+          </div>
           <SeletorDeCor rotulo="COR DE DESTAQUE" atalhos={CORES_PRINCIPAIS} valor={a.corDestaque} ajuda="O CAMPEONATO e a etiqueta INSCRIÇÕES ABERTAS. Não depende do fundo." aoMudar={(c) => c && mudar({ ...a, corDestaque: c })} />
         </div>
 

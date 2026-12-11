@@ -99,13 +99,13 @@ export const CORES_DO_BOTAO: Atalho[] = [
 
 export const LIMITES = { titulo: 60, texto: 300, botao: 24 }
 
-/** A arte do post: JPG ou PNG até 2 MB (a regra do uso POST no backend, que confere de novo). */
+/** A arte do post: JPG ou PNG até 4 MB (a regra do uso POST no backend, que confere de novo). */
 export const TIPOS_DA_ARTE = ['image/png', 'image/jpeg']
-export const ARTE_MAX = 2_000_000
+export const ARTE_MAX = 4_000_000
 
 export function erroDaArte(arquivo: { type: string; size: number }): string | null {
   if (!TIPOS_DA_ARTE.includes(arquivo.type)) return 'Use uma imagem JPG ou PNG.'
-  if (arquivo.size > ARTE_MAX) return 'A imagem passa de 2 MB. Diminua e tente de novo.'
+  if (arquivo.size > ARTE_MAX) return 'A imagem passa de 4 MB. Diminua e tente de novo.'
   return null
 }
 

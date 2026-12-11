@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import icone from '../../assets/icone-squad.png'
-import type { Arte } from './arteDoCartaz.ts'
+import { comForca, type Arte } from './arteDoCartaz.ts'
 import { fundoDoCartaz, lugarDaTextura, textura } from './camadasDoCartaz.ts'
 import { Icone } from './Icone'
 
@@ -18,7 +18,7 @@ export function TelaDoApp({ cartaz, maxTimes, arte, fotoUrl, texturaUrl }: { car
   const vagas = Math.min(Math.max(maxTimes, 2), 16)
   const inscritos = Math.max(1, Math.ceil(vagas * 0.6))
   return (
-    <div className="app-tela" style={foto ? { background: arte.corFundo } : fundoDoCartaz(arte, null)}>
+    <div className="app-tela" style={foto ? { background: comForca(arte.corFundo, arte.forcaDaCor) } : fundoDoCartaz(arte, null)}>
       {foto && <div className="app-foto" style={fundoDoCartaz(arte, fotoUrl)} aria-hidden="true" />}
       {camada && <div className="ctz-tx" style={{ ...camada, ...lugarDaTextura(arte.ajustes.textura) }} aria-hidden="true" />}
       <div className="app-topo">

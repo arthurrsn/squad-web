@@ -31,6 +31,8 @@ export type Arte = {
   /** O "CAMPEONATO" e a etiqueta INSCRIÇÕES ABERTAS: separada do fundo, para continuar aparecendo com fundo liso. */
   corDestaque: string
   corFundo: string
+  /** De 10 a 100: as cores do fundo misturadas com o preto do app. 100 é a cor como foi escolhida. */
+  forcaDaCor: number
   fita: string
   corFita: string
   selo: string
@@ -115,6 +117,7 @@ export const ARTE_PADRAO: Arte = {
   corPrincipal: '#FF6A1A',
   corDestaque: '#FF6A1A',
   corFundo: '#24160F',
+  forcaDaCor: 100,
   fita: '',
   corFita: '#FBBF24',
   selo: SELO,
@@ -157,6 +160,7 @@ export function lerArte(v: unknown): Arte {
     corPrincipal: cor(a?.corPrincipal)?.toUpperCase() ?? ARTE_PADRAO.corPrincipal,
     corDestaque: (cor(a?.corDestaque) ?? cor(a?.corPrincipal))?.toUpperCase() ?? ARTE_PADRAO.corDestaque,
     corFundo: cor(a?.corFundo)?.toUpperCase() ?? ARTE_PADRAO.corFundo,
+    forcaDaCor: entre(numero(a?.forcaDaCor) ?? ARTE_PADRAO.forcaDaCor, FORCA_MIN, 100),
     fita: texto(a?.fita) ?? '',
     corFita: cor(a?.corFita)?.toUpperCase() ?? ARTE_PADRAO.corFita,
     selo: SELO,
@@ -180,11 +184,28 @@ export function corpoDaArte(a: Arte) {
     corPrincipal: a.corPrincipal,
     corDestaque: a.corDestaque,
     corFundo: a.corFundo,
+    forcaDaCor: a.forcaDaCor,
     fita: a.fita.trim() || null,
     corFita: a.corFita,
     selo: SELO,
     ajustes: a.ajustes,
   }
+}
+
+/** A força da cor vai de 10% a 100%, como no servidor. */
+export const FORCA_MIN = 10
+
+// O fundo das telas do app (CorPartida.fundo), com que a cor se mistura quando perde força.
+const PRETO_DO_APP = [0x0e, 0x0f, 0x0c]
+
+/** A cor misturada com o preto do app: 100 devolve a própria cor; 10, quase o preto. */
+export function comForca(hex: string, forca: number): string {
+  if (forca >= 100) return hex
+  const f = forca / 100
+  return `#${[1, 3, 5]
+    .map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f + PRETO_DO_APP[k] * (1 - f)).toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()}`
 }
 
 // ---------- contraste do nome (mesma conta de ArteDoCartaz.contrasteDoNome no servidor) ----------
@@ -197,13 +218,14 @@ const luminancia = (c: number[]) => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]
  * O nome é branco. Cor lisa: a cor de fundo. Degradê: o pior entre o fundo e o meio do caminho até a principal. Foto:
  * conta a foto toda branca sob o escurecer, porque o servidor não vê o que a foto tem atrás do nome.
  */
-export function contrasteDoNome(a: Pick<Arte, 'fundo' | 'corPrincipal' | 'corFundo'>): number {
+export function contrasteDoNome(a: Pick<Arte, 'fundo' | 'corPrincipal' | 'corFundo'> & { forcaDaCor?: number }): number {
+  const forca = a.forcaDaCor ?? 100
   let fundo: number
-  if (a.fundo.tipo === 'LISO') fundo = luminancia(canais(a.corFundo))
+  if (a.fundo.tipo === 'LISO') fundo = luminancia(canais(comForca(a.corFundo, forca)))
   else if (a.fundo.tipo === 'FOTO') fundo = linear(1 - a.fundo.escurecer / 100)
   else {
-    const p = canais(a.corPrincipal)
-    const f = canais(a.corFundo)
+    const p = canais(comForca(a.corPrincipal, forca))
+    const f = canais(comForca(a.corFundo, forca))
     fundo = Math.max(luminancia(f), luminancia(f.map((x, i) => (x + p[i]) / 2)))
   }
   return 1.05 / (fundo + 0.05)
@@ -224,15 +246,16 @@ export function travaDaArte(a: Arte): string | null {
 
 // ---------- arquivos (os tetos de ArteDoPainel.Uso no servidor) ----------
 
-export type UsoDaArte = 'CAMPEONATO' | 'CAMPEONATO_FUNDO' | 'CAMPEONATO_TEXTURA' | 'MOMENTO_FOTO' | 'POST'
+export type UsoDaArte = 'CAMPEONATO' | 'CAMPEONATO_FUNDO' | 'CAMPEONATO_TEXTURA' | 'CAMPEONATO_VITRINE' | 'MOMENTO_FOTO' | 'POST'
 
 // recorte: o painel corta a foto nessa medida antes de subir (centro, cobrindo tudo); a foto escolhida só precisa ter pelo menos isso.
 const REGRAS: Record<UsoDaArte, { teto: number; tipos: string[]; recorte?: [number, number]; proporcao?: [number, number] }> = {
-  CAMPEONATO: { teto: 2_000_000, tipos: ['image/png'] },
+  CAMPEONATO: { teto: 4_000_000, tipos: ['image/png'] },
   CAMPEONATO_FUNDO: { teto: 4_000_000, tipos: ['image/jpeg', 'image/png'], recorte: [1080, 900] },
-  CAMPEONATO_TEXTURA: { teto: 200_000, tipos: ['image/png'] },
-  MOMENTO_FOTO: { teto: 2_000_000, tipos: ['image/jpeg', 'image/png'] },
-  POST: { teto: 2_000_000, tipos: ['image/jpeg', 'image/png'], proporcao: [4, 5] },
+  CAMPEONATO_TEXTURA: { teto: 4_000_000, tipos: ['image/png'] },
+  CAMPEONATO_VITRINE: { teto: 4_000_000, tipos: ['image/png'] },
+  MOMENTO_FOTO: { teto: 4_000_000, tipos: ['image/jpeg', 'image/png'] },
+  POST: { teto: 4_000_000, tipos: ['image/jpeg', 'image/png'], proporcao: [4, 5] },
 }
 
 const tamanho = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000} MB` : `${Math.round(n / 1000)} KB`)

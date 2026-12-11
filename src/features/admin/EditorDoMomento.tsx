@@ -34,7 +34,7 @@ export function EditorDoMomento({ m, erro, aoMudar }: Props) {
           uso="POST"
           nome={null}
           url={m.arteUrl}
-          regra="JPG ou PNG, 4:5, até 2 MB. Sem arte, sai a capa do campeonato."
+          regra="JPG ou PNG, 4:5, até 4 MB. Sem arte, sai a capa do campeonato."
           vazio="Sem arte própria"
           aoEnviado={(a) => aoMudar({ arteChave: a.chave, arteUrl: a.url })}
           aoRemover={() => aoMudar({ arteChave: null, arteUrl: null })}
@@ -137,7 +137,7 @@ function Fotos({ fotos, aoMudar }: { fotos: Foto[]; aoMudar: (f: Foto[]) => void
           uso="MOMENTO_FOTO"
           nome={null}
           url={null}
-          regra="JPG ou PNG, até 2 MB cada. Arraste para mudar a ordem."
+          regra="JPG ou PNG, até 4 MB cada. Arraste para mudar a ordem."
           vazio="Adicionar foto"
           aoEnviado={(a) => aoMudar([...fotos, { chave: a.chave, url: a.url }])}
         />

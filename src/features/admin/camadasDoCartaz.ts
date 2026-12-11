@@ -1,20 +1,22 @@
 import type { CSSProperties } from 'react'
-import type { Ajuste, Arte } from './arteDoCartaz.ts'
+import { comForca, type Ajuste, type Arte } from './arteDoCartaz.ts'
 
 /** O fundo do cartaz: degradê da cor principal para a de fundo, a foto escurecida e tingida, ou a cor lisa. */
 export function fundoDoCartaz(a: Arte, fotoUrl: string | null): CSSProperties {
-  if (a.fundo.tipo === 'LISO') return { background: a.corFundo }
+  const principal = comForca(a.corPrincipal, a.forcaDaCor)
+  const corFundo = comForca(a.corFundo, a.forcaDaCor)
+  if (a.fundo.tipo === 'LISO') return { background: corFundo }
   if (a.fundo.tipo === 'FOTO') {
     const escuro = `rgba(0, 0, 0, ${a.fundo.escurecer / 100})`
-    const tinta = `linear-gradient(180deg, ${a.corPrincipal}66 0%, transparent 45%)`
+    const tinta = `linear-gradient(180deg, ${principal}66 0%, transparent 45%)`
     return {
-      backgroundColor: a.corFundo,
+      backgroundColor: corFundo,
       backgroundImage: fotoUrl ? `${tinta}, linear-gradient(${escuro}, ${escuro}), url("${fotoUrl}")` : tinta,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
     }
   }
-  return { background: `linear-gradient(165deg, ${a.corPrincipal} 0%, ${a.corFundo} 78%)` }
+  return { background: `linear-gradient(165deg, ${principal} 0%, ${corFundo} 78%)` }
 }
 
 export function textura(a: Arte, arquivoUrl: string | null): CSSProperties | null {

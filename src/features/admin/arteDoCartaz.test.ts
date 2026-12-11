@@ -6,6 +6,9 @@ import {
   ajusteValido,
   recorteCentral,
   ARTE_PADRAO,
+  comForca,
+  CONTRASTE_MINIMO,
+  FORCA_MIN,
   contrasteDoNome,
   corpoDaArte,
   FUNDOS,
@@ -63,8 +66,8 @@ test('contraste do nome abaixo de 4,5:1 trava o Salvar', () => {
 
 test('arquivo fora da regra é recusado antes de enviar', () => {
   assert.equal(problemaDaArte('CAMPEONATO', 'image/jpeg', 1000, [500, 500]), 'Use PNG.')
-  assert.equal(problemaDaArte('CAMPEONATO', 'image/png', 2_500_000, [500, 500]), 'A imagem pode ter até 2 MB.')
-  assert.equal(problemaDaArte('CAMPEONATO_TEXTURA', 'image/png', 300_000, [64, 64]), 'A imagem pode ter até 200 KB.')
+  assert.equal(problemaDaArte('CAMPEONATO', 'image/png', 4_500_000, [500, 500]), 'A imagem pode ter até 4 MB.')
+  assert.equal(problemaDaArte('CAMPEONATO_TEXTURA', 'image/png', 4_100_000, [64, 64]), 'A imagem pode ter até 4 MB.')
   assert.equal(problemaDaArte('CAMPEONATO_FUNDO', 'image/jpeg', 500_000, [1000, 900]), 'A foto precisa ter pelo menos 1080 × 900 (essa tem 1000 × 900).')
   assert.equal(problemaDaArte('POST', 'image/png', 500_000, [1000, 1000]), 'A imagem precisa ser 4:5 (em pé), como o post no app.')
   assert.equal(problemaDaArte('POST', 'image/png', 500_000, [1080, 1350]), null)
@@ -138,4 +141,15 @@ test('foto do local: até 4 MB, qualquer medida a partir de 1080 × 900, cortada
   const r = recorteCentral(4000, 2250, [1080, 900])
   assert.equal(r.a, 2250)
   assert.equal(r.x, (4000 - 2700) / 2)
+})
+
+test('força da cor: mistura com o preto do app, entra no contraste e vai no corpo', () => {
+  assert.equal(comForca('#FF00CC', 100), '#FF00CC')
+  assert.equal(comForca('#FFFFFF', 50), '#878786')
+  const clara = { ...ARTE_PADRAO, fundo: { ...ARTE_PADRAO.fundo, tipo: 'LISO' as const }, corFundo: '#F5F5F5' }
+  assert.ok(contrasteDoNome(clara) < CONTRASTE_MINIMO)
+  assert.ok(contrasteDoNome({ ...clara, forcaDaCor: 30 }) >= CONTRASTE_MINIMO)
+  assert.equal(lerArte({}).forcaDaCor, 100)
+  assert.equal(lerArte({ forcaDaCor: 3 }).forcaDaCor, FORCA_MIN)
+  assert.equal(corpoDaArte({ ...ARTE_PADRAO, forcaDaCor: 40 }).forcaDaCor, 40)
 })

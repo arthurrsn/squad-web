@@ -168,7 +168,7 @@ export function FormDoPost({ post, aoSalvo, aoCancelar, ref }: Props) {
               {f.arteUrl ? <img src={f.arteUrl} alt="" /> : <span className="arte-v"><Icone nome="enviar" /></span>}
               <div>
                 <b>{f.arteNome ?? (f.arteUrl ? 'Imagem do post' : 'Nenhuma imagem')}</b>
-                <p className="aj" id={`${id}-arteChave-aj`}>A imagem do post. JPG ou PNG, 4:5, até 2 MB.</p>
+                <p className="aj" id={`${id}-arteChave-aj`}>A imagem do post. JPG ou PNG, 4:5, até 4 MB.</p>
                 {f.arteUrl && !f.arteChave && <p className="aj">Para salvar, envie a imagem de novo.</p>}
                 <div className="arte-b">
                   <label className={enviandoArte ? 'bt sm off' : 'bt sm'}>
