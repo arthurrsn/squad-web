@@ -4,7 +4,7 @@ export type Alvo = 'PERFIL' | 'PARTIDA' | 'CAMPEONATO' | 'TIME' | 'POST' | 'COME
 
 export type Autor = { nome: string | null; sobrenome: string | null; arroba: string | null; fotoUrl: string | null }
 
-/** {@code contestacao}: o autor pediu revisão de uma decisão da equipe, e o comentário é o pedido dele. */
+/** {@code contestacao}: quem escreveu pediu revisão de uma decisão da equipe, e o comentário é esse pedido. */
 export type Denuncia = { motivo: string; comentario: string | null; criadaEm: string; contestacao: boolean }
 
 export type Cartao = {
@@ -50,7 +50,7 @@ const MOTIVOS: Record<string, string> = {
 const CAMPOS: Record<string, string> = {
   nome: 'Nome',
   sobrenome: 'Sobrenome',
-  arroba: '@',
+  arroba: 'Arroba',
   bio: 'Bio',
   foto: 'Foto',
   localNome: 'Local',
@@ -68,11 +68,11 @@ const REMOVER: Record<Alvo, string> = {
     'Se a partida ainda não começou, ela é cancelada, a quadra é liberada e quem está nela é avisado. Se já passou, ' +
     'o nome, a observação e o pagamento saem, e o local vira "Local removido pela equipe".',
   CAMPEONATO:
-    'Se o campeonato está em inscrições ou em andamento, ele é cancelado, as quadras dos jogos futuros são liberadas ' +
+    'Se o campeonato está em inscrições ou em andamento, o campeonato é cancelado, as quadras dos jogos futuros são liberadas ' +
     'e todos são avisados. Se já terminou, o nome e o local viram "removido pela equipe" e o regulamento sai.',
   TIME: 'Nas inscrições, o time sai do campeonato. Depois do sorteio, o nome vira "Time" com um número.',
   POST:
-    'O post e as fotos são apagados, e o autor recebe uma advertência. Três advertências em 90 dias suspendem a ' +
+    'O post e as fotos são apagados, e quem postou recebe uma advertência. Três advertências em 90 dias suspendem a ' +
     'conta por 7 dias.',
   COMENTARIO: 'O comentário é apagado do post.',
 }
@@ -84,7 +84,7 @@ const CONFIRMACOES: Record<Exclude<Decisao, 'remover'>, string> = {
     'assim".',
   reduzir: 'O post continua no perfil, mas fica fora do feed de vez.',
   desfazer:
-    'O post volta a ser como antes da decisão e a advertência do autor, se houver, sai. Um post removido não volta: ' +
+    'O post volta a ser como antes da decisão e a advertência de quem postou, se houver, sai. Um post removido não volta: ' +
     'só a advertência sai.',
 }
 
