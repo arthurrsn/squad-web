@@ -23,7 +23,8 @@ import { haQuanto } from './tempo.ts'
 
 const CLASSES: Partial<Record<Decisao, string>> = { remover: 'vm', desfazer: 'pri' }
 
-type Props = { cartao: Cartao; aoResolver: (aviso?: string) => void }
+// pune: administrador e Dono suspendem e banem; o membro só decide o conteúdo (o back recusa o resto com 403).
+type Props = { cartao: Cartao; pune: boolean; aoResolver: (aviso?: string) => void }
 
 /** Os motivos agrupados, do que mais aparece para o que menos aparece. */
 function motivosContados(cartao: Cartao): { motivo: string; vezes: number }[] {
@@ -32,7 +33,7 @@ function motivosContados(cartao: Cartao): { motivo: string; vezes: number }[] {
   return [...contagem].map(([motivo, vezes]) => ({ motivo, vezes })).sort((a, b) => b.vezes - a.vezes)
 }
 
-export function CartaoDaFila({ cartao, aoResolver }: Props) {
+export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
   const [decisao, setDecisao] = useState<Decisao>()
   const [punicao, setPunicao] = useState<'suspender' | 'banir'>()
   const [enviando, setEnviando] = useState(false)
@@ -120,7 +121,7 @@ export function CartaoDaFila({ cartao, aoResolver }: Props) {
                 {rotuloDaDecisao(d)}
               </button>
             ))}
-            {temAutor && (
+            {temAutor && pune && (
               <>
                 <button type="button" className="bt sm vm" onClick={() => setPunicao('suspender')}>Suspender</button>
                 <button type="button" className="bt sm vm pri" onClick={() => setPunicao('banir')}>Banir</button>

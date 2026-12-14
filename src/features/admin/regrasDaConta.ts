@@ -157,11 +157,13 @@ export function botoesDaFicha(f: Ficha, eu: Eu): { botoes: BotaoDaFicha[]; aviso
     }
   }
   const donoDeQuadra = f.papel === 'DONO_QUADRA'
-  const botoes: BotaoDaFicha[] =
-    f.situacao === 'SUSPENSA' ? [{ acao: 'encerrar', travado: false }] : [{ acao: 'suspender', travado: false }]
+  // Punir é de administrador e Dono (o back recusa o membro com 403): quem não pode nem vê o botão.
+  const pune = eu.podeMexerNaEquipe
+  const botoes: BotaoDaFicha[] = []
+  if (pune) botoes.push({ acao: f.situacao === 'SUSPENSA' ? 'encerrar' : 'suspender', travado: false })
   botoes.push({ acao: donoDeQuadra ? 'semDono' : 'dono', travado: false })
   if (f.situacao === 'ATIVA' && !donoDeQuadra && eu.podeMexerNaEquipe) botoes.push({ acao: 'equipe', travado: false })
-  botoes.push({ acao: 'banir', travado: false })
+  if (pune) botoes.push({ acao: 'banir', travado: false })
   return { botoes, aviso: null }
 }
 

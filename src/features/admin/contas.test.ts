@@ -89,7 +89,7 @@ test('o histórico filtra Tudo, Punições, Contestações, Chamados e Conta, di
 test('conta ativa: Suspender, Tornar dono de quadra, Adicionar à equipe (só administrador) e Banir', () => {
   assert.deepEqual(acoes(ficha(), ADMIN), ['suspender', 'dono', 'equipe', 'banir'])
   assert.deepEqual(acoes(ficha(), DONO), ['suspender', 'dono', 'equipe', 'banir'])
-  assert.deepEqual(acoes(ficha(), MEMBRO), ['suspender', 'dono', 'banir'])
+  assert.deepEqual(acoes(ficha(), MEMBRO), ['dono'])
   assert.deepEqual(etiquetaDaFicha(ficha()), { texto: 'CONTA ATIVA', classe: 'ok' })
   // Dono de quadra não entra na equipe; pode voltar a ser conta comum.
   assert.deepEqual(acoes(ficha({ papel: 'DONO_QUADRA' }), ADMIN), ['suspender', 'semDono', 'banir'])
@@ -97,7 +97,9 @@ test('conta ativa: Suspender, Tornar dono de quadra, Adicionar à equipe (só ad
 
 test('conta suspensa: Encerrar a suspensão, Tornar dono de quadra e Banir', () => {
   const f = ficha({ situacao: 'SUSPENSA', suspensaAte: '2026-12-14T12:00:00Z' })
-  assert.deepEqual(acoes(f, MEMBRO), ['encerrar', 'dono', 'banir'])
+  assert.deepEqual(acoes(f, ADMIN), ['encerrar', 'dono', 'banir'])
+  // O membro não pune: não vê Encerrar nem Banir.
+  assert.deepEqual(acoes(f, MEMBRO), ['dono'])
   assert.deepEqual(etiquetaDaFicha(f), { texto: 'SUSPENSA ATÉ 14 DEZ', classe: 'sus' })
 })
 

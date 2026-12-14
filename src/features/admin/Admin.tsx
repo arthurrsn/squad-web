@@ -152,7 +152,7 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
     case 'inicio':
       return <VisaoGeral eu={eu} resumo={resumo} erro={erroDoResumo} aoTentar={recarregar} />
     case 'denuncias':
-      return <Denuncias key={rota.conta ?? ''} conta={rota.conta} aoMudar={recarregar} />
+      return <Denuncias key={rota.conta ?? ''} conta={rota.conta} pune={eu.podeMexerNaEquipe} aoMudar={recarregar} />
     case 'contas':
       return <Contas key={rota.busca ?? ''} eu={eu} userId={rota.userId} buscaInicial={rota.busca} />
     case 'kits':

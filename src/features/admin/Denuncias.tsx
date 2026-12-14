@@ -8,7 +8,7 @@ import { ALVOS_POR_VEZ, lerFila, separarFila, type Cartao } from './fila.ts'
 type Aba = 'abertas' | 'contestacoes'
 
 /** A fila de denúncias (w10), com as decisões que o backend já tem. {@code conta}: só as contra essa conta. */
-export function Denuncias({ conta, aoMudar }: { conta: string | null; aoMudar: () => void }) {
+export function Denuncias({ conta, pune, aoMudar }: { conta: string | null; pune: boolean; aoMudar: () => void }) {
   const [cartoes, setCartoes] = useState<Cartao[]>()
   const [erro, setErro] = useState<string>()
   const [aviso, setAviso] = useState<string>()
@@ -89,7 +89,7 @@ export function Denuncias({ conta, aoMudar }: { conta: string | null; aoMudar: (
       ) : (
         <ul className="dens">
           {lista.map((c) => (
-            <CartaoDaFila key={`${c.alvo}-${c.alvoId}`} cartao={c} aoResolver={(a) => aoResolver(c, a)} />
+            <CartaoDaFila key={`${c.alvo}-${c.alvoId}`} cartao={c} pune={pune} aoResolver={(a) => aoResolver(c, a)} />
           ))}
         </ul>
       )}
