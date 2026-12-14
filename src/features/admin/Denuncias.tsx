@@ -37,7 +37,7 @@ export function Denuncias({ conta, pune, aoMudar }: { conta: string | null; pune
   }
 
   const fila = cartoes && separarFila(cartoes)
-  const total = cartoes?.reduce((soma, c) => soma + c.denuncias.filter((d) => !d.contestacao).length, 0) ?? 0
+  const total = cartoes?.reduce((soma, c) => soma + c.abertas, 0) ?? 0
   const mais = (cartoes?.length ?? 0) >= ALVOS_POR_VEZ ? '+' : ''
   const lista = fila ? (aba === 'abertas' ? fila.denuncias : fila.contestacoes) : []
 

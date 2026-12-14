@@ -5,11 +5,13 @@ import { AutorDoCartao, BlocoContestacao, ConteudoDoCartao } from './ConteudoDoC
 import { erroDaTela } from './erros.ts'
 import {
   AJUDA_FORA_DO_FEED,
+  avisoDoCorte,
   decisoesDoCartao,
   denunciasNovas,
   etiquetasDoCartao,
   foraDoFeed,
   mensagemDoErro,
+  motivosContados,
   rotuloDaDecisao,
   rotuloDoConfirmar,
   rotuloDoMotivo,
@@ -26,13 +28,6 @@ const CLASSES: Partial<Record<Decisao, string>> = { remover: 'vm', desfazer: 'pr
 // pune: administrador e Dono suspendem e banem; o membro só decide o conteúdo (o back recusa o resto com 403).
 type Props = { cartao: Cartao; pune: boolean; aoResolver: (aviso?: string) => void }
 
-/** Os motivos agrupados, do que mais aparece para o que menos aparece. */
-function motivosContados(cartao: Cartao): { motivo: string; vezes: number }[] {
-  const contagem = new Map<string, number>()
-  for (const d of denunciasNovas(cartao)) contagem.set(d.motivo, (contagem.get(d.motivo) ?? 0) + 1)
-  return [...contagem].map(([motivo, vezes]) => ({ motivo, vezes })).sort((a, b) => b.vezes - a.vezes)
-}
-
 export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
   const [decisao, setDecisao] = useState<Decisao>()
   const [punicao, setPunicao] = useState<'suspender' | 'banir'>()
@@ -42,7 +37,7 @@ export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
   const novas = denunciasNovas(cartao)
   const motivos = motivosContados(cartao)
   const comentarios = novas.filter((d) => d.comentario?.trim())
-  const maisAntiga = cartao.denuncias.map((d) => d.criadaEm).sort()[0] ?? null
+  const corte = avisoDoCorte(cartao)
   // Sem autor (conta apagada) não há a quem suspender ou banir.
   const temAutor = cartao.autor.nome !== null
 
@@ -77,7 +72,7 @@ export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
             <span key={e} className={i === 0 && cartao.alvo === 'POST' ? 'tag vm' : 'tag'}>{e}</span>
           ))}
           <AutorDoCartao autor={cartao.autor} />
-          <span className="qd">HÁ {haQuanto(maisAntiga, agora)}</span>
+          <span className="qd">HÁ {haQuanto(cartao.desde, agora)}</span>
         </div>
         {foraDoFeed(cartao) && <p className="aj">{AJUDA_FORA_DO_FEED}</p>}
         <h2 className="den-t">{tituloDoCartao(cartao)}</h2>
@@ -97,6 +92,7 @@ export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
             {comentarios.map((d, i) => (
               <blockquote key={`${d.criadaEm}-${i}`}>“{d.comentario?.trim()}”</blockquote>
             ))}
+            {corte && <p className="aj">{corte}</p>}
           </>
         )}
         {decisao ? (
