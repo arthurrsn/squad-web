@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { ApiError } from '../../core/api/http.ts'
 import {
   AJUDA_FORA_DO_FEED,
+  avisoDoCorte,
   decisoesDoCartao,
   ehContestacao,
   etiquetasDoCartao,
@@ -10,6 +11,7 @@ import {
   fotosDoPost,
   lerFila,
   mensagemDoErro,
+  motivosContados,
   pedidoDaContestacao,
   rotuloDaDecisao,
   rotuloDoConfirmar,
@@ -215,7 +217,7 @@ test('contestação sem pedido escrito e fila só com contestações', () => {
 test('post com 3 denúncias abertas está fora do feed; com menos, ou outro alvo, não', () => {
   const [tres, , contestado, perfilComTres] = lerFila({ alvos: [post, comentario, contestacao, perfil] })
   assert.equal(foraDoFeed(tres), true)
-  assert.equal(foraDoFeed({ ...tres, denuncias: tres.denuncias.slice(0, 2) }), false)
+  assert.equal(foraDoFeed({ ...tres, abertas: 2 }), false)
   assert.equal(foraDoFeed(perfilComTres), false)
   assert.equal(foraDoFeed(contestado), false)
   assert.equal(AJUDA_FORA_DO_FEED, '3 denúncias: o post saiu do feed até a decisão. Arquivar devolve.')
@@ -224,7 +226,7 @@ test('post com 3 denúncias abertas está fora do feed; com menos, ou outro alvo
 test('as etiquetas do cartão: tipo, FORA DO FEED e CONTESTAÇÃO, sempre em texto', () => {
   const [tres, c, contestado, pf] = lerFila({ alvos: [post, comentario, contestacao, perfil] })
   assert.deepEqual(etiquetasDoCartao(tres), ['POST', 'FORA DO FEED'])
-  assert.deepEqual(etiquetasDoCartao({ ...tres, denuncias: tres.denuncias.slice(0, 1) }), ['POST'])
+  assert.deepEqual(etiquetasDoCartao({ ...tres, abertas: 1 }), ['POST'])
   assert.deepEqual(etiquetasDoCartao(c), ['COMENTÁRIO'])
   assert.deepEqual(etiquetasDoCartao(contestado), ['POST', 'CONTESTAÇÃO'])
   assert.deepEqual(etiquetasDoCartao(pf), ['PERFIL'])
@@ -254,4 +256,32 @@ test('payload de POST e COMENTARIO malformado não quebra a fila', () => {
   assert.deepEqual(fila[1].denuncias, [])
   assert.equal(foraDoFeed(fila[0]), false)
   assert.deepEqual(etiquetasDoCartao(fila[1]), ['COMENTÁRIO'])
+})
+
+test('alvo viral: as contagens vêm do backend e o cartão avisa que os comentários são só das mais recentes', () => {
+  const [viral] = lerFila({
+    alvos: [{ ...post, abertas: 500, porMotivo: { GOLPE: 20, OFENSA: 480 }, desde: '2026-11-01T10:00:00Z' }],
+  })
+  assert.equal(viral.abertas, 500)
+  assert.deepEqual(motivosContados(viral), [
+    { motivo: 'OFENSA', vezes: 480 },
+    { motivo: 'GOLPE', vezes: 20 },
+  ])
+  assert.equal(viral.desde, '2026-11-01T10:00:00Z')
+  assert.equal(avisoDoCorte(viral), `Comentários das ${viral.denuncias.length} mais recentes de 500.`)
+  assert.equal(tituloDaFila([viral]), 'Denúncias abertas (500)')
+  const [antigo] = lerFila({ alvos: [post] })
+  assert.equal(avisoDoCorte(antigo), null)
+  assert.equal(antigo.abertas, antigo.denuncias.length)
+})
+
+// Endurecimento do épico: tirar do ar um campeonato oficial é cancelá-lo, e só administrador e Dono fazem isso
+// (o back recusa o membro com 403 SO_ADMINISTRADOR). Arquivar continua com a equipe toda.
+test('o membro não vê Remover no cartão de um campeonato da Squad', () => {
+  const oficial = { alvo: 'CAMPEONATO', alvoId: 'k1', titulo: 'Copa Squad', autor: {}, copia: {}, denuncias: [], abertas: 1, daSquad: true }
+  const daGalera = { ...oficial, alvoId: 'k2', daSquad: false }
+  const [o, g] = lerFila({ alvos: [oficial, daGalera] })
+  assert.deepEqual(decisoesDoCartao(o, false), ['arquivar'])
+  assert.deepEqual(decisoesDoCartao(o, true), ['arquivar', 'remover'])
+  assert.deepEqual(decisoesDoCartao(g, false), ['arquivar', 'remover'])
 })

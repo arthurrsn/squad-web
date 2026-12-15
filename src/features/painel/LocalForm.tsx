@@ -3,7 +3,7 @@ import { erroDoCampo } from '../../core/api/erros.ts'
 import { Link } from '../../core/Link'
 import { criarLocal, editarLocal, type Local } from './api.ts'
 import { Campo } from './Campo'
-import { lerCoordenada, linkDoMapa, textoDaCoordenada } from './coordenada.ts'
+import { lerCoordenada, linkDoMapa, textoDaCoordenada } from '../../core/coordenada.ts'
 import { mensagemDoErro } from './erros.ts'
 
 const SEM_POSICAO = 'Não deu pra pegar sua localização. Cole a coordenada do mapa.'

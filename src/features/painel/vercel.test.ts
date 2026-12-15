@@ -87,6 +87,26 @@ test('red team: o connect-src não libera qualquer origem HTTPS', () => {
   }
 })
 
+// Kits de perfil (w14): cada peça e cada fonte sobem do navegador direto ao armazenamento (PUT no link assinado de
+// /admin/artes/envio e /admin/fontes/envio, em src/features/admin/api.ts), num domínio que não é o da API.
+test('red team: o connect-src do painel libera o PUT no armazenamento, além da API', () => {
+  const connect = cspDe('/admin/kits/k1').get('connect-src') ?? []
+  const outros = connect.filter((o) => o !== "'self'" && o !== 'https://api.squadsport.com.br')
+  assert.ok(outros.length > 0, `connect-src só libera ${connect.join(' ')}: o envio da capa, da moldura e da fonte é barrado`)
+})
+
+// A prévia do kit mostra a peça recém-escolhida por URL.createObjectURL (src/features/admin/envioDePeca.ts).
+test('red team: o img-src do painel libera blob:, para a prévia mostrar a peça que acabou de subir', () => {
+  const img = cspDe('/admin/kits/k1').get('img-src') ?? []
+  assert.ok(img.includes('blob:'), `img-src é ${img.join(' ')}: a capa, a moldura e o selo somem da prévia`)
+})
+
+// O seletor de fonte e a prévia carregam a fonte do kit pela url de GET /admin/fontes (FontFace em Kit.tsx).
+test('red team: o font-src do painel libera as fontes do kit, que vêm do armazenamento', () => {
+  const font = cspDe('/admin/kits/k1').get('font-src') ?? []
+  assert.ok(font.some((o) => o !== "'self'"), `font-src é ${font.join(' ')}: o nome nunca aparece na fonte do kit`)
+})
+
 test('as rotas do painel e da fila da equipe mandam noindex, nofollow', () => {
   for (const rota of ['/painel', '/painel/', '/painel/entrar', '/painel/locais/a1/quadras/q1', '/admin', '/admin/x']) {
     const valores = valoresDoHeader(rota, 'X-Robots-Tag').join(',').replace(/\s/g, '')

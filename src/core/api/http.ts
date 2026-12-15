@@ -41,6 +41,6 @@ async function chamar<T>(
 export const get = <T>(caminho: string, sinal?: AbortSignal) => chamar<T>('GET', caminho, undefined, sinal)
 export const post = <T>(caminho: string, dados: unknown) => chamar<T>('POST', caminho, dados)
 export const put = <T>(caminho: string, dados: unknown) => chamar<T>('PUT', caminho, dados)
-export const del = (caminho: string) => chamar<void>('DELETE', caminho)
+export const del = (caminho: string, dados?: unknown) => chamar<void>('DELETE', caminho, dados)
 export const postComToken = <T>(caminho: string, dados: unknown, token: string | null) =>
   chamar<T>('POST', caminho, dados, undefined, { token })

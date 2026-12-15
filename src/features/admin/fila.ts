@@ -4,7 +4,7 @@ export type Alvo = 'PERFIL' | 'PARTIDA' | 'CAMPEONATO' | 'TIME' | 'POST' | 'COME
 
 export type Autor = { nome: string | null; sobrenome: string | null; arroba: string | null; fotoUrl: string | null }
 
-/** {@code contestacao}: o autor pediu revisão de uma decisão da equipe, e o comentário é o pedido dele. */
+/** {@code contestacao}: quem escreveu pediu revisão de uma decisão da equipe, e o comentário é esse pedido. */
 export type Denuncia = { motivo: string; comentario: string | null; criadaEm: string; contestacao: boolean }
 
 export type Cartao = {
@@ -13,7 +13,14 @@ export type Cartao = {
   titulo: string | null
   autor: Autor
   copia: Record<string, string | null>
+  /** Só as mais recentes (e a contestação): num alvo viral o backend não manda todas. */
   denuncias: Denuncia[]
+  /** As contagens são de todas as abertas, sem a contestação. */
+  abertas: number
+  porMotivo: Record<string, number>
+  desde: string | null
+  /** Campeonato oficial: tirá-lo do ar é cancelá-lo, e isso é só de administrador e Dono. */
+  daSquad: boolean
 }
 
 export type Decisao = 'arquivar' | 'sensivel' | 'reduzir' | 'remover' | 'desfazer'
@@ -50,7 +57,7 @@ const MOTIVOS: Record<string, string> = {
 const CAMPOS: Record<string, string> = {
   nome: 'Nome',
   sobrenome: 'Sobrenome',
-  arroba: '@',
+  arroba: 'Arroba',
   bio: 'Bio',
   foto: 'Foto',
   localNome: 'Local',
@@ -68,11 +75,11 @@ const REMOVER: Record<Alvo, string> = {
     'Se a partida ainda não começou, ela é cancelada, a quadra é liberada e quem está nela é avisado. Se já passou, ' +
     'o nome, a observação e o pagamento saem, e o local vira "Local removido pela equipe".',
   CAMPEONATO:
-    'Se o campeonato está em inscrições ou em andamento, ele é cancelado, as quadras dos jogos futuros são liberadas ' +
+    'Se o campeonato está em inscrições ou em andamento, o campeonato é cancelado, as quadras dos jogos futuros são liberadas ' +
     'e todos são avisados. Se já terminou, o nome e o local viram "removido pela equipe" e o regulamento sai.',
   TIME: 'Nas inscrições, o time sai do campeonato. Depois do sorteio, o nome vira "Time" com um número.',
   POST:
-    'O post e as fotos são apagados, e o autor recebe uma advertência. Três advertências em 90 dias suspendem a ' +
+    'O post e as fotos são apagados, e quem postou recebe uma advertência. Três advertências em 90 dias suspendem a ' +
     'conta por 7 dias.',
   COMENTARIO: 'O comentário é apagado do post.',
 }
@@ -84,7 +91,7 @@ const CONFIRMACOES: Record<Exclude<Decisao, 'remover'>, string> = {
     'assim".',
   reduzir: 'O post continua no perfil, mas fica fora do feed de vez.',
   desfazer:
-    'O post volta a ser como antes da decisão e a advertência do autor, se houver, sai. Um post removido não volta: ' +
+    'O post volta a ser como antes da decisão e a advertência de quem postou, se houver, sai. Um post removido não volta: ' +
     'só a advertência sai.',
 }
 
@@ -118,6 +125,14 @@ function lerCartao(item: unknown): Cartao | null {
       denuncias.push({ motivo, comentario: texto(denuncia.comentario), criadaEm, contestacao: denuncia.contestacao === true })
     }
   }
+  const novas = denuncias.filter((d) => !d.contestacao)
+  // Sem as contagens (backend antigo), conta o que veio na lista.
+  const porMotivo: Record<string, number> = {}
+  if (c.porMotivo && typeof c.porMotivo === 'object') {
+    for (const [motivo, vezes] of Object.entries(c.porMotivo)) if (typeof vezes === 'number') porMotivo[motivo] = vezes
+  } else {
+    for (const d of novas) porMotivo[d.motivo] = (porMotivo[d.motivo] ?? 0) + 1
+  }
   return {
     alvo: alvo as Alvo,
     alvoId,
@@ -130,6 +145,10 @@ function lerCartao(item: unknown): Cartao | null {
     },
     copia,
     denuncias,
+    abertas: typeof c.abertas === 'number' ? c.abertas : novas.length,
+    porMotivo,
+    desde: texto(c.desde) ?? denuncias.map((d) => d.criadaEm).sort()[0] ?? null,
+    daSquad: c.daSquad === true,
   }
 }
 
@@ -141,8 +160,21 @@ export function lerFila(corpo: unknown): Cartao[] {
 }
 
 export function tituloDaFila(cartoes: Cartao[]): string {
-  const total = cartoes.reduce((soma, c) => soma + c.denuncias.length, 0)
+  const total = cartoes.reduce((soma, c) => soma + c.abertas, 0)
   return `Denúncias abertas (${total}${cartoes.length >= ALVOS_POR_VEZ ? '+' : ''})`
+}
+
+/** Os motivos de todas as abertas, do que mais aparece para o que menos aparece. */
+export function motivosContados(cartao: Cartao): { motivo: string; vezes: number }[] {
+  return Object.entries(cartao.porMotivo)
+    .map(([motivo, vezes]) => ({ motivo, vezes }))
+    .sort((a, b) => b.vezes - a.vezes)
+}
+
+/** Quando o backend cortou a lista, diz de onde vêm os comentários. */
+export function avisoDoCorte(cartao: Cartao): string | null {
+  const mostradas = denunciasNovas(cartao).length
+  return cartao.abertas > mostradas ? `Comentários das ${mostradas} mais recentes de ${cartao.abertas}.` : null
 }
 
 export function tipoDoAlvo(alvo: Alvo): string {
@@ -218,11 +250,16 @@ export function denunciasNovas(cartao: Cartao): Denuncia[] {
  * Manter a decisão contestada é arquivar: o backend não tem ação própria para isso. Se o post contestado recebeu
  * denúncias novas, a equipe também pode decidir sobre elas.
  */
-export function decisoesDoCartao(cartao: Cartao): Decisao[] {
+export function decisoesDoCartao(cartao: Cartao, pune = true): Decisao[] {
   const contestacao = ehContestacao(cartao)
-  if (contestacao && denunciasNovas(cartao).length === 0) return ['arquivar', 'desfazer']
+  if (contestacao && cartao.abertas === 0) return ['arquivar', 'desfazer']
+  // O campeonato oficial só sai do ar pelo administrador ou Dono (o back recusa o membro com 403).
   const decisoes: Decisao[] =
-    cartao.alvo === 'POST' ? ['arquivar', 'sensivel', 'reduzir', 'remover'] : ['arquivar', 'remover']
+    cartao.alvo === 'POST'
+      ? ['arquivar', 'sensivel', 'reduzir', 'remover']
+      : cartao.daSquad && !pune
+        ? ['arquivar']
+        : ['arquivar', 'remover']
   return contestacao ? [...decisoes, 'desfazer'] : decisoes
 }
 
@@ -244,7 +281,7 @@ export function pedidoDaContestacao(cartao: Cartao): string | null {
 
 export function foraDoFeed(cartao: Cartao): boolean {
   if (cartao.alvo !== 'POST') return false
-  return denunciasNovas(cartao).length >= DENUNCIAS_PARA_SAIR_DO_FEED
+  return cartao.abertas >= DENUNCIAS_PARA_SAIR_DO_FEED
 }
 
 export function etiquetasDoCartao(cartao: Cartao): string[] {

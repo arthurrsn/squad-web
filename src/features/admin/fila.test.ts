@@ -41,6 +41,10 @@ test('lê a fila e deixa de fora o que não dá para mostrar', () => {
     autor: { nome: null, sobrenome: null, arroba: null, fotoUrl: null },
     copia: {},
     denuncias: [],
+    abertas: 0,
+    porMotivo: {},
+    desde: null,
+    daSquad: false,
   })
   assert.deepEqual(lerFila(null), [])
   assert.deepEqual(lerFila({ alvos: 'nada' }), [])
