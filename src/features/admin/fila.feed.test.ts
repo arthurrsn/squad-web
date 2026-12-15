@@ -274,3 +274,14 @@ test('alvo viral: as contagens vêm do backend e o cartão avisa que os comentá
   assert.equal(avisoDoCorte(antigo), null)
   assert.equal(antigo.abertas, antigo.denuncias.length)
 })
+
+// Endurecimento do épico: tirar do ar um campeonato oficial é cancelá-lo, e só administrador e Dono fazem isso
+// (o back recusa o membro com 403 SO_ADMINISTRADOR). Arquivar continua com a equipe toda.
+test('o membro não vê Remover no cartão de um campeonato da Squad', () => {
+  const oficial = { alvo: 'CAMPEONATO', alvoId: 'k1', titulo: 'Copa Squad', autor: {}, copia: {}, denuncias: [], abertas: 1, daSquad: true }
+  const daGalera = { ...oficial, alvoId: 'k2', daSquad: false }
+  const [o, g] = lerFila({ alvos: [oficial, daGalera] })
+  assert.deepEqual(decisoesDoCartao(o, false), ['arquivar'])
+  assert.deepEqual(decisoesDoCartao(o, true), ['arquivar', 'remover'])
+  assert.deepEqual(decisoesDoCartao(g, false), ['arquivar', 'remover'])
+})

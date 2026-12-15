@@ -19,6 +19,8 @@ export type Cartao = {
   abertas: number
   porMotivo: Record<string, number>
   desde: string | null
+  /** Campeonato oficial: tirá-lo do ar é cancelá-lo, e isso é só de administrador e Dono. */
+  daSquad: boolean
 }
 
 export type Decisao = 'arquivar' | 'sensivel' | 'reduzir' | 'remover' | 'desfazer'
@@ -146,6 +148,7 @@ function lerCartao(item: unknown): Cartao | null {
     abertas: typeof c.abertas === 'number' ? c.abertas : novas.length,
     porMotivo,
     desde: texto(c.desde) ?? denuncias.map((d) => d.criadaEm).sort()[0] ?? null,
+    daSquad: c.daSquad === true,
   }
 }
 
@@ -247,11 +250,16 @@ export function denunciasNovas(cartao: Cartao): Denuncia[] {
  * Manter a decisão contestada é arquivar: o backend não tem ação própria para isso. Se o post contestado recebeu
  * denúncias novas, a equipe também pode decidir sobre elas.
  */
-export function decisoesDoCartao(cartao: Cartao): Decisao[] {
+export function decisoesDoCartao(cartao: Cartao, pune = true): Decisao[] {
   const contestacao = ehContestacao(cartao)
   if (contestacao && cartao.abertas === 0) return ['arquivar', 'desfazer']
+  // O campeonato oficial só sai do ar pelo administrador ou Dono (o back recusa o membro com 403).
   const decisoes: Decisao[] =
-    cartao.alvo === 'POST' ? ['arquivar', 'sensivel', 'reduzir', 'remover'] : ['arquivar', 'remover']
+    cartao.alvo === 'POST'
+      ? ['arquivar', 'sensivel', 'reduzir', 'remover']
+      : cartao.daSquad && !pune
+        ? ['arquivar']
+        : ['arquivar', 'remover']
   return contestacao ? [...decisoes, 'desfazer'] : decisoes
 }
 

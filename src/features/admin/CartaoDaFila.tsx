@@ -112,7 +112,7 @@ export function CartaoDaFila({ cartao, pune, aoResolver }: Props) {
           </div>
         ) : (
           <div className="dec">
-            {decisoesDoCartao(cartao).map((d) => (
+            {decisoesDoCartao(cartao, pune).map((d) => (
               <button key={d} type="button" className={`bt sm ${CLASSES[d] ?? ''}`} onClick={() => setDecisao(d)}>
                 {rotuloDaDecisao(d)}
               </button>
