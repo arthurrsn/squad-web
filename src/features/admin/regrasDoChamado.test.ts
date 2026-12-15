@@ -14,6 +14,7 @@ import {
   textoDaOrdem,
   numeroDoChamado,
   paginacao,
+  respostaFechada,
   respostasProntas,
   separadoresDoDia,
   SITUACOES,
@@ -214,4 +215,13 @@ test('o anexo aceita até 3 imagens JPG ou PNG de até 5 MB', () => {
   assert.equal(conferirAnexos(2, [png, png]), 'Mande até 3 imagens por resposta.')
   assert.equal(conferirAnexos(0, [{ type: 'image/gif', size: 10 }]), 'Use imagem JPG ou PNG.')
   assert.equal(conferirAnexos(0, [{ type: 'image/jpeg', size: 6 * 1024 * 1024 }]), 'Cada imagem pode ter até 5 MB.')
+})
+
+// Endurecimento do épico: a resposta da equipe num chamado resolvido dá 409 CHAMADO_MUDOU (o atendente com a conversa
+// aberta respondia o chamado que outro acabou de resolver). Resolvido e encerrado fecham a resposta; a nota continua.
+test('a resposta fecha no chamado resolvido e no encerrado, com o motivo', () => {
+  const c = lerConversa(conversa)!
+  assert.equal(respostaFechada(c), null)
+  assert.match(respostaFechada({ ...c, situacao: 'RESOLVIDO' }) ?? '', /^Chamado resolvido/)
+  assert.match(respostaFechada({ ...c, situacao: 'RESOLVIDO', encerrado: true }) ?? '', /^Chamado encerrado/)
 })

@@ -4,6 +4,7 @@ import {
   avisoDosOutros,
   chamadoMudou,
   conferirAnexos,
+  respostaFechada,
   respostasProntas,
   TEXTO_MAX,
   TIPOS_DE_ANEXO,
@@ -30,7 +31,7 @@ export function CaixaDeResposta({ conversa, aoEnviar, aoMudar }: Props) {
   const outros = avisoDosOutros(conversa.outrosAbrindo)
   const ehResposta = modo === 'resposta'
   const texto = ehResposta ? resposta : nota
-  const fechado = ehResposta && conversa.encerrado
+  const fechado = ehResposta ? respostaFechada(conversa) : null
 
   async function chavesDosAnexos(): Promise<string[] | null> {
     const chaves: string[] = []
@@ -91,7 +92,10 @@ export function CaixaDeResposta({ conversa, aoEnviar, aoMudar }: Props) {
       {outros && <p className="aviso"><Icone nome="olho" />{outros}</p>}
       {mudou && (
         <p className="aviso" role="alert">
-          <Icone nome="relogio" />Chegou mensagem nova neste chamado. A conversa foi atualizada e o seu texto continua aqui.
+          <Icone nome="relogio" />
+          {conversa.situacao === 'RESOLVIDO'
+            ? 'Outra pessoa da equipe resolveu este chamado enquanto você escrevia. A resposta não foi enviada.'
+            : 'Chegou mensagem nova neste chamado. A conversa foi atualizada e o seu texto continua aqui.'}
         </p>
       )}
       <div className="modo" role="group" aria-label="O que escrever">
@@ -110,10 +114,7 @@ export function CaixaDeResposta({ conversa, aoEnviar, aoMudar }: Props) {
         ))}
       </div>
       {fechado ? (
-        <p className="aj fechado">
-          Chamado encerrado: foi resolvido há mais de 7 dias e ficou só para leitura. Se a pessoa precisar, ela abre um
-          novo pelo app. A nota interna continua liberada.
-        </p>
+        <p className="aj fechado">{fechado}</p>
       ) : (
         <>
           {ehResposta && (

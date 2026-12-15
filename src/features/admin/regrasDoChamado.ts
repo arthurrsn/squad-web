@@ -399,6 +399,20 @@ export function alvosDaDenuncia(ligadoA: Ligado | null): { alvo: 'PERFIL' | 'PAR
 
 export const chamadoMudou = (e: unknown) => codigoDoErro(e) === 'CHAMADO_MUDOU'
 
+/**
+ * Por que a resposta à pessoa está fechada, ou null. Encerrado é só leitura; resolvido espera a pessoa reabrir (o
+ * backend recusa a resposta da equipe com CHAMADO_MUDOU). A nota interna continua liberada nos dois.
+ */
+export function respostaFechada(c: Pick<Conversa, 'situacao' | 'encerrado'>): string | null {
+  if (c.encerrado) {
+    return 'Chamado encerrado: foi resolvido há mais de 7 dias e ficou só para leitura. Se a pessoa precisar, ela abre um novo pelo app. A nota interna continua liberada.'
+  }
+  if (c.situacao === 'RESOLVIDO') {
+    return 'Chamado resolvido: a resposta volta se a pessoa reabrir em até 7 dias. A nota interna continua liberada.'
+  }
+  return null
+}
+
 /** Arquivos que não podem ir como anexo, com o motivo; o backend confere de novo. */
 export function conferirAnexos(atuais: number, novos: { type: string; size: number }[]): string | null {
   if (atuais + novos.length > ANEXOS_MAX) return `Mande até ${ANEXOS_MAX} imagens por resposta.`
