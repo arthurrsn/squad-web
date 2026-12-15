@@ -9,6 +9,7 @@ import {
   textoSobreDegrade,
   chaveDaArte,
   contagemDaAba,
+  rotuloDaContagem,
   CORES_DA_BORDA,
   CORES_DO_BOTAO,
   erroDaArte,
@@ -106,6 +107,16 @@ test('as abas seguem o desenho e contam por situação; Todos é a soma', () => 
   const p = lerPagina(corpo)
   assert.deepEqual(ABAS.map((a) => a.rotulo), ['No ar', 'Agendados', 'Rascunhos', 'Terminados', 'Todos'])
   assert.deepEqual(ABAS.map((a) => contagemDaAba(p.porSituacao, a.situacao)), [12, 3, 5, 80, 100])
+})
+
+test('com mais de 10 mil terminados, Terminados e Todos viram "mais de" e a faixa também', () => {
+  const p = lerPagina({ ...corpo, porSituacao: { NO_AR: 12, AGENDADO: 3, RASCUNHO: 5, TERMINADO: 10000 }, total: 10020, aproximado: true })
+  assert.equal(p.aproximado, true)
+  assert.deepEqual(ABAS.map((a) => rotuloDaContagem(p, a.situacao)), ['12', '3', '5', '10.000+', '10.020+'])
+  assert.equal(faixaDaPagina(1, 10, 10020, true), '1–10 de mais de 10.020')
+  const exato = lerPagina(corpo)
+  assert.equal(exato.aproximado, false)
+  assert.deepEqual(ABAS.map((a) => rotuloDaContagem(exato, a.situacao)), ['12', '3', '5', '80', '100'])
 })
 
 test('situação: termina hoje ou amanhã em amarelo; agendado, rascunho e terminado', () => {

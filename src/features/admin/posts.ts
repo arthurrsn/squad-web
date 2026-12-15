@@ -38,7 +38,15 @@ export type PostNaLista = {
 }
 
 export type Contagem = Record<SituacaoDoPost, number>
-export type PaginaDePosts = { itens: PostNaLista[]; total: number; pagina: number; tamanho: number; porSituacao: Contagem }
+/** {@code aproximado}: os terminados passaram de 10 mil e o backend parou de contar ("mais de"). */
+export type PaginaDePosts = {
+  itens: PostNaLista[]
+  total: number
+  pagina: number
+  tamanho: number
+  porSituacao: Contagem
+  aproximado: boolean
+}
 
 export const SITUACOES: SituacaoDoPost[] = ['NO_AR', 'AGENDADO', 'RASCUNHO', 'TERMINADO']
 
@@ -194,12 +202,19 @@ export function lerPagina(corpo: unknown): PaginaDePosts {
     pagina: numero(c?.pagina) ?? 1,
     tamanho: numero(c?.tamanho) ?? itens.length,
     porSituacao,
+    aproximado: c?.aproximado === true,
   }
 }
 
 /** A contagem da aba; "Todos" é a soma. */
 export const contagemDaAba = (por: Contagem, situacao: SituacaoDoPost | null) =>
   situacao ? por[situacao] : SITUACOES.reduce((soma, s) => soma + por[s], 0)
+
+/** O número da aba; Terminados e Todos ganham "+" quando o backend parou de contar os terminados. */
+export function rotuloDaContagem(p: Pick<PaginaDePosts, 'porSituacao' | 'aproximado'>, situacao: SituacaoDoPost | null) {
+  const n = milhar.format(contagemDaAba(p.porSituacao, situacao))
+  return p.aproximado && (situacao === null || situacao === 'TERMINADO') ? `${n}+` : n
+}
 
 /**
  * A lista não devolve a chave da arte, só a URL pública (endereço do armazenamento + "/" + chave). Para editar sem
@@ -300,10 +315,10 @@ export function paginasVisiveis(atual: number, total: number): (number | '…')[
 }
 
 /** "1–10 de 100". */
-export function faixaDaPagina(pagina: number, tamanho: number, total: number): string {
+export function faixaDaPagina(pagina: number, tamanho: number, total: number, aproximado = false): string {
   if (total === 0) return '0 de 0'
   const de = (pagina - 1) * tamanho + 1
-  return `${de}–${Math.min(total, pagina * tamanho)} de ${milhar.format(total)}`
+  return `${de}–${Math.min(total, pagina * tamanho)} de ${aproximado ? 'mais de ' : ''}${milhar.format(total)}`
 }
 
 // ---------- cor ----------

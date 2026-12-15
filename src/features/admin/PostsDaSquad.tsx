@@ -6,7 +6,7 @@ import { Icone } from './Icone'
 import { Paginacao } from './Paginacao'
 import {
   ABAS,
-  contagemDaAba,
+  rotuloDaContagem,
   etiquetaDoPost,
   faixaDaPagina,
   fundoDe,
@@ -138,7 +138,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
                     setPagina(1)
                   }}
                 >
-                  {a.rotulo} {dados && <em>{contagemDaAba(dados.porSituacao, a.situacao)}</em>}
+                  {a.rotulo} {dados && <em>{rotuloDaContagem(dados, a.situacao)}</em>}
                 </button>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function PostsDaSquad({ aoMudar }: { aoMudar: () => void }) {
             aoTentar={() => setVersao((v) => v + 1)}
           />
           {dados && dados.total > 0 && (
-            <Paginacao pagina={pagina} paginas={paginas} faixa={`${faixaDaPagina(pagina, tamanho, dados.total)} · mais recentes primeiro`} irPara={setPagina} />
+            <Paginacao pagina={pagina} paginas={paginas} faixa={`${faixaDaPagina(pagina, tamanho, dados.total, dados.aproximado)} · mais recentes primeiro`} irPara={setPagina} />
           )}
         </section>
         {formAberto && <FormDoPost key={chaveDoForm} ref={formRef} post={editando} aoSalvo={aoSalvo} aoCancelar={fecharForm} />}
