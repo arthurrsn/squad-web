@@ -20,6 +20,7 @@ export const ITENS_DO_MENU: ItemDoMenu[] = [
   { chave: 'denuncias', para: '/admin/denuncias', icone: 'bandeira', rotulo: 'Denúncias', contador: 'denuncias' },
   { chave: 'contas', para: '/admin/contas', icone: 'pessoa', rotulo: 'Contas' },
   { chave: 'liga-configuracao', para: '/admin/liga/configuracao', icone: 'grafico', rotulo: 'Configuração da Liga', secao: 'LIGA' },
+  { chave: 'liga-suspeitas', para: '/admin/liga/suspeitas', icone: 'olho', rotulo: 'Contas suspeitas' },
 ]
 
 /** Aparecem desligados, com "SEM DATA". */

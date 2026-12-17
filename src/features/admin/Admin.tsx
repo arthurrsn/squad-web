@@ -5,6 +5,7 @@ import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sess
 import { buscarResumo, meuPerfil, sair } from './api.ts'
 import { Atendimento } from './Atendimento'
 import { ConfiguracaoDaLiga } from './ConfiguracaoDaLiga'
+import { ContasSuspeitas } from './ContasSuspeitas'
 import { Contas } from './Contas'
 import { Denuncias } from './Denuncias'
 import { Entrar } from './Entrar'
@@ -177,6 +178,8 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
       )
     case 'liga-configuracao':
       return <ConfiguracaoDaLiga pode={eu.podeMexerNaEquipe} esporteInicial={rota.esporte} />
+    case 'liga-suspeitas':
+      return <ContasSuspeitas pode={eu.podeMexerNaEquipe} />
     case 'entrar':
       return null
     default:
