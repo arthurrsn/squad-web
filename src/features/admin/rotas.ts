@@ -11,6 +11,7 @@ export type Rota =
   | ({ tela: 'atendimento'; id: string | null } & Filtro)
   | { tela: 'campeonatos'; busca: string | null }
   | { tela: 'campeonato'; id: string | null; aba: AbaDoCampeonato; sub: SubDeOrganizar; jogo: string | null }
+  | { tela: 'liga-configuracao'; esporte: string | null }
   | { tela: 'outra'; menu: string | null }
 
 export type AbaDoCampeonato = 'dados' | 'arte' | 'premio' | 'feed' | 'organizar'
@@ -63,6 +64,7 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (a === 'kits' && partes.length === 1) return { tela: 'kits' }
   if (a === 'kits' && partes.length === 2) return { tela: 'kit', id: b === 'novo' ? null : b }
   if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
+  if (a === 'liga' && b === 'configuracao' && partes.length === 2) return { tela: 'liga-configuracao', esporte: q.get('esporte') }
   if (a === 'campeonatos' && partes.length === 1) return { tela: 'campeonatos', busca: q.get('busca')?.trim() || null }
   if (a === 'campeonatos' && partes.length <= 4) return rotaDoCampeonato(partes, q)
   return { tela: 'outra', menu: null }
@@ -88,6 +90,8 @@ export function nomeDaTela(endereco: string): string {
     case 'campeonatos':
     case 'campeonato':
       return 'Campeonatos'
+    case 'liga-configuracao':
+      return 'Configuração da Liga'
     default:
       return 'a tela onde estava'
   }

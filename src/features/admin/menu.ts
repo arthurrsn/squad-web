@@ -6,9 +6,11 @@ export type ItemDoMenu = {
   icone: NomeDoIcone
   rotulo: string
   contador?: 'chamados' | 'denuncias'
+  /** O título da seção do menu que começa neste item. */
+  secao?: string
 }
 
-/** O menu do painel. Ranking e elos fica de fora até o épico do ranking por elo (SQUAD-111). */
+/** O menu do painel. Da Liga entra só a Configuração; as outras telas dela entram com as suas tarefas. */
 export const ITENS_DO_MENU: ItemDoMenu[] = [
   { chave: 'inicio', para: '/admin', icone: 'inicio', rotulo: 'Visão geral' },
   { chave: 'campeonatos', para: '/admin/campeonatos', icone: 'trofeu', rotulo: 'Campeonatos' },
@@ -17,6 +19,7 @@ export const ITENS_DO_MENU: ItemDoMenu[] = [
   { chave: 'atendimento', para: '/admin/atendimento', icone: 'chat', rotulo: 'Atendimento', contador: 'chamados' },
   { chave: 'denuncias', para: '/admin/denuncias', icone: 'bandeira', rotulo: 'Denúncias', contador: 'denuncias' },
   { chave: 'contas', para: '/admin/contas', icone: 'pessoa', rotulo: 'Contas' },
+  { chave: 'liga-configuracao', para: '/admin/liga/configuracao', icone: 'grafico', rotulo: 'Configuração da Liga', secao: 'LIGA' },
 ]
 
 /** Aparecem desligados, com "SEM DATA". */
