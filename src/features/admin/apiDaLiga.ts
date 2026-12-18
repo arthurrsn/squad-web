@@ -39,6 +39,30 @@ export const buscarCastigos = (cursor: string | null, sinal?: AbortSignal) =>
 export const tirarCastigo = (id: string, motivo: string) =>
   del(`/admin/castigos/${encodeURIComponent(id)}`, { motivo })
 
+export const buscarTemporadas = (cursor: string | null, sinal?: AbortSignal) =>
+  get<unknown>(comCursor(cursor, '/admin/temporadas'), sinal)
+
+export const buscarTemporada = (id: string, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/temporadas/${encodeURIComponent(id)}`, sinal)
+
+/** A tabela da temporada aberta; 204 (corpo nulo) quando não há nenhuma aberta. */
+export const buscarTabelaDaTemporada = (esporte: Esporte, sinal?: AbortSignal) =>
+  get<unknown>(`/temporadas/atual?esporte=${esporte}`, sinal)
+
+/** ADMIN e DONO. 400 por campo; 409 `TEMPORADA_NO_PERIODO`. */
+export const criarTemporada = (corpo: unknown) => post<unknown>('/admin/temporadas', corpo)
+
+/** ADMIN e DONO. Aberta: só `finalistas`, `premio` e `terminaEm`; fechada: 409 `JA_FECHADA`. */
+export const editarTemporada = (id: string, corpo: unknown) =>
+  put<unknown>(`/admin/temporadas/${encodeURIComponent(id)}`, corpo)
+
+/** ADMIN e DONO; só antes de abrir (409 `JA_ABRIU`). Responde 204. */
+export const excluirTemporada = (id: string) => del(`/admin/temporadas/${encodeURIComponent(id)}`)
+
+/** ADMIN e DONO. 409 `ANTES_DO_FIM`, `JA_FECHADA`; 400 `confirmacao` diferente do nome. */
+export const fecharTemporada = (id: string, confirmacao: string) =>
+  post<unknown>(`/admin/temporadas/${encodeURIComponent(id)}/fechamento`, { confirmacao })
+
 export const buscarHistoricoDaLiga = (esporte: Esporte, cursor: string | null, sinal?: AbortSignal) =>
   get<unknown>(
     `/admin/liga/configuracao/historico?esporte=${esporte}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,

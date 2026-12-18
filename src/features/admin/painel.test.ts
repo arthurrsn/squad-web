@@ -37,7 +37,7 @@ test('sessão que venceu diz para onde volta e, depois de entrar, volta para a t
 
 test('o menu tem as telas do desenho, sem Ranking e elos, e os itens de Depois ficam desligados', () => {
   const rotulos = ITENS_DO_MENU.map((i) => i.rotulo)
-  assert.deepEqual(rotulos, ['Visão geral', 'Campeonatos', 'Posts da Squad', 'Kits de perfil', 'Atendimento', 'Denúncias', 'Contas', 'Configuração da Liga', 'Placar contestado', 'Contas suspeitas'])
+  assert.deepEqual(rotulos, ['Visão geral', 'Campeonatos', 'Posts da Squad', 'Kits de perfil', 'Atendimento', 'Denúncias', 'Contas', 'Configuração da Liga', 'Temporadas', 'Placar contestado', 'Contas suspeitas'])
   assert.ok(!rotulos.some((r) => /ranking/i.test(r)))
   assert.deepEqual(DEPOIS.map((d) => d.rotulo), ['Patrocinadores', 'Prêmios por ação', 'Anúncios'])
   assert.equal(ITENS_DO_MENU.find((i) => i.rotulo === 'Atendimento')?.contador, 'chamados')

@@ -12,6 +12,7 @@ export type Rota =
   | { tela: 'campeonatos'; busca: string | null }
   | { tela: 'campeonato'; id: string | null; aba: AbaDoCampeonato; sub: SubDeOrganizar; jogo: string | null }
   | { tela: 'liga-configuracao'; esporte: string | null }
+  | { tela: 'liga-temporadas'; sub: 'lista' | 'nova' | 'detalhe'; id: string | null }
   | { tela: 'liga-suspeitas' }
   | { tela: 'liga-contestacoes' }
   | { tela: 'outra'; menu: string | null }
@@ -67,6 +68,10 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (a === 'kits' && partes.length === 2) return { tela: 'kit', id: b === 'novo' ? null : b }
   if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
   if (a === 'liga' && b === 'configuracao' && partes.length === 2) return { tela: 'liga-configuracao', esporte: q.get('esporte') }
+  if (a === 'liga' && b === 'temporadas' && partes.length === 2) return { tela: 'liga-temporadas', sub: 'lista', id: null }
+  if (a === 'liga' && b === 'temporadas' && partes.length === 3) {
+    return partes[2] === 'nova' ? { tela: 'liga-temporadas', sub: 'nova', id: null } : { tela: 'liga-temporadas', sub: 'detalhe', id: partes[2] }
+  }
   if (a === 'liga' && b === 'suspeitas' && partes.length === 2) return { tela: 'liga-suspeitas' }
   if (a === 'liga' && b === 'contestacoes' && partes.length === 2) return { tela: 'liga-contestacoes' }
   if (a === 'campeonatos' && partes.length === 1) return { tela: 'campeonatos', busca: q.get('busca')?.trim() || null }
@@ -96,6 +101,8 @@ export function nomeDaTela(endereco: string): string {
       return 'Campeonatos'
     case 'liga-configuracao':
       return 'Configuração da Liga'
+    case 'liga-temporadas':
+      return 'Temporadas'
     case 'liga-suspeitas':
       return 'Contas suspeitas'
     case 'liga-contestacoes':
