@@ -4,6 +4,10 @@ import { Link } from '../../core/Link'
 import { limparSessao, quandoPerderSessao, tokenDaSessao } from '../../core/sessao.ts'
 import { buscarResumo, meuPerfil, sair } from './api.ts'
 import { Atendimento } from './Atendimento'
+import { ConfiguracaoDaLiga } from './ConfiguracaoDaLiga'
+import { ContasSuspeitas } from './ContasSuspeitas'
+import { Temporadas } from './Temporadas'
+import { PlacarContestado } from './PlacarContestado'
 import { Contas } from './Contas'
 import { Denuncias } from './Denuncias'
 import { Entrar } from './Entrar'
@@ -174,6 +178,14 @@ function Tela({ rota, eu, resumo, erroDoResumo, recarregar }: TelaProps) {
           aoMudar={recarregar}
         />
       )
+    case 'liga-configuracao':
+      return <ConfiguracaoDaLiga pode={eu.podeMexerNaEquipe} esporteInicial={rota.esporte} />
+    case 'liga-temporadas':
+      return <Temporadas key={`${rota.sub}${rota.id ?? ''}`} sub={rota.sub} id={rota.id} pode={eu.podeMexerNaEquipe} />
+    case 'liga-suspeitas':
+      return <ContasSuspeitas pode={eu.podeMexerNaEquipe} />
+    case 'liga-contestacoes':
+      return <PlacarContestado pode={eu.podeMexerNaEquipe} />
     case 'entrar':
       return null
     default:

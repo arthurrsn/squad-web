@@ -80,6 +80,13 @@
   --painel-azul-texto: #7dd3fc;
   --painel-azul-fundo: #0b2f45;
   --painel-roxo: #a855f7;
+  /* Os 6 elos da Liga (Base a Ídolo), na ordem do índice. */
+  --elo-0: #b07a4f;
+  --elo-1: #22c55e;
+  --elo-2: #38bdf8;
+  --elo-3: #fbbf24;
+  --elo-4: #ff5a4e;
+  --elo-5: #a855f7;
   /* Uma cor por grupo na prévia do campeonato (até 8 grupos): as três da marca primeiro. */
   --grupo-1: #22c55e;
   --grupo-2: #a855f7;
