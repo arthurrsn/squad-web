@@ -10,7 +10,7 @@ export type Destino = { tipo: 'PARTIDA' | 'CAMPEONATO'; id: string } | { tipo: '
 /** Degradê linear: de 2 a 5 cores e o ângulo em graus, como no CSS (0 para cima, 90 para a direita). */
 export type Degrade = { angulo: number; cores: string[] }
 export type Botao = { texto: string; cor: string | null; degrade: Degrade | null; destino: Destino }
-export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI'
+export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI' | 'BEACH_TENNIS'
 export type TipoDePublico = 'TODOS' | 'ESPORTE' | 'CIDADE' | 'NOVAS_CONTAS'
 export type QuemVe = {
   tipo: TipoDePublico
@@ -71,6 +71,7 @@ export const ESPORTES: { esporte: Esporte; rotulo: string }[] = [
   { esporte: 'FUTEBOL', rotulo: 'Futebol' },
   { esporte: 'VOLEI', rotulo: 'Vôlei' },
   { esporte: 'FUTEVOLEI', rotulo: 'Futevôlei' },
+  { esporte: 'BEACH_TENNIS', rotulo: 'Beach tennis' },
 ]
 
 export const PUBLICOS: { tipo: TipoDePublico; rotulo: string }[] = [

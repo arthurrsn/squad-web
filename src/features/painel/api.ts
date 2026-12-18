@@ -1,6 +1,6 @@
 import { del, get, post, put } from '../../core/api/http.ts'
 
-export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI'
+export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI' | 'BEACH_TENNIS'
 
 export type Janela = { diaDaSemana: number; abre: string; fecha: string }
 

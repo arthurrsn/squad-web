@@ -4,7 +4,7 @@ import { lista, numero, objeto, texto, url } from './ler.ts'
 /** A lista de campeonatos da Squad (w02): leitura de GET /admin/campeonatos e o texto de cada coluna. */
 
 export type SituacaoDoCampeonato = 'RASCUNHO' | 'INSCRICOES' | 'EM_ANDAMENTO' | 'ENCERRADO' | 'CANCELADO'
-export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI'
+export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI' | 'BEACH_TENNIS'
 export type Falta = 'DATAS' | 'ARTE' | 'KIT_CAMPEAO' | 'DADOS'
 export type MotivoDoCancelamento = 'TEMPO' | 'LOCAL' | 'POUCOS_TIMES' | 'OUTRO'
 
@@ -46,6 +46,7 @@ export const ESPORTES: { esporte: Esporte; rotulo: string; cor: string }[] = [
   { esporte: 'FUTEBOL', rotulo: 'Futebol', cor: 'var(--green)' },
   { esporte: 'VOLEI', rotulo: 'Vôlei', cor: 'var(--painel-amarelo)' },
   { esporte: 'FUTEVOLEI', rotulo: 'Futevôlei', cor: 'var(--painel-laranja)' },
+  { esporte: 'BEACH_TENNIS', rotulo: 'Beach tennis', cor: 'var(--esporte-beach-tennis)' },
 ]
 
 export const MOTIVOS_DO_CANCELAMENTO: { motivo: MotivoDoCancelamento; rotulo: string; curto: string }[] = [

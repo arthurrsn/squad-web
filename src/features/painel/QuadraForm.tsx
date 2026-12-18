@@ -8,7 +8,7 @@ import { lerValor, nomeDoEsporte, textoDoValor } from './formato.ts'
 import { daApi, paraApi, problemaDoDia, type GradeDaSemana } from './grade.ts'
 import { GradeSemanal } from './GradeSemanal'
 
-const ESPORTES: Esporte[] = ['FUTEBOL', 'VOLEI', 'FUTEVOLEI']
+const ESPORTES: Esporte[] = ['FUTEBOL', 'VOLEI', 'FUTEVOLEI', 'BEACH_TENNIS']
 const DURACOES = [60, 90, 120]
 
 type Erros = { nome?: string; esportes?: string; duracao?: string; valor?: string; grade?: string; geral?: string }
