@@ -20,6 +20,7 @@ export const ITENS_DO_MENU: ItemDoMenu[] = [
   { chave: 'denuncias', para: '/admin/denuncias', icone: 'bandeira', rotulo: 'Denúncias', contador: 'denuncias' },
   { chave: 'contas', para: '/admin/contas', icone: 'pessoa', rotulo: 'Contas' },
   { chave: 'liga-configuracao', para: '/admin/liga/configuracao', icone: 'grafico', rotulo: 'Configuração da Liga', secao: 'LIGA' },
+  { chave: 'liga-contestacoes', para: '/admin/liga/contestacoes', icone: 'escudo', rotulo: 'Placar contestado' },
   { chave: 'liga-suspeitas', para: '/admin/liga/suspeitas', icone: 'olho', rotulo: 'Contas suspeitas' },
 ]
 

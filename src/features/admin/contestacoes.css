@@ -1,0 +1,49 @@
+/* Placar contestado (w15): reaproveita a grade e os cartões das Contas suspeitas (suspeitas.css). */
+
+.adm .ct-abas { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.adm .ct-abas button {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--painel-linha); background: none;
+  color: var(--painel-texto-2); font: 600 15px var(--font-display); cursor: pointer;
+}
+.adm .ct-abas button[aria-selected='true'] { background: var(--painel-texto); color: var(--painel-fundo); border-color: var(--painel-texto); }
+.adm .ct-abas button:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+
+.adm .sp-tag.ct-PARA_DECIDIR { background: var(--painel-amarelo-fundo); color: var(--painel-amarelo); }
+.adm .sp-tag.ct-ESPERANDO_OUTRO_LADO { background: var(--painel-caixa); color: var(--painel-texto-2); }
+.adm .sp-tag.ct-DECIDIDA { background: var(--painel-verde-escuro); color: var(--painel-verde-luz); }
+
+.adm .ct-chave { background: none; border: 1px solid var(--painel-linha); }
+.adm .ct-chave b { color: var(--painel-texto); }
+.adm .ct-espera { background: var(--painel-amarelo-fundo); }
+.adm .ct-espera b { color: var(--painel-amarelo); }
+
+.adm .ct-versoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8px; }
+.adm .ct-cartao { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; background: var(--painel-caixa); border: 1px solid var(--painel-linha); border-top: 3px solid var(--painel-verde-luz); min-width: 0; }
+.adm .ct-cartao:nth-child(2) { border-top-color: var(--painel-vermelho); }
+.adm .ct-cartao:nth-child(3) { border-top-color: var(--painel-azul-texto); }
+.adm .ct-cartao h3 { margin: 0; font: 700 18px/1.2 var(--font-display); overflow-wrap: anywhere; }
+.adm .ct-quem { margin: 0; color: var(--painel-texto-3); font: 500 14px/1.35 var(--font-display); }
+.adm .ct-vaga { border-style: dashed; border-top-style: dashed; border-top-width: 1px; align-items: center; justify-content: center; text-align: center; color: var(--painel-texto-3); }
+.adm .ct-placar { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--painel-fundo); }
+.adm .ct-placar > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.adm .ct-placar span { font: 900 18px var(--font-grito); text-transform: uppercase; overflow-wrap: anywhere; }
+.adm .ct-placar strong { font: 900 28px var(--font-grito); }
+.adm .ct-placar small { font: 700 10px var(--font-mono); letter-spacing: 1px; color: var(--painel-texto-3); }
+.adm .ct-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm .ct-fotos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+.adm .ct-cartao blockquote { margin: 0; font: italic 500 15px/1.4 var(--font-display); color: var(--painel-texto-2); overflow-wrap: anywhere; }
+
+.adm .ct-historico { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.adm .ct-historico li { display: flex; flex-direction: column; gap: 2px; }
+.adm .ct-historico b { font: 600 16px var(--font-display); }
+.adm .ct-historico span { font: 500 14px var(--font-display); color: var(--painel-texto-3); }
+.adm .ct-porque { margin: 0; font: 500 15px/1.45 var(--font-display); overflow-wrap: anywhere; }
+
+.adm .ct-escada { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.adm .ct-escada li { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 2px solid var(--painel-linha); }
+.adm .ct-escada li.on { border-top-color: var(--painel-amarelo); }
+.adm .ct-escada b { font: 600 16px/1.25 var(--font-display); }
+.adm .ct-escada small { font: 500 14px/1.35 var(--font-display); color: var(--painel-texto-3); }
+.adm .ct-texto { margin: 8px 0 0; font: 500 16px/1.5 var(--font-display); color: var(--painel-texto-2); }
+.adm .ct-tirar { border-color: var(--painel-vermelho); color: var(--painel-vermelho-texto); }
+.adm .ct-tirar:disabled { opacity: 0.55; cursor: not-allowed; }

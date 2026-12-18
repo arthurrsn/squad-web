@@ -13,6 +13,7 @@ export type Rota =
   | { tela: 'campeonato'; id: string | null; aba: AbaDoCampeonato; sub: SubDeOrganizar; jogo: string | null }
   | { tela: 'liga-configuracao'; esporte: string | null }
   | { tela: 'liga-suspeitas' }
+  | { tela: 'liga-contestacoes' }
   | { tela: 'outra'; menu: string | null }
 
 export type AbaDoCampeonato = 'dados' | 'arte' | 'premio' | 'feed' | 'organizar'
@@ -67,6 +68,7 @@ export function rotaDoAdmin(endereco: string): Rota {
   if (a === 'atendimento' && partes.length <= 2) return { tela: 'atendimento', id: b ?? null, ...filtroDoAtendimento(q) }
   if (a === 'liga' && b === 'configuracao' && partes.length === 2) return { tela: 'liga-configuracao', esporte: q.get('esporte') }
   if (a === 'liga' && b === 'suspeitas' && partes.length === 2) return { tela: 'liga-suspeitas' }
+  if (a === 'liga' && b === 'contestacoes' && partes.length === 2) return { tela: 'liga-contestacoes' }
   if (a === 'campeonatos' && partes.length === 1) return { tela: 'campeonatos', busca: q.get('busca')?.trim() || null }
   if (a === 'campeonatos' && partes.length <= 4) return rotaDoCampeonato(partes, q)
   return { tela: 'outra', menu: null }
@@ -96,6 +98,8 @@ export function nomeDaTela(endereco: string): string {
       return 'Configuração da Liga'
     case 'liga-suspeitas':
       return 'Contas suspeitas'
+    case 'liga-contestacoes':
+      return 'Placar contestado'
     default:
       return 'a tela onde estava'
   }
