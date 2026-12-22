@@ -73,6 +73,7 @@
 .adm .tp-botoes { display: flex; gap: 10px; }
 .adm .tp-como { padding: 24px; }
 .adm .tp-como h2, .adm .tp-dados h2, .adm .tp-tabela h2 { margin: 0; font: 900 28px/1 var(--font-grito); text-transform: uppercase; }
+.adm .cx.tp-como > h2, .adm .cx.tp-dados > h2 { padding: 0; }
 .adm .tp-como dl, .adm .tp-dados dl { margin: 14px 0; display: flex; flex-direction: column; gap: 10px; }
 .adm .tp-como dl > div, .adm .tp-dados dl > div { display: flex; justify-content: space-between; gap: 12px; font: 500 16px var(--font-display); }
 .adm .tp-como dt, .adm .tp-dados dt { color: var(--painel-texto-3); }

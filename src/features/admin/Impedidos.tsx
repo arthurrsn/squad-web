@@ -4,7 +4,7 @@ import { buscarCastigos, tirarCastigo } from './apiDaLiga.ts'
 import { Avatar } from './Avatar'
 import { CabecaDaFila, type Aba } from './CabecaDaFila'
 import {
-  erroDoMotivo, escadaDoCastigo, lerCastigos, MOTIVO_MAX, nomeDaPessoa, type Castigo,
+  erroDoMotivo, escadaDoCastigo, lerCastigos, MOTIVO_MAX, nomeDaPessoa, origemDoCastigo, type Castigo,
 } from './contestacoes.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
@@ -13,7 +13,7 @@ import { diaEMes } from './tempo.ts'
 
 type Props = { pode: boolean; aba: Aba; aoTrocar: (a: Aba) => void }
 
-/** Quem está sem ranqueada agora (fair play ou contestação), em cards; ao lado, a escada e "Tirar o castigo". */
+/** Quem está sem ranqueada agora (fair play, contestação ou suspensão), em cards; ao lado, a escada e "Tirar o castigo". */
 export function Impedidos({ pode, aba, aoTrocar }: Props) {
   const [itens, setItens] = useState<Castigo[]>()
   const [proximo, setProximo] = useState<string | null>(null)
@@ -88,7 +88,7 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
                   <Avatar fotoUrl={c.pessoa.fotoUrl} nome={c.pessoa.nome} />
                   <span className="sp-txt">
                     <b>{nomeDaPessoa(c.pessoa)}</b>
-                    <small>{c.motivo === 'CONTESTACAO' ? 'Contestação' : 'Fair play'} · {c.vez}ª vez · {esporteEmTexto(c.esporte)}</small>
+                    <small>{origemDoCastigo(c)} · {esporteEmTexto(c.esporte)}</small>
                     <em className="sp-tag TERCEIRA_VEZ">Sem ranqueada até {diaEMes(c.ate)}</em>
                   </span>
                 </button>
@@ -139,14 +139,15 @@ function Ficha({ castigo, pode, aoTirar }: { castigo: Castigo; pode: boolean; ao
             <button type="button" className="bt ct-tirar" disabled={!pode} onClick={() => setAbrindo(true)}>Tirar o castigo</button>
           </div>
         </header>
-        <ol className="ct-escada" aria-label="Escada do castigo">
+        {escada.length === 0 && <p className="ct-texto">A equipe suspendeu esta conta da Liga em Contas suspeitas.</p>}
+        {escada.length > 0 && <ol className="ct-escada" aria-label="Escada do castigo">
           {escada.map((d, i) => (
             <li key={d.titulo} aria-current={i + 1 === castigo.vez ? 'step' : undefined} className={i + 1 === castigo.vez ? 'on' : undefined}>
               <b>{d.titulo}</b>
               <small>{d.nota}</small>
             </li>
           ))}
-        </ol>
+        </ol>}
         <p className="ct-texto">
           Sem ranqueada, a pessoa não lança nem aceita desafio, não confirma nem contesta placar e não entra em campeonato novo que
           vale pra Liga. Se já está num campeonato, segue jogando com o time, mas os pontos dela ficam congelados até o fim do

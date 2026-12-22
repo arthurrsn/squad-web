@@ -121,7 +121,7 @@ export function DecidirSuspeita({ suspeita, pode, aoDecidir }: Props) {
           </div>
         )}
 
-        <label className="sp-rot" htmlFor="sp-motivo">MOTIVO · A PESSOA LÊ</label>
+        <label className="sp-rot" htmlFor="sp-motivo">{suspende ? 'MOTIVO · A PESSOA LÊ' : 'MOTIVO · SÓ A EQUIPE VÊ'}</label>
         <textarea
           id="sp-motivo" className="sp-campo" value={motivo} maxLength={MOTIVO_MAX} rows={3}
           placeholder={suspende ? 'Por que a Liga suspende esta conta' : 'Por que esta conta não precisa de ação'}

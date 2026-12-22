@@ -179,7 +179,7 @@ export type Castigo = {
   id: string
   pessoa: { userId: string; nome: string | null; arroba: string | null; fotoUrl: string | null }
   esporte: string
-  motivo: 'FAIR_PLAY' | 'CONTESTACAO'
+  motivo: 'FAIR_PLAY' | 'CONTESTACAO' | 'SUSPENSAO'
   ate: string | null
   vez: number
   origem: { tipo: string | null; id: string | null }
@@ -196,7 +196,7 @@ function lerCastigo(v: unknown): Castigo | null {
     id,
     pessoa: { userId, nome: texto(p.nome), arroba: texto(p.arroba), fotoUrl: url(p.fotoUrl) },
     esporte: texto(o.esporte) ?? '',
-    motivo: o.motivo === 'CONTESTACAO' ? 'CONTESTACAO' : 'FAIR_PLAY',
+    motivo: o.motivo === 'CONTESTACAO' || o.motivo === 'SUSPENSAO' ? o.motivo : 'FAIR_PLAY',
     ate: texto(o.ate),
     vez: Math.min(3, Math.max(1, numero(o.vez) ?? 1)),
     origem: { tipo: texto(origem?.tipo), id: texto(origem?.id) },
@@ -210,8 +210,13 @@ export function lerCastigos(corpo: unknown): { itens: Castigo[]; proximo: string
 
 export const nomeDaPessoa = (p: Castigo['pessoa']): string => p.nome ?? (p.arroba ? `@${p.arroba}` : 'Conta sem nome')
 
-/** A escada de cada motivo (os degraus do castigo). */
+/** De onde veio o castigo. A suspensão é decisão da equipe: não tem vez. */
+export const origemDoCastigo = (c: Castigo): string =>
+  c.motivo === 'SUSPENSAO' ? 'Suspensão da equipe' : `${c.motivo === 'CONTESTACAO' ? 'Contestação' : 'Fair play'} · ${c.vez}ª vez`
+
+/** A escada de cada motivo (os degraus do castigo). A suspensão não tem escada. */
 export function escadaDoCastigo(motivo: Castigo['motivo']): { titulo: string; nota: string }[] {
+  if (motivo === 'SUSPENSAO') return []
   return motivo === 'CONTESTACAO'
     ? [
         { titulo: '1ª vez: 7 dias', nota: 'sem ranqueada' },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  erroDoMotivo, erroDoPorque, escadaDoCastigo, faltaPara, lerCastigos, lerContestacao, lerFilaDeContestacoes, placarEmTexto,
+  erroDoMotivo, erroDoPorque, escadaDoCastigo, faltaPara, origemDoCastigo, lerCastigos, lerContestacao, lerFilaDeContestacoes, placarEmTexto,
 } from './contestacoes.ts'
 import { ITENS_DO_MENU } from './menu.ts'
 import { nomeDaTela, rotaDoAdmin } from './rotas.ts'
@@ -66,6 +66,13 @@ test('castigos: lê a escada e prende a vez entre 1 e 3', () => {
   assert.equal(lida.itens[0].vez, 3)
   assert.equal(escadaDoCastigo('CONTESTACAO').length, 3)
   assert.match(escadaDoCastigo('FAIR_PLAY')[1].titulo, /30 dias/)
+  assert.equal(origemDoCastigo(lida.itens[0]), 'Contestação · 3ª vez')
+})
+
+test('castigos: a suspensão da equipe não vira fair play nem ganha vez', () => {
+  const { itens } = lerCastigos({ itens: [{ id: 'k2', pessoa: { userId: 'u2' }, esporte: 'FUTEBOL', motivo: 'SUSPENSAO', vez: 1 }] })
+  assert.equal(origemDoCastigo(itens[0]), 'Suspensão da equipe')
+  assert.deepEqual(escadaDoCastigo('SUSPENSAO'), [])
 })
 
 test('rota e menu do Placar contestado', () => {
