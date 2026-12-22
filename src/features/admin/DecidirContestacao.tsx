@@ -55,7 +55,7 @@ export function DecidirContestacao({ caso, pode, aoDecidir }: Props) {
         <legend className="sp-so-leitor">Qual placar vale</legend>
         {opcoes.map((o) => (
           <label key={o.v} className={`sp-op${vale === o.v ? ' on' : ''}`}>
-            <input type="radio" name="vale" checked={vale === o.v} onChange={() => setVale(o.v)} />
+            <input type="radio" name="vale" checked={vale === o.v} onChange={() => { setVale(o.v); setErros((x) => ({ ...x, vale: undefined })) }} />
             <span><b>{o.titulo}</b><small>{nomeDe(o.placar)}</small></span>
           </label>
         ))}

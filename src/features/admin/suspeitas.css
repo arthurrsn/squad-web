@@ -57,7 +57,7 @@
 .adm .sp-op.on { border-color: var(--painel-resposta-borda); background: var(--painel-verde-escuro); }
 .adm .sp-op b { display: block; font: 600 16px var(--font-display); }
 .adm .sp-op small { display: block; margin-top: 4px; font: 500 14px/1.35 var(--font-display); color: var(--painel-texto-2); }
-.adm .sp-op input { margin-top: 4px; accent-color: var(--painel-verde-luz); }
+.adm .sp-op input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; accent-color: var(--painel-verde-luz); color-scheme: dark; cursor: pointer; }
 .adm .sp-sub { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px 8px; }
 .adm .sp-campo {
   width: 100%; padding: 12px 14px; border-radius: 10px; background: var(--painel-caixa); border: 1px solid var(--painel-borda);
