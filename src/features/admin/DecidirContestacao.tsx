@@ -5,7 +5,7 @@ import {
 } from './contestacoes.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
-import { diaCurto } from './tempo.ts'
+import { diaCurto, horaCurta } from './tempo.ts'
 
 type Props = { caso: Contestacao; pode: boolean; aoDecidir: () => void }
 
@@ -21,6 +21,9 @@ export function DecidirContestacao({ caso, pode, aoDecidir }: Props) {
   if (caso.situacao === 'DECIDIDA' && caso.decisao) return <Decidida caso={caso} />
 
   const contestado = caso.versoes[0]?.placar ?? null
+  // Dentro do prazo e com uma versão só: dá para decidir, mas a confirmação avisa quem ainda não falou.
+  const semVersao = caso.situacao === 'ESPERANDO_OUTRO_LADO'
+  const calado = caso.versoes[0]?.lado === 'A' ? caso.timeB : caso.versoes[0]?.lado === 'B' ? caso.timeA : 'outro time'
   const opcoes: { v: Vale; titulo: string; placar: string }[] = [
     { v: 'LANCADO', titulo: 'Vale o placar lançado', placar: placarEmTexto(caso.lancado) },
     { v: 'CONTESTADO', titulo: 'Vale o placar contestado', placar: placarEmTexto(contestado) },
@@ -73,8 +76,17 @@ export function DecidirContestacao({ caso, pode, aoDecidir }: Props) {
       <p className="sp-aj">Os dois times recebem a decisão e o porquê nas Novidades.</p>
 
       {confirmando && vale && (
-        <Janela titulo="Decidir esta contestação?" aoFechar={() => setConfirmando(false)} ocupado={enviando}>
+        <Janela titulo={semVersao ? 'Decidir sem a versão do outro time?' : 'Decidir esta contestação?'} aoFechar={() => setConfirmando(false)} ocupado={enviando}>
           <div className="jan-form">
+            {semVersao && (
+              <div className="sp-alerta ct-espera" role="note">
+                <b>{calado === 'outro time' ? 'O outro time' : calado} ainda não mandou a versão.</b>
+                <p>
+                  {caso.respostaAte && `O prazo vai até ${diaCurto(caso.respostaAte).toLowerCase()}, ${horaCurta(caso.respostaAte)}. `}
+                  Se decidir agora, esse time não responde mais. Quer prosseguir mesmo assim?
+                </p>
+              </div>
+            )}
             <p className="mt">Vale o placar {vale === 'LANCADO' ? 'lançado' : 'contestado'}: {nomeDe(opcoes.find((o) => o.v === vale)?.placar ?? '')}.</p>
             <ul className="sp-efeitos">
               <li>A chave e a tabela do campeonato não mudam.</li>
@@ -84,9 +96,9 @@ export function DecidirContestacao({ caso, pode, aoDecidir }: Props) {
             </ul>
             {erro && <p className="erro" role="alert">{erro}</p>}
             <div className="mb">
-              <button type="button" className="bt" onClick={() => setConfirmando(false)} disabled={enviando}>Voltar</button>
+              <button type="button" className="bt" onClick={() => setConfirmando(false)} disabled={enviando}>{semVersao ? 'Esperar a versão' : 'Voltar'}</button>
               <button type="button" className="bt vm pri" onClick={() => void enviar()} disabled={enviando}>
-                {enviando ? 'Decidindo…' : 'Decidir'}
+                {enviando ? 'Decidindo…' : semVersao ? 'Decidir mesmo assim' : 'Decidir'}
               </button>
             </div>
           </div>
