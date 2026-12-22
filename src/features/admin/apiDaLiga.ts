@@ -63,6 +63,14 @@ export const excluirTemporada = (id: string) => del(`/admin/temporadas/${encodeU
 export const fecharTemporada = (id: string, confirmacao: string) =>
   post<unknown>(`/admin/temporadas/${encodeURIComponent(id)}/fechamento`, { confirmacao })
 
+/** Os finalistas de cada esporte e o campeonato já ligado como final. */
+export const buscarFinais = (id: string, sinal?: AbortSignal) =>
+  get<unknown>(`/admin/temporadas/${encodeURIComponent(id)}/final`, sinal)
+
+/** ADMIN e DONO. 409 `FINAL_NAO_ENCERRADA`, `FINAL_JA_LIGADA`. */
+export const ligarFinal = (id: string, campeonatoId: string) =>
+  put<unknown>(`/admin/temporadas/${encodeURIComponent(id)}/final`, { campeonatoId })
+
 export const buscarHistoricoDaLiga = (esporte: Esporte, cursor: string | null, sinal?: AbortSignal) =>
   get<unknown>(
     `/admin/liga/configuracao/historico?esporte=${esporte}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,

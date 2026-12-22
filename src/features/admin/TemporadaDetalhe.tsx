@@ -4,6 +4,7 @@ import { Link } from '../../core/Link'
 import { buscarTabelaDaTemporada, buscarTemporada, editarTemporada, excluirTemporada } from './apiDaLiga.ts'
 import { erroDaTela } from './erros.ts'
 import { FecharTemporada } from './FecharTemporada'
+import { FinaisDaTemporada } from './FinaisDaTemporada'
 import { FormDaTemporada } from './FormDaTemporada'
 import { Icone } from './Icone'
 import { Janela } from './Janela'
@@ -91,11 +92,11 @@ export function TemporadaDetalhe({ id, pode }: Props) {
       {!pode && <p className="tp-aj">Só ADMIN e DONO mexem nas temporadas. Você vê tudo.</p>}
       {fechada && (
         <p className="tp-ok" role="status">
-          Temporada fechada: {fechada.convidados} {fechada.convidados === 1 ? 'convite' : 'convites'} para a final e {fechada.marcas} {fechada.marcas === 1 ? 'marca' : 'marcas'} de elo geradas. Crie a final em Campeonatos, como oficial.
+          Temporada fechada: {fechada.convidados} {fechada.convidados === 1 ? 'pessoa convidada' : 'pessoas convidadas'} para as finais e {fechada.marcas} {fechada.marcas === 1 ? 'marca' : 'marcas'} de elo geradas. Crie a final em Campeonatos, como oficial.
         </p>
       )}
 
-      {t.situacao === 'ABERTA' ? <Tabelas t={t} agora={agora} lado={<Dados t={t} />} /> : <div className="tp-corpo solo"><Dados t={t} /></div>}
+      {t.situacao === 'ABERTA' ? <Tabelas t={t} agora={agora} lado={<Dados t={t} />} /> : t.situacao === 'FECHADA' ? <FinaisDaTemporada t={t} pode={pode} lado={<Dados t={t} />} /> : <div className="tp-corpo solo"><Dados t={t} /></div>}
 
       {editando && (
         <Janela titulo={`Editar ${t.nome}`} aoFechar={() => setEditando(false)}>

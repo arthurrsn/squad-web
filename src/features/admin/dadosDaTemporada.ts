@@ -1,3 +1,4 @@
+import { ESPORTES, type Esporte } from './liga.ts'
 import { lista, numero, objeto, texto, url } from './ler.ts'
 import { diaEMes } from './tempo.ts'
 
@@ -77,6 +78,30 @@ export function lerTabela(corpo: unknown): Tabela | null {
     minimoDeJogos: numero(o.minimoDeJogos) ?? 0,
     jogadores: lista(o.jogadores).map(lerLinha).filter((l): l is Linha => l !== null),
   }
+}
+
+export type Finalista = { posicao: number; userId: string; nome: string | null; arroba: string | null; fotoUrl: string | null }
+export type FinalDoEsporte = { esporte: Esporte; campeonatoId: string | null; finalistas: Finalista[] }
+
+function lerFinalista(v: unknown): Finalista | null {
+  const o = objeto(v)
+  const userId = texto(o?.userId)
+  const posicao = numero(o?.posicao)
+  if (!o || !userId || posicao === null) return null
+  return { posicao, userId, nome: texto(o.nome), arroba: texto(o.arroba), fotoUrl: url(o.fotoUrl) }
+}
+
+/** Sempre um por esporte da Liga, na ordem das abas. */
+export function lerFinais(corpo: unknown): FinalDoEsporte[] {
+  const vindos = lista(objeto(corpo)?.esportes).map(objeto)
+  return ESPORTES.map(({ valor }) => {
+    const o = vindos.find((x) => x?.esporte === valor)
+    return {
+      esporte: valor,
+      campeonatoId: texto(o?.campeonatoId),
+      finalistas: lista(o?.finalistas).map(lerFinalista).filter((f): f is Finalista => f !== null),
+    }
+  })
 }
 
 export type Fechada = { convidados: number; marcas: number }

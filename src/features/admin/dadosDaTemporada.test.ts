@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { rotaDoAdmin } from './rotas.ts'
 import {
-  corpoDaTemporada, datasPadrao, doCampo, duracaoEmDias, errosDaTemporada, lerFechada, lerListaDeTemporadas, lerTabela,
+  corpoDaTemporada, datasPadrao, doCampo, duracaoEmDias, errosDaTemporada, lerFechada, lerFinais, lerListaDeTemporadas, lerTabela,
   linhaDaFinal, paraCampo, podeFechar, type Digitado, type Temporada,
 } from './dadosDaTemporada.ts'
 
@@ -101,6 +101,16 @@ test('tabela: 204 (corpo nulo) é sem tabela; a linha da final são os pontos do
 test('fechamento: conta convidados e marcas', () => {
   assert.deepEqual(lerFechada({ convidados: ['a', 'b'], marcas: 5, novasFaixas: [] }), { convidados: 2, marcas: 5 })
   assert.deepEqual(lerFechada(null), { convidados: 0, marcas: 0 })
+})
+
+test('finais: um por esporte, ignora finalista quebrado e guarda o campeonato ligado', () => {
+  const f = lerFinais({ esportes: [
+    { esporte: 'FUTEVOLEI', campeonatoId: 'c1', finalistas: [{ posicao: 1, userId: 'u1', nome: 'Lucas', arroba: 'lucas', fotoUrl: 'javascript:1' }, { posicao: 2 }] },
+    { esporte: 'TENIS', finalistas: [] },
+  ] })
+  assert.deepEqual(f.map((x) => x.esporte), ['FUTEBOL', 'VOLEI', 'FUTEVOLEI'])
+  assert.deepEqual(f[2], { esporte: 'FUTEVOLEI', campeonatoId: 'c1', finalistas: [{ posicao: 1, userId: 'u1', nome: 'Lucas', arroba: 'lucas', fotoUrl: null }] })
+  assert.deepEqual(lerFinais(null)[0], { esporte: 'FUTEBOL', campeonatoId: null, finalistas: [] })
 })
 
 test('rotas: lista, nova e uma temporada', () => {

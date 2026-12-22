@@ -100,6 +100,7 @@
 .adm .tp-cartoes b { font: 900 52px/1 var(--font-grito); }
 .adm .tp-cartoes span { font: 500 15px var(--font-display); color: var(--painel-texto-2); }
 .adm .tp-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.adm .tp-lado { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .adm .tp-corpo.solo { grid-template-columns: minmax(0, 480px); }
 .adm .tp-dados { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
 .adm .tp-premio { margin: 4px 0 8px; padding-top: 14px; border-top: 1px solid var(--painel-linha); color: var(--painel-texto-2); font: 500 15px/1.45 var(--font-display); overflow-wrap: anywhere; }
