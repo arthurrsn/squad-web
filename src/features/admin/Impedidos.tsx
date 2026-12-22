@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from '../../core/Link'
 import { buscarCastigos, tirarCastigo } from './apiDaLiga.ts'
 import { Avatar } from './Avatar'
@@ -8,11 +8,14 @@ import {
 } from './contestacoes.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
+import { ESPORTES } from './liga.ts'
 import { diaEMes } from './tempo.ts'
+
+const esporteEmTexto = (e: string) => (ESPORTES.find((x) => x.valor === e)?.rotulo ?? e).toLowerCase()
 
 type Props = { pode: boolean; aba: Aba; aoTrocar: (a: Aba) => void }
 
-/** Quem está sem ranqueada agora (fair play ou contestação), com a escada e "Tirar o castigo". */
+/** Quem está sem ranqueada agora (fair play ou contestação), em cards; ao lado, a escada e "Tirar o castigo". */
 export function Impedidos({ pode, aba, aoTrocar }: Props) {
   const [itens, setItens] = useState<Castigo[]>()
   const [proximo, setProximo] = useState<string | null>(null)
@@ -20,6 +23,7 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
   const [tentativa, setTentativa] = useState(0)
   const [escolhido, setEscolhido] = useState<string | null>(null)
   const [maisOcupado, setMaisOcupado] = useState(false)
+  const lado = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const c = new AbortController()
@@ -53,6 +57,12 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
     }
   }
 
+  function escolher(id: string) {
+    setEscolhido(id)
+    // Na tela estreita a ficha fica embaixo dos cards: leva a pessoa até ela.
+    if (matchMedia('(max-width: 1100px)').matches) lado.current?.scrollIntoView({ block: 'start' })
+  }
+
   function tirou(id: string) {
     const restantes = (itens ?? []).filter((c) => c.id !== id)
     setItens(restantes)
@@ -76,14 +86,13 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
           <ul>
             {itens.map((c) => (
               <li key={c.id}>
-                <button type="button" aria-pressed={c.id === atual?.id} onClick={() => setEscolhido(c.id)}>
+                <button type="button" aria-pressed={c.id === atual?.id} onClick={() => escolher(c.id)}>
                   <Avatar fotoUrl={c.pessoa.fotoUrl} nome={c.pessoa.nome} />
                   <span className="sp-txt">
                     <b>{nomeDaPessoa(c.pessoa)}</b>
-                    <small>{c.motivo === 'CONTESTACAO' ? 'Contestação' : 'Fair play'} · {c.vez}ª vez</small>
-                    <em className="sp-tag TERCEIRA_VEZ">Sem ranqueada</em>
+                    <small>{c.motivo === 'CONTESTACAO' ? 'Contestação' : 'Fair play'} · {c.vez}ª vez · {esporteEmTexto(c.esporte)}</small>
+                    <em className="sp-tag TERCEIRA_VEZ">Sem ranqueada até {diaEMes(c.ate)}</em>
                   </span>
-                  <time dateTime={c.ate ?? undefined}>até {diaEMes(c.ate)}</time>
                 </button>
               </li>
             ))}
@@ -103,7 +112,11 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
           <p>Quem cair no fair play ou perder uma contestação aparece aqui, com a escada do castigo.</p>
         </div>
       )}
-      {atual && <Ficha key={atual.id} castigo={atual} pode={pode} aoTirar={() => tirou(atual.id)} />}
+      {atual && (
+        <aside className="ct-ficha" ref={lado}>
+          <Ficha key={atual.id} castigo={atual} pode={pode} aoTirar={() => tirou(atual.id)} />
+        </aside>
+      )}
     </>
   )
 }
@@ -120,7 +133,7 @@ function Ficha({ castigo, pode, aoTirar }: { castigo: Castigo; pode: boolean; ao
             <h2>{nomeDaPessoa(castigo.pessoa)}</h2>
             <p>
               {castigo.pessoa.arroba ? `@${castigo.pessoa.arroba} · ` : ''}
-              {castigo.esporte.toLowerCase()} · sem ranqueada até {diaEMes(castigo.ate)}
+              {esporteEmTexto(castigo.esporte)} · sem ranqueada até {diaEMes(castigo.ate)}
             </p>
           </div>
           <div className="sp-contas">

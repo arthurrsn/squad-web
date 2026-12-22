@@ -18,7 +18,7 @@ const ROTULO_DA_SITUACAO = {
 export function PlacarContestado({ pode }: { pode: boolean }) {
   const [aba, setAba] = useState<Aba>('PARA_DECIDIR')
   return (
-    <div className="sp">
+    <div className={aba === 'IMPEDIDOS' ? 'sp ct-imp' : 'sp'}>
       {aba === 'IMPEDIDOS' ? (
         <Impedidos pode={pode} aba={aba} aoTrocar={setAba} />
       ) : (
