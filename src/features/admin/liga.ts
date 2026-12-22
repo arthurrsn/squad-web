@@ -9,6 +9,9 @@ export const ESPORTES: { valor: Esporte; rotulo: string }[] = [
   { valor: 'FUTEVOLEI', rotulo: 'Futevôlei' },
 ]
 
+/** "vôlei": como aparece no meio de uma frase. */
+export const esporteEmTexto = (e: string): string => (ESPORTES.find((x) => x.valor === e)?.rotulo ?? e).toLowerCase()
+
 export type Faixa = { elo: number; nome: string; minimo: number; maximo: number | null }
 export type Idolo = { percentual: number; minimo: number; ranqueadas: number }
 

@@ -4,6 +4,7 @@ import { buscarSuspeitas } from './apiDaLiga.ts'
 import { Avatar } from './Avatar'
 import { DecidirSuspeita } from './DecidirSuspeita'
 import { erroDaTela } from './erros.ts'
+import { esporteEmTexto } from './liga.ts'
 import {
   lerFila, nomeDe, ROTULO_DO_MOTIVO, rotuloDoJogo, TITULO_DO_MOTIVO, tituloDaSuspeita, type Suspeita,
 } from './suspeitas.ts'
@@ -134,7 +135,7 @@ function Caso({ suspeita, pode, aoDecidir }: CasoProps) {
             <h2>{suspeita.pessoas.map((p) => p.nome ?? nomeDe(p)).join(' e ')}</h2>
             <p>
               {suspeita.pessoas.map(nomeDe).join(' e ')}
-              {suspeita.esporte ? ` · ${suspeita.esporte.toLowerCase()}` : ''}
+              {suspeita.esporte ? ` · ${esporteEmTexto(suspeita.esporte)}` : ''}
               {suspeita.criadaEm ? ` · entrou na fila ${diaEMes(suspeita.criadaEm)}` : ''}
             </p>
           </div>

@@ -8,10 +8,8 @@ import {
 } from './contestacoes.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
-import { ESPORTES } from './liga.ts'
+import { esporteEmTexto } from './liga.ts'
 import { diaEMes } from './tempo.ts'
-
-const esporteEmTexto = (e: string) => (ESPORTES.find((x) => x.valor === e)?.rotulo ?? e).toLowerCase()
 
 type Props = { pode: boolean; aba: Aba; aoTrocar: (a: Aba) => void }
 
