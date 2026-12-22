@@ -71,7 +71,7 @@
 .adm .cf-l li.nao .ic { color: var(--painel-vermelho-texto); }
 
 /* ---------- cabeçalho e abas do campeonato ---------- */
-.adm .cp-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.adm .cp-top { gap: 16px; flex-wrap: wrap; }
 .adm .cp-volta { color: inherit; }
 .adm .cp-acs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm .cp-falta {
