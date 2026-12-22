@@ -26,8 +26,8 @@ function BotaoCriar({ pode, grande }: { pode: boolean; grande?: boolean }) {
 
 const PASSOS = [
   ['Criar', 'nome, datas, finalistas e prêmio'],
-  ['Aberta', '3 meses; a tabela conta o ganho desde a abertura'],
-  ['Fechar', 'convida os N primeiros, gera as marcas, puxa para o meio e recalibra as faixas'],
+  ['Aberta', '3 meses; a tabela mostra os Ídolos e depois por pontos'],
+  ['Fechar', 'convida os Ídolos e completa as vagas por pontos, gera as marcas, puxa para o meio e recalibra as faixas'],
   ['Final', 'a equipe cria em Campeonatos, como oficial'],
 ]
 
@@ -95,7 +95,7 @@ function ListaDeTemporadas({ pode }: { pode: boolean }) {
         <section className="tp-vazio cx">
           <i aria-hidden="true"><Icone nome="coroa" /></i>
           <h2>Nenhuma temporada ainda</h2>
-          <p>A Liga já está valendo. Quando a equipe abrir a primeira, a tabela da temporada começa a contar o ganho de pontos de cada pessoa desde a abertura.</p>
+          <p>A Liga já está valendo. Quando a equipe abrir a primeira, a tabela da temporada mostra quem está na final: os Ídolos e, sobrando vaga, os próximos em pontos.</p>
           <BotaoCriar pode={pode} grande />
         </section>
       )}

@@ -10,7 +10,7 @@ import { Janela } from './Janela'
 import { ESPORTES, type Esporte } from './liga.ts'
 import { TabelaDaTemporada } from './TabelaDaTemporada'
 import {
-  diasPara, digitadoDe, ganhoEmTexto, lerTabela, lerUma, linhaDaFinal, periodoEmTexto, podeFechar, situacaoEmTexto,
+  diasPara, digitadoDe, lerTabela, lerUma, linhaDaFinal, periodoEmTexto, podeFechar, situacaoEmTexto,
   type Fechada, type Tabela, type Temporada,
 } from './dadosDaTemporada.ts'
 import { diaEMes } from './tempo.ts'
@@ -158,7 +158,7 @@ function Tabelas({ t, agora, lado }: { t: Temporada; agora: Date; lado: ReactNod
         ))}
       </div>
       <div className="tp-cartoes">
-        <div className="cx"><small className="tp-rot">LINHA DAS FINAIS</small><b>{linha === null ? '—' : ganhoEmTexto(linha)}</b><span>Ganho do {t.finalistas}º colocado</span></div>
+        <div className="cx"><small className="tp-rot">LINHA DAS FINAIS</small><b>{linha === null ? '—' : linha}</b><span>Pontos do {t.finalistas}º colocado</span></div>
         <div className="cx"><small className="tp-rot">FINALISTAS</small><b>{t.finalistas}</b><span>por esporte</span></div>
         <div className="cx"><small className="tp-rot">FALTAM</small><b>{dias}</b><span>{dias === 1 ? 'dia' : 'dias'} para fechar</span></div>
       </div>
@@ -172,7 +172,7 @@ function Tabelas({ t, agora, lado }: { t: Temporada; agora: Date; lado: ReactNod
           )}
           {!erro && tabela === undefined && <p className="estado cx" role="status">Carregando a tabela…</p>}
           {!erro && tabela === null && <p className="estado cx">A tabela dessa temporada não está disponível agora.</p>}
-          {tabela && <TabelaDaTemporada linhas={tabela.jogadores} finalistas={t.finalistas} esporte={rotulo} />}
+          {tabela && <TabelaDaTemporada linhas={tabela.jogadores} finalistas={t.finalistas} minimoDeJogos={tabela.minimoDeJogos} esporte={rotulo} />}
         </div>
         {lado}
       </div>
@@ -198,7 +198,7 @@ function Dados({ t }: { t: Temporada }) {
         <>
           <small className="tp-rot">QUANDO FECHAR</small>
           <ul className="tp-efeitos">
-            <li><Icone nome="ok" /><span><b>Convida os {t.finalistas} primeiros de cada esporte</b></span></li>
+            <li><Icone nome="ok" /><span><b>Convida os {t.finalistas} finalistas de cada esporte</b>Os Ídolos; sobrando vaga, os próximos em pontos.</span></li>
             <li><Icone nome="ok" /><span><b>Gera as marcas do elo em que cada um terminou</b></span></li>
             <li><Icone nome="ok" /><span><b>Puxa todo mundo para o meio e recalibra as faixas</b></span></li>
           </ul>

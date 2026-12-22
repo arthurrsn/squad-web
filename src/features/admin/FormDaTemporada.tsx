@@ -118,7 +118,7 @@ export function FormDaTemporada({ modo, inicial, pode, rotulo, salvar, aoMudar, 
         </div>
         <Campo
           id={id('finalistas')} rotulo="FINALISTAS" erro={erros.finalistas}
-          ajuda={`Os ${d.finalistas || 'N'} com mais ganho de pontos em cada esporte são convidados para a final.${aberta ? ' Muda na hora a linha da final e o "faltam X pontos" de todo mundo.' : ''}`}
+          ajuda={`São ${d.finalistas || 'N'} vagas por esporte: os Ídolos e, sobrando vaga, os próximos em pontos.${aberta ? ' Muda na hora a linha da final e o "faltam X pontos" de todo mundo.' : ''}`}
         >
           <div className="tp-com-sufixo">
             <input id={id('finalistas')} className="tp-in" type="number" inputMode="numeric" min={1} max={FINALISTAS_MAX} value={d.finalistas}

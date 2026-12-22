@@ -15,9 +15,8 @@ export type Temporada = {
   situacao: Situacao
 }
 
-export type Linha = { posicao: number; userId: string; nome: string | null; fotoUrl: string | null; elo: number | null; ganho: number }
-export type Eu = { posicao: number | null; ganho: number; faltaParaFinal: number; naFinal: boolean }
-export type Tabela = { temporadaId: string; jogadores: Linha[]; eu: Eu | null }
+export type Linha = { posicao: number; userId: string; nome: string | null; fotoUrl: string | null; elo: number | null; pontos: number; ganho: number; jogos: number }
+export type Tabela = { temporadaId: string; minimoDeJogos: number; jogadores: Linha[] }
 
 export const NOME_MAX = 40
 export const SIGLA_MAX = 8
@@ -65,7 +64,7 @@ function lerLinha(v: unknown): Linha | null {
   const posicao = numero(o?.posicao)
   if (!o || !userId || posicao === null) return null
   const elo = numero(o.elo)
-  return { posicao, userId, nome: texto(o.nome), fotoUrl: url(o.fotoUrl), elo: elo !== null && elo >= 0 && elo <= 5 ? elo : null, ganho: numero(o.ganho) ?? 0 }
+  return { posicao, userId, nome: texto(o.nome), fotoUrl: url(o.fotoUrl), elo: elo !== null && elo >= 0 && elo <= 5 ? elo : null, pontos: numero(o.pontos) ?? 0, ganho: numero(o.ganho) ?? 0, jogos: numero(o.jogos) ?? 0 }
 }
 
 /** Corpo de `GET /temporadas/atual`; sem temporada aberta o servidor responde 204 e o corpo chega nulo. */
@@ -73,11 +72,10 @@ export function lerTabela(corpo: unknown): Tabela | null {
   const o = objeto(corpo)
   const temporadaId = texto(o?.id)
   if (!o || !temporadaId) return null
-  const e = objeto(o.eu)
   return {
     temporadaId,
+    minimoDeJogos: numero(o.minimoDeJogos) ?? 0,
     jogadores: lista(o.jogadores).map(lerLinha).filter((l): l is Linha => l !== null),
-    eu: e ? { posicao: numero(e.posicao), ganho: numero(e.ganho) ?? 0, faltaParaFinal: numero(e.faltaParaFinal) ?? 0, naFinal: e.naFinal === true } : null,
   }
 }
 
@@ -88,9 +86,9 @@ export function lerFechada(corpo: unknown): Fechada {
   return { convidados: lista(o?.convidados).length, marcas: numero(o?.marcas) ?? 0 }
 }
 
-/** O ganho do último finalista: a linha da final. Nula se a tabela carregada (até 50) não chega nela. */
+/** Os pontos do último finalista: a linha da final. Nula se a tabela carregada (até 50) não chega nela. */
 export function linhaDaFinal(t: Tabela, finalistas: number): number | null {
-  return t.jogadores.find((l) => l.posicao === finalistas)?.ganho ?? null
+  return t.jogadores.find((l) => l.posicao === finalistas)?.pontos ?? null
 }
 
 export const ganhoEmTexto = (ganho: number): string => (ganho > 0 ? `+${ganho}` : `${ganho}`)

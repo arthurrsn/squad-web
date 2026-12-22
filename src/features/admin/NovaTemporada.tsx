@@ -44,7 +44,7 @@ export function NovaTemporada({ pode }: { pode: boolean }) {
             <div><dt>Duração</dt><dd>{dias ? `${dias} dias` : '—'}</dd></div>
           </dl>
           <ul className="tp-efeitos">
-            <li><Icone nome="ok" /><span><b>Os pontos da Liga não mudam ao abrir</b>A tabela da temporada conta só o ganho desde a abertura.</span></li>
+            <li><Icone nome="ok" /><span><b>Os pontos da Liga não mudam ao abrir</b>A tabela mostra os Ídolos e depois quem tem mais pontos.</span></li>
             <li><Icone nome="ok" /><span><b>O ajuste para o meio e as faixas novas vêm no fechamento</b></span></li>
             <li className="nao"><Icone nome="x" /><span><b>A final não é criada aqui</b>Depois de fechar, crie em Campeonatos como oficial.</span></li>
           </ul>

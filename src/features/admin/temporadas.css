@@ -122,7 +122,6 @@
 .adm .tp-e5 { color: var(--elo-5); }
 .adm .tp-sem { color: var(--painel-texto-3); font-size: 14px; }
 .adm .tp-ganho { font: 700 16px var(--font-mono); color: var(--painel-verde-luz); }
-.adm .tp-ganho.neg { color: var(--painel-vermelho-texto); }
 .adm .tp-corte td { padding: 8px 18px; background: var(--painel-amarelo-fundo); color: var(--painel-amarelo); font: 700 10px var(--font-mono); letter-spacing: 1.3px; border-top: 1px dashed var(--painel-amarelo); }
 .adm .tp-tabela footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--painel-linha); color: var(--painel-texto-3); font: 500 14px/1.4 var(--font-display); }
 .adm .tp-pag { display: flex; gap: 6px; }

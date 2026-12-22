@@ -78,21 +78,23 @@ test('lista: ignora item quebrado e guarda o cursor', () => {
   assert.deepEqual(lerListaDeTemporadas(null), { itens: [], proximo: null })
 })
 
-test('tabela: 204 (corpo nulo) é sem tabela; a linha da final é o ganho do N-ésimo', () => {
+test('tabela: 204 (corpo nulo) é sem tabela; a linha da final são os pontos do N-ésimo', () => {
   assert.equal(lerTabela(null), null)
   const t = lerTabela({
     id: 't1',
+    minimoDeJogos: 12,
     jogadores: [
-      { posicao: 1, userId: 'a', nome: 'Gui', fotoUrl: null, elo: 4, ganho: 212 },
-      { posicao: 2, userId: 'b', nome: 'Bia', fotoUrl: null, elo: 9, ganho: 198 },
+      { posicao: 1, userId: 'a', nome: 'Gui', fotoUrl: null, elo: 4, pontos: 1212, ganho: 12, jogos: 14 },
+      { posicao: 2, userId: 'b', nome: 'Bia', fotoUrl: null, elo: 9, pontos: 1198, ganho: 98, jogos: 3 },
       { posicao: 3, nome: 'sem id', ganho: 1 },
     ],
-    eu: { posicao: null, ganho: 0, faltaParaFinal: 200, naFinal: false },
   })
   assert.ok(t)
   assert.equal(t.jogadores.length, 2)
   assert.equal(t.jogadores[1].elo, null)
-  assert.equal(linhaDaFinal(t, 2), 198)
+  assert.equal(linhaDaFinal(t, 2), 1198)
+  assert.equal(t.minimoDeJogos, 12)
+  assert.equal(t.jogadores[1].jogos, 3)
   assert.equal(linhaDaFinal(t, 8), null)
 })
 

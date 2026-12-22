@@ -39,7 +39,7 @@ export function FecharTemporada({ temporada, aoFechar, aoTerminar }: Props) {
         </p>
         <small className="tp-rot">O QUE ACONTECE</small>
         <ul className="tp-efeitos">
-          <li><Icone nome="ok" /><span><b>Convida os {n} primeiros de cada esporte</b>Até {convites} convites nas Novidades: futebol, vôlei e futevôlei.</span></li>
+          <li><Icone nome="ok" /><span><b>Convida os {n} finalistas de cada esporte</b>Os Ídolos; sobrando vaga, os próximos em pontos. Até {convites} convites nas Novidades: futebol, vôlei e futevôlei.</span></li>
           <li><Icone nome="ok" /><span><b>Gera as marcas do elo em que cada um terminou</b>Como "Craque · {temporada.sigla || 'T1'}", para quem jogou ranqueada na temporada.</span></li>
           <li><Icone nome="ok" /><span><b>Puxa todo mundo para o meio</b>Cada pessoa fica com 85% da distância até a mediana do esporte. Com mediana 1000, quem tem 1400 fica com 1340.</span></li>
           <li><Icone nome="ok" /><span><b>Recalibra as faixas dos elos</b>Pela distribuição real. As faixas novas aparecem na Configuração da Liga.</span></li>
