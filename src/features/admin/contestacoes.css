@@ -8,6 +8,8 @@
 .adm .ct-abas button[aria-selected='true'] { background: var(--painel-texto); color: var(--painel-fundo); border-color: var(--painel-texto); }
 .adm .ct-abas button:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
 
+/* Sem a foto que a linha das suspeitas tem: o texto ocupa a sobra e o prazo encosta na direita. */
+.adm .sp-fila button:has(> .sp-txt:first-child) { grid-template-columns: minmax(0, 1fr) auto; }
 .adm .sp-tag.ct-PARA_DECIDIR { background: var(--painel-amarelo-fundo); color: var(--painel-amarelo); }
 .adm .sp-tag.ct-ESPERANDO_OUTRO_LADO { background: var(--painel-caixa); color: var(--painel-texto-2); }
 .adm .sp-tag.ct-DECIDIDA { background: var(--painel-verde-escuro); color: var(--painel-verde-luz); }

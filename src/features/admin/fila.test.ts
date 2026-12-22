@@ -89,6 +89,8 @@ test('a confirmação diz o que acontece em cada alvo', () => {
 test('erros: a mensagem do servidor nos de negócio, e nada técnico nos outros', () => {
   const resolvida = new ApiError(404, { codigo: 'SEM_DENUNCIA_ABERTA', mensagem: 'Essas denúncias já foram resolvidas.' })
   assert.equal(mensagemDoErro(resolvida), 'Essas denúncias já foram resolvidas.')
+  const semEmpate = { codigo: 'VALIDACAO', mensagem: 'Dados inválidos.', campos: { placarB: 'Nesse esporte não existe empate.' } }
+  assert.equal(mensagemDoErro(new ApiError(400, semEmpate)), 'Nesse esporte não existe empate.')
   assert.equal(mensagemDoErro(new ApiError(429, null)), 'Muitas tentativas. Espera um pouco e tenta de novo.')
   assert.equal(mensagemDoErro(new ApiError(500, { mensagem: 'NullPointerException' })), SEM_SERVIDOR)
   assert.equal(mensagemDoErro(new TypeError('Failed to fetch')), SEM_SERVIDOR)
