@@ -292,9 +292,6 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
       <Celular rotulo="Assim aparece no app" legenda="Muda enquanto você mexe. Arraste no cartaz para posicionar; os times são de exemplo, para conferir a leitura.">
         <TelaDoApp
           maxTimes={ficha.dados.maxTimes}
-          arte={a}
-          fotoUrl={a.fundo.fotoUrl}
-          texturaUrl={a.textura.arquivoUrl}
           cartaz={
             <Cartaz
               arte={a}
@@ -303,7 +300,6 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
               fotoUrl={a.fundo.fotoUrl}
               texturaUrl={a.textura.arquivoUrl}
               mexer={ajustando ? { camada: ajustando, aoAjustar: ajustar } : undefined}
-              naPagina
             />
           }
         />

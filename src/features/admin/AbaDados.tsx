@@ -261,17 +261,14 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
       >
         <TelaDoApp
           maxTimes={/^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 8}
-          arte={ficha?.arte ?? ARTE_PADRAO}
-          fotoUrl={ficha?.arte.fundo.fotoUrl ?? null}
-          texturaUrl={ficha?.arte.textura.arquivoUrl ?? null}
           cartaz={<Cartaz
-          naPagina
           arte={ficha?.arte ?? ARTE_PADRAO}
           dados={{
             nome: f.nome.trim(),
             edicao: f.edicao.trim() || null,
             subtitulo: f.subtitulo.trim() || null,
             esporte: f.esporte,
+            formato: f.formato,
             maxTimes: /^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 0,
             localNome: f.localNome.trim() || null,
             comecaEm: doCampo(f.comecaEm),
