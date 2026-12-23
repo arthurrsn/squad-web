@@ -201,7 +201,9 @@
 .adm .ctz-sub { font: 500 12px/1.35 var(--font-display); color: var(--painel-texto-2); }
 .adm .ctz-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .adm .ctz-chips i { font: 700 8px var(--font-mono); font-style: normal; letter-spacing: 1px; padding: 4px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); }
-.adm .ctz-onde { font: 500 11px var(--font-display); color: var(--painel-texto-2); }
+.adm .ctz-onde { display: flex; flex-wrap: wrap; gap: 2px 12px; font: 500 11px var(--font-display); color: var(--painel-texto-2); }
+.adm .ctz-onde span { display: inline-flex; align-items: center; gap: 4px; }
+.adm .ctz-onde .ic { width: 12px; height: 12px; flex: none; }
 .adm .cp-cel-m .ctz { height: 100%; aspect-ratio: auto; }
 .adm .ctz-modelos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .adm .ctz-mod {
@@ -434,14 +436,13 @@
 
 /* A tela do app em volta do cartaz (Dados e Arte): o cartaz só no topo, como no app, com times de exemplo embaixo. */
 .adm .cp-cel-m:has(.app-tela) { overflow-y: auto; scrollbar-width: none; position: relative; }
-.adm .app-tela { min-height: 100%; display: flex; flex-direction: column; color: #fff; font-family: var(--font-display); position: relative; overflow: clip; container-type: inline-size; isolation: isolate; }
+.adm .app-tela { --app-preto: #0c0c0c; min-height: 100%; display: flex; flex-direction: column; background: var(--app-preto); color: #fff; font-family: var(--font-display); position: relative; overflow: clip; container-type: inline-size; isolation: isolate; }
 .adm .app-tela > * { position: relative; }
-.adm .app-tela > .ctz-tx { position: absolute; z-index: 0; pointer-events: none; }
-/* A foto fica no tamanho do cartaz e se funde na cor de fundo da página. */
-.adm .app-tela > .app-foto { position: absolute; inset: 0 0 auto; height: calc(100cqw * 430 / 390 + 40px); mask-image: linear-gradient(180deg, #000 70%, transparent); }
 .adm .app-tela > .app-nav { position: sticky; }
 .adm .app-topo { position: relative; }
 .adm .app-topo .ctz { aspect-ratio: 390 / 430; height: auto; padding-bottom: 46px; }
+/* O cartaz (fundo, foto, textura e arte) se funde no preto do app logo depois da linha do organizador. */
+.adm .app-topo::after { content: ''; position: absolute; inset: auto 0 0; height: 64px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent, var(--app-preto)); }
 .adm .app-bt { position: absolute; top: 14px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; color: #fff; pointer-events: none; }
 .adm .app-bt .ic { width: 18px; height: 18px; }
 .adm .app-bt.esq { left: 10px; }
@@ -458,8 +459,11 @@
 .adm .app-barras i { flex: 1; height: 4px; border-radius: 2px; background: #2a2a2a; }
 .adm .app-barras i.on { background: #f97316; }
 .adm .app-times { list-style: none; margin: 0; padding: 0 14px; display: flex; flex-direction: column; gap: 5px; }
-.adm .app-times li { border-radius: 8px; padding: 8px 10px; color: #000; display: flex; flex-direction: column; gap: 2px; background-image: repeating-linear-gradient(-60deg, transparent 0 7px, rgba(0, 0, 0, 0.08) 7px 12px) !important; background-blend-mode: normal; }
+.adm .app-times li { border-radius: 8px; padding: 8px 10px; color: #000; display: flex; flex-direction: column; gap: 2px; overflow: hidden; position: relative; }
+.adm .app-times li > b, .adm .app-times li > small { position: relative; }
 .adm .app-times li.preto { color: #fff; border: 1px solid #333; }
+.adm .app-time-ic { position: absolute; right: 52px; top: 50%; translate: 0 -50%; height: 140%; aspect-ratio: 1; fill: #000; opacity: 0.2; pointer-events: none; }
+.adm .app-times li.preto .app-time-ic { fill: #fff; opacity: 0.25; }
 .adm .app-times b { font: 900 16px/1 var(--font-grito); text-transform: uppercase; }
 .adm .app-times small { font: 700 6.5px var(--font-mono); letter-spacing: 1px; opacity: 0.75; }
 .adm .app-inscrever { margin: 10px 14px 0; background: var(--green); color: #000; border-radius: 9px; text-align: center; padding: 10px; font: 700 11px var(--font-display); }

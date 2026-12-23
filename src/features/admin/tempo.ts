@@ -99,6 +99,18 @@ export function diaEMes(iso: string | null): string {
   return d ? semPonto(formatoDiaMes.format(d)).replace(' de ', ' ') : ''
 }
 
+const formatoCartaz = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+
+/** "Sáb 13 dez · 8h" (e "8h30" fora da hora cheia): o dia e a hora no cartaz do campeonato no app. */
+export function diaEHoraDoCartaz(iso: string | null): string {
+  const d = data(iso)
+  if (!d) return ''
+  const p = partes(formatoCartaz, d)
+  const semana = semPonto(p.weekday)
+  const hora = p.minute === '00' ? `${Number(p.hour)}h` : `${Number(p.hour)}h${p.minute}`
+  return `${semana.charAt(0).toUpperCase()}${semana.slice(1)} ${p.day} ${semPonto(p.month)} · ${hora}`
+}
+
 /** O dia em Brasília no formato do campo de data: "2026-12-08". */
 export function diaDoCampo(iso: string | null): string {
   const d = data(iso)

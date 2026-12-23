@@ -2,26 +2,30 @@ import { ArrastarCamada } from './ArrastarCamada'
 import type { Ajuste, Arte, Camada } from './arteDoCartaz.ts'
 import { fundoDoCartaz, lugar, lugarDaTextura, textura } from './camadasDoCartaz.ts'
 import { nomeDoEsporte } from './campeonatos.ts'
-import type { Dados } from './fichaDoCampeonato.ts'
-import { diaEMes } from './tempo.ts'
+import type { Dados, Formato } from './fichaDoCampeonato.ts'
+import { Icone } from './Icone'
+import { diaEHoraDoCartaz } from './tempo.ts'
 import { textoSobre } from './posts.ts'
 
-type DadosDoCartaz = Pick<Dados, 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'maxTimes' | 'localNome' | 'comecaEm'>
-/**
- * Com {@code naPagina}, o cartaz não pinta fundo nem textura: a tela do app pinta os dois na página inteira (o fundo
- * do campeonato é da página, não só do topo). Com {@code mexer}, arrastar o cartaz move a camada escolhida (e as setas, com o cartaz focado). */
+type DadosDoCartaz = Pick<Dados, 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'formato' | 'maxTimes' | 'localNome' | 'comecaEm'>
+/** Com {@code mexer}, arrastar o cartaz move a camada escolhida (e as setas, com o cartaz focado). */
 type Mexer = { camada: Camada; aoAjustar: (camada: Camada, ajuste: Ajuste) => void }
-type Props = { arte: Arte; dados: DadosDoCartaz; arteUrl: string | null; fotoUrl: string | null; texturaUrl: string | null; mexer?: Mexer; naPagina?: boolean }
+type Props = { arte: Arte; dados: DadosDoCartaz; arteUrl: string | null; fotoUrl: string | null; texturaUrl: string | null; mexer?: Mexer }
+
+// A etiqueta do formato no cartaz do app (rotuloDoFormato, em maiúsculas e com "+" no lugar do "e").
+const ETIQUETA_DO_FORMATO: Record<Formato, string> = { GRUPOS_E_MATA_MATA: 'GRUPOS + MATA-MATA', MATA_MATA: 'MATA-MATA', PONTOS_CORRIDOS: 'PONTOS CORRIDOS' }
 
 const NOME_DA_CAMADA: Record<Camada, string> = { arte: 'a arte', textura: 'a textura', grafite: 'o grafite' }
 
 /** A prévia do cartaz do app enquanto a equipe mexe na aba Arte e cores (o desenho de campeonato-app). */
-export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer, naPagina }: Props) {
-  const camada = naPagina ? null : textura(arte, texturaUrl)
+export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer }: Props) {
+  const camada = textura(arte, texturaUrl)
   const nome = dados.nome || 'Campeonato'
   const fita = arte.fita.trim()
+  const formato = ETIQUETA_DO_FORMATO[dados.formato]
+  const quando = diaEHoraDoCartaz(dados.comecaEm)
   return (
-    <div className="ctz" style={naPagina ? undefined : fundoDoCartaz(arte, fotoUrl)}>
+    <div className="ctz" style={fundoDoCartaz(arte, fotoUrl)}>
       {camada && <div className="ctz-tx" style={{ ...camada, ...lugarDaTextura(arte.ajustes.textura) }} aria-hidden="true" />}
       {arte.textura.tipo === 'GRAFITE' && (
         <div className="ctz-graf" style={lugar(arte.ajustes.grafite)} aria-hidden="true">{Array.from({ length: 5 }, () => nome).join(' ')}</div>
@@ -38,9 +42,13 @@ export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer, naPag
         <span className="ctz-chips">
           <i style={{ background: arte.corDestaque, color: textoSobre(arte.corDestaque) }}>INSCRIÇÕES ABERTAS</i>
           <i>{nomeDoEsporte(dados.esporte).toUpperCase()}</i>
+          <i>{formato}</i>
           {dados.maxTimes > 0 && <i>{dados.maxTimes} TIMES</i>}
         </span>
-        <span className="ctz-onde">{dados.comecaEm ? `${diaEMes(dados.comecaEm)} · ` : ''}{dados.localNome ?? 'Local do campeonato'}</span>
+        <span className="ctz-onde">
+          {quando && <span><Icone nome="cal" />{quando}</span>}
+          <span><Icone nome="local" />{dados.localNome ?? 'Local do campeonato'}</span>
+        </span>
       </div>
       {mexer && (
         <ArrastarCamada
