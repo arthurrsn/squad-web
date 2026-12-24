@@ -8,15 +8,35 @@ test('grupos: rodízio como no sorteio e cruzamento 1ºA x 2ºB, depois 1ºB x 2
   assert.deepEqual(p.grupos[0].times, ['Time 1', 'Time 3', 'Time 5', 'Time 7'])
   assert.deepEqual(p.chave.map((r) => r.nome), ['Semifinal', 'Final'])
   assert.deepEqual(p.chave[0].jogos.map((j) => `${j.a} x ${j.b}`), ['1º A x 2º B', '1º B x 2º A'])
-  assert.deepEqual(p.chave[1].jogos[0], { n: 3, a: 'Venc. jogo 1', b: 'Venc. jogo 2' })
+  assert.deepEqual(p.chave[1].jogos[0], { n: 3, a: 'Venc. jogo 1', b: 'Venc. jogo 2', centro: 1, seguinte: null })
 })
 
-test('mata-mata com folga: os primeiros da chave folgam e já aparecem na rodada seguinte', () => {
-  const p = previaDoFormato('MATA_MATA', 6, null, null)
+const jogosDe = (times: number) => {
+  const p = previaDoFormato('MATA_MATA', times, null, null)
   assert.ok(p && p.tipo === 'mata')
-  assert.deepEqual(p.chave[0].jogos.map((j) => `${j.a} x ${j.b}`), ['Time 1 x folga', 'Time 4 x Time 5', 'Time 2 x folga', 'Time 3 x Time 6'])
-  assert.deepEqual(p.chave[1].jogos.map((j) => `${j.a} x ${j.b}`), ['Time 1 x Venc. jogo 1', 'Time 2 x Venc. jogo 2'])
-  assert.equal(p.chave[2].nome, 'Final')
+  return p.chave
+}
+
+test('mata-mata com 9 times: 4 jogos e só o Time 1 passa direto', () => {
+  const chave = jogosDe(9)
+  assert.deepEqual(chave.map((r) => r.nome), ['Oitavas', 'Quartas', 'Semifinal', 'Final'])
+  assert.deepEqual(chave[0].jogos.map((j) => `${j.a} x ${j.b}`), ['Time 8 x Time 9', 'Time 1 x folga', 'Time 4 x Time 5', 'Time 2 x Time 7', 'Time 3 x Time 6'])
+  assert.deepEqual(chave[1].jogos.map((j) => `${j.a} x ${j.b}`), ['Venc. jogo 1 x folga', 'Time 1 x Venc. jogo 2', 'Venc. jogo 3 x Venc. jogo 4'])
+})
+
+test('de 2 a 64 times: todos jogam em pares, no máximo 1 passa direto por fase e a chave fecha com um campeão', () => {
+  for (let times = 2; times <= 64; times++) {
+    const chave = jogosDe(times)
+    let vivos = times
+    for (const fase of chave) {
+      const jogos = fase.jogos.filter((j) => j.n > 0).length
+      assert.equal(jogos, Math.floor(vivos / 2), `${times} times`)
+      assert.equal(fase.jogos.length - jogos, vivos % 2, `${times} times`)
+      vivos -= jogos
+    }
+    assert.equal(vivos, 1)
+    assert.equal(chave.flatMap((f) => f.jogos).filter((j) => j.n > 0).length, times - 1)
+  }
 })
 
 test('pontos corridos e números que não fecham', () => {

@@ -156,15 +156,16 @@ export const temResultado = (j: Pick<Jogo, 'placarA' | 'wo'>) => j.placarA !== n
 
 const NOMES_DA_RODADA: Record<number, string> = { 1: 'Final', 2: 'Semifinal', 4: 'Quartas', 8: 'Oitavas' }
 
-/** O nome de cada rodada do mata-mata pelo número de jogos dela: 1 é a final, 2 a semifinal... */
+/** O nome de cada rodada do mata-mata pela distância até a final: com folga, a fase tem menos jogos do que o nome diz. */
 export function rodadasDoMataMata(jogos: Jogo[]): { rodada: number; nome: string; jogos: Jogo[] }[] {
   const porRodada = new Map<number, Jogo[]>()
   for (const j of jogos.filter((x) => x.fase === 'MATA_MATA')) porRodada.set(j.rodada, [...(porRodada.get(j.rodada) ?? []), j])
+  const ultima = Math.max(0, ...porRodada.keys())
   return [...porRodada.entries()]
     .sort(([a], [b]) => a - b)
     .map(([rodada, js]) => ({
       rodada,
-      nome: NOMES_DA_RODADA[js.length] ?? `${js.length * 2} times`,
+      nome: NOMES_DA_RODADA[2 ** (ultima - rodada)] ?? `Rodada ${rodada}`,
       jogos: js.sort((a, b) => a.ordem - b.ordem),
     }))
 }
@@ -185,8 +186,12 @@ export function proximaFase(jogoId: string, d: Detalhe | null): string | null {
   const j = d?.jogos.find((x) => x.id === jogoId)
   if (!j || j.fase !== 'MATA_MATA') return null
   const rodadas = rodadasDoMataMata(d?.jogos ?? [])
-  const i = rodadas.findIndex((r) => r.rodada === j.rodada)
-  const proxima = rodadas[i + 1]
+  // Onde alguém passa direto não há jogo: o vencedor segue para a fase depois dela.
+  let ordem = j.ordem
+  const proxima = rodadas.filter((r) => r.rodada > j.rodada).find((r) => {
+    ordem = Math.ceil(ordem / 2)
+    return r.jogos.some((x) => x.ordem === ordem)
+  })
   return proxima ? `a ${proxima.nome.toLowerCase()}` : null
 }
 

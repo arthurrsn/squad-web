@@ -37,7 +37,7 @@ export function ComoFicaOFormato({ formato, times, tamanho, passam }: { formato:
       {p.tipo === 'mata' && (
         <>
           <Chave rodadas={p.chave} />
-          {p.chave[0].jogos.some((j) => j.b === 'folga') && <p className="aj">Com times que não fecham a chave, os primeiros do sorteio folgam e já entram na rodada seguinte.</p>}
+          {p.chave.some((r) => r.jogos.some((j) => j.b === 'folga')) && <p className="aj">Em cada fase todos jogam em pares. Quando o número fica ímpar, só 1 passa direto, e nunca o mesmo duas vezes.</p>}
         </>
       )}
     </section>
@@ -64,22 +64,20 @@ function Chave({ rodadas }: { rodadas: RodadaDaPrevia[] }) {
   const primeira = rodadas[0].jogos.length
   const altura = primeira * VAGA
   const largura = (rodadas.length + 1) * (COL + VAO)
-  const centro = (r: number, j: number) => (j + 0.5) * 2 ** r * VAGA
-  const linhas: { d: string; final: boolean }[] = []
+  const linhas: { d: string; classe?: string }[] = []
   rodadas.forEach((rodada, r) =>
-    rodada.jogos.forEach((_, j) => {
+    rodada.jogos.forEach((j) => {
       const x = r * (COL + VAO) + COL
-      const y = centro(r, j) + 14
-      const ultima = r === rodadas.length - 1
-      const y2 = ultima ? y : centro(r + 1, Math.floor(j / 2)) + 14
-      linhas.push({ d: `M${x} ${y} H${x + VAO / 2} V${y2} H${x + VAO}`, final: ultima })
+      const y = j.centro * VAGA + 14
+      const y2 = j.seguinte === null ? y : j.seguinte * VAGA + 14
+      linhas.push({ d: `M${x} ${y} H${x + VAO / 2} V${y2} H${x + VAO}`, classe: j.seguinte === null ? 'final' : j.b === 'folga' ? 'direto' : undefined })
     }),
   )
   return (
     <div className="cp-chave" role="list" aria-label="Chave do mata-mata">
       <div className="cp-chave-tela" style={{ width: largura, height: altura + 28 }}>
         <svg width={largura} height={altura + 28} aria-hidden="true">
-          {linhas.map((l, i) => <path key={i} d={l.d} className={l.final ? 'final' : undefined} />)}
+          {linhas.map((l, i) => <path key={i} d={l.d} className={l.classe} />)}
         </svg>
         {rodadas.map((rodada, r) => (
           <div key={rodada.nome} role="listitem" aria-label={rodada.nome}>
@@ -88,15 +86,15 @@ function Chave({ rodadas }: { rodadas: RodadaDaPrevia[] }) {
               <div
                 key={i}
                 className={`cp-jogo${j.b === 'folga' ? ' folga' : ''}${r === rodadas.length - 1 ? ' final' : ''}`}
-                style={{ left: r * (COL + VAO), top: centro(r, i) + 14 - ALTURA / 2, width: COL, height: ALTURA }}
+                style={{ left: r * (COL + VAO), top: j.centro * VAGA + 14 - ALTURA / 2, width: COL, height: ALTURA }}
               >
-                {[j.a, j.b].map((v, k) => <span key={k} style={corDaVaga(v)}>{v === 'folga' ? 'folga' : v}</span>)}
+                {[j.a, j.b].map((v, k) => <span key={k} style={corDaVaga(v)}>{v === 'folga' ? 'passa direto' : v}</span>)}
                 {j.n > 0 && <em>J{j.n}</em>}
               </div>
             ))}
           </div>
         ))}
-        <div className="cp-campeao" style={{ left: rodadas.length * (COL + VAO), top: centro(rodadas.length - 1, 0) + 14 - 22 }}>
+        <div className="cp-campeao" style={{ left: rodadas.length * (COL + VAO), top: rodadas[rodadas.length - 1].jogos[0].centro * VAGA + 14 - 22 }}>
           <span aria-hidden="true">★</span> Campeão
         </div>
       </div>

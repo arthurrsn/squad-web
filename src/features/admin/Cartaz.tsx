@@ -1,3 +1,4 @@
+import marca from '../../assets/marca-squad.png'
 import { ArrastarCamada } from './ArrastarCamada'
 import type { Ajuste, Arte, Camada } from './arteDoCartaz.ts'
 import { fundoDoCartaz, lugar, lugarDaTextura, textura } from './camadasDoCartaz.ts'
@@ -26,21 +27,23 @@ export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer }: Pro
   const quando = diaEHoraDoCartaz(dados.comecaEm)
   return (
     <div className="ctz" style={fundoDoCartaz(arte, fotoUrl)}>
-      {camada && <div className="ctz-tx" style={{ ...camada, ...lugarDaTextura(arte.ajustes.textura) }} aria-hidden="true" />}
-      {arte.textura.tipo === 'GRAFITE' && (
-        <div className="ctz-graf" style={lugar(arte.ajustes.grafite)} aria-hidden="true">{Array.from({ length: 5 }, () => nome).join(' ')}</div>
-      )}
-      {arteUrl && arte.artePosicao !== 'NENHUMA' && (
-        <img className={arte.artePosicao === 'GIGANTE' ? 'ctz-arte gig' : 'ctz-arte'} style={lugar(arte.ajustes.arte)} src={arteUrl} alt="" />
-      )}
+      <div className="ctz-camadas">
+        {camada && <div className="ctz-tx" style={{ ...camada, ...lugarDaTextura(arte.ajustes.textura) }} aria-hidden="true" />}
+        {arte.textura.tipo === 'GRAFITE' && (
+          <div className="ctz-graf" style={lugar(arte.ajustes.grafite)} aria-hidden="true">{Array.from({ length: 5 }, () => nome).join(' ')}</div>
+        )}
+        {arteUrl && arte.artePosicao !== 'NENHUMA' && (
+          <img className={arte.artePosicao === 'GIGANTE' ? 'ctz-arte gig' : 'ctz-arte'} style={lugar(arte.ajustes.arte)} src={arteUrl} alt="" />
+        )}
+      </div>
       <div className="ctz-c">
         {fita && <span className="ctz-fita" style={{ background: arte.corFita, color: textoSobre(arte.corFita) }}>{fita}</span>}
-        <span className="ctz-selo">{arte.selo}</span>
+        <span className="ctz-selo" style={{ color: arte.corDestaque, borderColor: arte.corDestaque }}><img src={marca} alt="Squad" />OFICIAL</span>
         <small style={{ color: arte.corDestaque }}>CAMPEONATO{dados.edicao ? ` · ${dados.edicao.toUpperCase()}` : ''}</small>
-        <b className="ctz-nome">{nome}</b>
+        <b className={nome.length <= 12 ? 'ctz-nome curto' : 'ctz-nome'}>{nome}</b>
         {dados.subtitulo && <span className="ctz-sub">{dados.subtitulo}</span>}
         <span className="ctz-chips">
-          <i style={{ background: arte.corDestaque, color: textoSobre(arte.corDestaque) }}>INSCRIÇÕES ABERTAS</i>
+          <i style={{ background: arte.corDestaque, borderColor: arte.corDestaque, color: textoSobre(arte.corDestaque) }}>INSCRIÇÕES ABERTAS</i>
           <i>{nomeDoEsporte(dados.esporte).toUpperCase()}</i>
           <i>{formato}</i>
           {dados.maxTimes > 0 && <i>{dados.maxTimes} TIMES</i>}
