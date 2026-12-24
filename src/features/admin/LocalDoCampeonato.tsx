@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import icone from '../../assets/icone-squad.png'
 import { buscarLugares, buscarQuadras, enderecoDoPonto, resolverLugar } from './api.ts'
 import { erroDaTela } from './erros.ts'
+import { cidadeDoEndereco } from './diasDoCampeonato.ts'
 import { Icone } from './Icone'
 import { fraseDoExplorar, linkDoLugar, ladrilhos, paraPixel, ZOOM_DO_MAPA, ZOOM_MAX, ZOOM_MIN, lerEnderecoDoPonto, lerLugarResolvido, temNomeProprio, lerLugares, lerQuadras, moverPino, type LugarAchado, type QuadraAchada } from './local.ts'
 
@@ -13,12 +14,15 @@ type Props = {
   raioKm: number
   erro?: string
   aoMudar: (l: Partial<Local>) => void
+  rotulo?: string
+  /** Jogo a jogo: só a cidade; o lugar certo é marcado em cada jogo. */
+  soCidade?: boolean
 }
 
 const ESPERA_MS = 300
 
 /** Onde: busca de quadra da Squad ou endereço, mapa com o pino que se arrasta e quem vê no Explorar. */
-export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Props) {
+export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar, rotulo = 'LOCAL', soCidade = false }: Props) {
   const id = useId()
   const [digitado, setDigitado] = useState<string | null>(null)
   const [quadras, setQuadras] = useState<QuadraAchada[]>([])
@@ -65,7 +69,7 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
     const controle = new AbortController()
     const espera = setTimeout(() => {
       Promise.all([
-        buscarQuadras(termo, controle.signal).then(lerQuadras),
+        soCidade ? Promise.resolve([]) : buscarQuadras(termo, controle.signal).then(lerQuadras),
         termo.length >= 3 ? buscarLugares(termo, sessao.current, controle.signal).then(lerLugares).catch(() => []) : Promise.resolve([]),
       ])
         .then(([q, l]) => {
@@ -81,7 +85,7 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
       clearTimeout(espera)
       controle.abort()
     }
-  }, [termo])
+  }, [termo, soCidade])
 
   function escolherQuadra(q: QuadraAchada) {
     aoMudar({ localNome: q.nome, endereco: q.endereco, latitude: q.latitude, longitude: q.longitude, quadraId: q.quadraId })
@@ -100,7 +104,7 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
     try {
       const lugar = lerLugarResolvido(await resolverLugar(l.id, sessaoDaBusca))
       if (!lugar) throw new Error('sem ponto')
-      aoMudar({ ...base, endereco: lugar.endereco, latitude: lugar.latitude, longitude: lugar.longitude })
+      aoMudar({ ...base, ...(soCidade && { localNome: cidadeDoEndereco(lugar.endereco) }), endereco: lugar.endereco, latitude: lugar.latitude, longitude: lugar.longitude })
     } catch {
       aoMudar({ ...base, latitude: null, longitude: null })
       setErroDoPonto('Não deu para achar esse endereço no mapa. Tente de novo ou escolha outro da lista.')
@@ -112,7 +116,7 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
   const aberta = digitado !== null && termo.length >= 2
   return (
     <div className="cmp">
-      <label className="rot" htmlFor={`${id}-b`}>LOCAL</label>
+      <label className="rot" htmlFor={`${id}-b`}>{rotulo}</label>
       <div className="busca-wrap cp-local">
         <div className={erro ? 'busca inv' : 'busca'}>
           <Icone nome="busca" />
@@ -121,7 +125,7 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
             type="search"
             value={digitado ?? escolhido}
             maxLength={100}
-            placeholder="Quadra da Squad ou endereço"
+            placeholder={soCidade ? 'Buscar a cidade' : 'Quadra da Squad ou endereço'}
             aria-invalid={erro ? true : undefined}
             aria-expanded={aberta}
             aria-controls={`${id}-r`}
@@ -149,12 +153,12 @@ export function LocalDoCampeonato({ valor, esporte, raioKm, erro, aoMudar }: Pro
           </div>
         )}
       </div>
-      <Mapa valor={valor} frase={fraseDoExplorar(esporte, raioKm)} buscando={buscandoPonto} aoMover={pinoMudou} />
+      <Mapa valor={valor} zoomInicial={soCidade ? ZOOM_MIN : ZOOM_DO_MAPA} travado={soCidade || valor.quadraId !== null} frase={fraseDoExplorar(esporte, raioKm)} buscando={buscandoPonto} aoMover={pinoMudou} />
       {erroDoPonto && <p className="erro" role="alert">{erroDoPonto}</p>}
       {erro && !erroDoPonto && <p className="erro">{erro}</p>}
       {valor.latitude !== null && valor.longitude !== null && (
         <p className="aj">
-          {valor.quadraId ? 'Quadra da Squad: o ponto vem do cadastro da quadra e não muda aqui.' : 'Confira se o pino está no lugar certo.'}{' '}
+          {soCidade ? 'O lugar certo você marca em cada jogo.' : valor.quadraId ? 'Quadra da Squad: o ponto vem do cadastro da quadra e não muda aqui.' : 'Confira se o pino está no lugar certo.'}{' '}
           <a href={linkDoLugar(valor.localNome, valor.endereco, valor.latitude, valor.longitude)} target="_blank" rel="noopener noreferrer">Conferir no Google Maps</a>
         </p>
       )}
@@ -171,10 +175,9 @@ type Arrasto = { oQue: 'mapa' | 'pino'; x0: number; y0: number; dx: number; dy: 
  * O mapa de verdade (ladrilhos do OpenStreetMap, sem biblioteca nem chave). Arrastar o mapa só olha em volta: o pino vai
  * junto, preso ao lugar. Arrastar o pino muda o local. Zoom nos botões, na rodinha e nas teclas + e −.
  */
-function Mapa({ valor, frase, buscando, aoMover }: { valor: Local; frase: string; buscando: boolean; aoMover: (c: Ponto) => void }) {
-  const travado = valor.quadraId !== null
+function Mapa({ valor, zoomInicial, travado, frase, buscando, aoMover }: { valor: Local; zoomInicial: number; travado: boolean; frase: string; buscando: boolean; aoMover: (c: Ponto) => void }) {
   const [arrasto, setArrasto] = useState<Arrasto | null>(null)
-  const [zoom, setZoom] = useState(ZOOM_DO_MAPA)
+  const [zoom, setZoom] = useState(zoomInicial)
   const [olhando, setOlhando] = useState<Ponto | null>(null)
   const [enderecoVisto, setEnderecoVisto] = useState(valor.endereco)
   const caixa = useRef<HTMLDivElement>(null)
@@ -264,7 +267,7 @@ function Mapa({ valor, frase, buscando, aoMover }: { valor: Local; frase: string
           {valor.localNome && <span className="cp-pino-nome">{valor.localNome}</span>}
           {/* Quadra da Squad: o ponto é o do cadastro da quadra (o servidor grava esse), então o pino não se mexe. */}
           {travado ? (
-            <span className="cp-pino travado" role="img" aria-label={`Pino de ${valor.localNome || 'local do campeonato'}, no ponto do cadastro da quadra`}>
+            <span className="cp-pino travado" role="img" aria-label={`Pino de ${valor.localNome || 'local do campeonato'}`}>
               <img src={icone} alt="" width={26} height={26} draggable={false} />
             </span>
           ) : (

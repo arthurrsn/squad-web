@@ -12,7 +12,6 @@ import { mensagemDoErro, perdeuOPainel } from './erros.ts'
 import {
   contaDosGrupos,
   corpoDosDados,
-  doCampo,
   errosDasDatas,
   FORM_NOVO,
   formDosDados,
@@ -27,20 +26,27 @@ import {
 import { Icone } from './Icone'
 import { objeto, texto } from './ler.ts'
 import { Chips, Secao } from './PartesDoForm'
-import { LocalDoCampeonato } from './LocalDoCampeonato'
+import { OndeEQuando } from './OndeEQuando'
+import { erroDosDias, oQueVale } from './diasDoCampeonato.ts'
 import { ComoFicaOFormato } from './ComoFicaOFormato'
 import { diaEMes } from './tempo.ts'
 
 type Props = { ficha: Ficha | null; aoSalvo: (f: Ficha) => void; aoMudarSujo: (s: Sujo) => void }
 
-type Campo = 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'local' | 'inscricoesAte' | 'comecaEm' | 'formato' | 'maxTimes' | 'elenco' | 'regulamento'
+type Campo = 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'local' | 'inscricoesAte' | 'comecaEm' | 'dias' | 'formato' | 'maxTimes' | 'elenco' | 'regulamento'
 
 const CAMPOS_DO_SERVIDOR: [string, Campo][] = [
   ['nome', 'nome'], ['edicao', 'edicao'], ['subtitulo', 'subtitulo'], ['esporte', 'esporte'], ['localNome', 'local'],
   ['endereco', 'local'], ['latitude', 'local'], ['inscricoesAte', 'inscricoesAte'], ['comecaEm', 'comecaEm'],
-  ['terminaEm', 'comecaEm'], ['formato', 'formato'], ['maxTimes', 'maxTimes'], ['grupos', 'maxTimes'],
+  ['terminaEm', 'comecaEm'], ['dias', 'dias'], ['marcacao', 'dias'], ['formato', 'formato'], ['maxTimes', 'maxTimes'], ['grupos', 'maxTimes'],
   ['elencoMin', 'elenco'], ['elencoMax', 'elenco'], ['regulamento', 'regulamento'],
 ]
+
+/** O que cada parte do formulário limpa dos erros do servidor, quando não é o campo de mesmo nome. */
+const LIMPA: Partial<Record<keyof FormDeDados, Campo[]>> = {
+  endereco: ['local'], latitude: ['local'], cidade: ['local'], terminaEm: ['comecaEm'],
+  dias: ['dias', 'local', 'comecaEm'], marcacao: ['dias', 'local', 'comecaEm'],
+}
 
 /** Dados (w03): nome, edição, onde, quando, formato e regulamento. No campeonato novo, salvar cria o rascunho. */
 export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
@@ -60,18 +66,22 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
     setSalvo(false)
     setDoServidor((e) => {
       const limpo = { ...e }
-      for (const k of Object.keys(parte)) delete limpo[(k === 'endereco' || k === 'latitude' ? 'local' : k) as Campo]
+      for (const k of Object.keys(parte)) for (const c of LIMPA[k as keyof FormDeDados] ?? [k as Campo]) delete limpo[c]
       return limpo
     })
   }
 
   // Erros que travam o Salvar (conferidos de novo no servidor) e o que falta para publicar (só aviso no rascunho).
-  const datas = errosDasDatas(f, rascunho)
-  const faltaDatas = rascunho && ficha ? errosDasDatas(f, false) : {}
+  const vale = oQueVale(f)
+  const asDatas = { ...vale, inscricoesAte: f.inscricoesAte }
+  const datas = errosDasDatas(asDatas, rascunho)
+  const faltaDatas = rascunho && ficha ? errosDasDatas(asDatas, false) : {}
+  const variosDias = f.marcacao === 'VARIOS_DIAS'
   const grupos = f.formato === 'GRUPOS_E_MATA_MATA' ? contaDosGrupos(f.maxTimes, f.tamanhoDoGrupo, f.passam) : { erro: null, texto: '' }
   const locais: Partial<Record<Campo, string>> = {
     nome: f.nome.trim() ? undefined : 'Dê um nome ao campeonato.',
-    local: f.endereco.trim() ? undefined : 'Escolha o local.',
+    local: variosDias || vale.lugar.endereco.trim() ? undefined : f.marcacao === 'JOGO_A_JOGO' ? 'Escolha a cidade.' : 'Escolha o local.',
+    dias: (variosDias && erroDosDias(f.dias)) || undefined,
     inscricoesAte: datas.inscricoesAte,
     comecaEm: datas.comecaEm,
     maxTimes: grupos.erro ?? (/^\d{1,3}$/.test(f.maxTimes.trim()) ? undefined : 'Informe quantos times.'),
@@ -116,7 +126,7 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
       }
       setDoServidor(porCampo)
       const codigo = codigoDoErro(e)
-      setGeral(codigo === 'JA_SORTEADO' ? 'Depois do sorteio, esporte, formato, times e grupos não mudam.' : Object.keys(porCampo).length > 0 ? undefined : mensagemDoErro(e))
+      setGeral(codigo === 'JA_SORTEADO' ? 'Depois do sorteio, esporte, formato, times, grupos e os dias não mudam.' : Object.keys(porCampo).length > 0 ? undefined : mensagemDoErro(e))
       return false
     } finally {
       setSalvando(false)
@@ -134,6 +144,11 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
 
   const trava = travado && ficha?.dados.sorteadoEm ? <em className="cp-trava"><Icone nome="cadeado" /> TRAVADO DEPOIS DO SORTEIO</em> : null
   const esporteDoTexto = nomeDoEsporte(f.esporte)
+  const corpo = corpoDosDados(f, ficha?.dados ?? null)
+  const noApp = {
+    esporte: f.esporte, localNome: corpo.localNome || null, endereco: corpo.endereco || null, latitude: corpo.latitude,
+    longitude: corpo.longitude, marcacao: corpo.marcacao, dias: corpo.dias, comecaEm: corpo.comecaEm,
+  }
   return (
     <div className="cp-corpo">
       <form className="pds-form cfm" noValidate onSubmit={(e) => { e.preventDefault(); void salvar(true) }}>
@@ -160,16 +175,10 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
           erro={erros.esporte}
         />
 
-        <Secao n={1} titulo="Onde" lado="Define quem vê no Explorar" />
-        <LocalDoCampeonato
-          valor={{ localNome: f.localNome, endereco: f.endereco, latitude: f.latitude, longitude: f.longitude, quadraId: f.quadraId }}
-          esporte={esporteDoTexto}
-          raioKm={ficha?.dados.raioKm ?? 15}
-          erro={erros.local}
-          aoMudar={(l) => mudar(l)}
-        />
+        <Secao n={1} titulo="Onde e quando" lado="Define quem vê no Explorar" />
+        <OndeEQuando f={f} esporte={esporteDoTexto} raioKm={ficha?.dados.raioKm ?? 15} travado={travado} trava={trava} erros={erros} aoMudar={mudar} />
 
-        <Secao n={2} titulo="Quando" />
+        <Secao n={2} titulo="Inscrições" />
         <div className="cp-quando">
           <fieldset className="cmp">
             <legend className="rot">INSCRIÇÕES FECHAM</legend>
@@ -178,14 +187,6 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
               <label><span className="cp-mini">Hora</span><input type="time" value={f.inscricoesAte.slice(11, 16)} disabled={!f.inscricoesAte} onChange={(e) => mudar({ inscricoesAte: `${f.inscricoesAte.slice(0, 10)}T${e.target.value || '23:59'}` })} /></label>
             </div>
             {erros.inscricoesAte ? <p className="erro">{erros.inscricoesAte}</p> : <p className="aj">Fecha nesse dia mesmo sem encher.</p>}
-          </fieldset>
-          <fieldset className="cmp">
-            <legend className="rot">O CAMPEONATO</legend>
-            <div className="cp-dia-hora">
-              <label><span className="cp-mini">Começa</span><input type="date" value={f.comecaEm} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ comecaEm: e.target.value })} /></label>
-              <label><span className="cp-mini">Termina</span><input type="date" value={f.terminaEm} min={f.comecaEm || undefined} aria-invalid={erros.comecaEm ? true : undefined} onChange={(e) => mudar({ terminaEm: e.target.value })} /></label>
-            </div>
-            {erros.comecaEm ? <p className="erro">{erros.comecaEm}</p> : <p className="aj">Começa depois que as inscrições fecham.</p>}
           </fieldset>
         </div>
 
@@ -260,19 +261,17 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
         legenda={`Muda enquanto você preenche. A arte e as cores entram na aba Arte e cores. Os times são de exemplo.${rascunho ? ' Rascunho: só a equipe vê.' : ''}`}
       >
         <TelaDoApp
-          lugar={{ esporte: f.esporte, localNome: f.localNome.trim() || null, endereco: f.endereco.trim() || null, latitude: f.latitude, longitude: f.longitude }}
+          lugar={noApp}
           maxTimes={/^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 8}
           cartaz={<Cartaz
           arte={ficha?.arte ?? ARTE_PADRAO}
           dados={{
+            ...noApp,
             nome: f.nome.trim(),
             edicao: f.edicao.trim() || null,
             subtitulo: f.subtitulo.trim() || null,
-            esporte: f.esporte,
             formato: f.formato,
             maxTimes: /^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 0,
-            localNome: f.localNome.trim() || null,
-            comecaEm: doCampo(f.comecaEm),
           }}
           arteUrl={ficha?.arte.arteUrl ?? null}
           fotoUrl={ficha?.arte.fundo.fotoUrl ?? null}

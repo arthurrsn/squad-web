@@ -2,10 +2,12 @@ import type { CSSProperties, ReactNode } from 'react'
 import icone from '../../assets/icone-squad.png'
 import { Icone } from './Icone'
 import type { Esporte } from './campeonatos.ts'
+import type { Dados } from './fichaDoCampeonato.ts'
 import { ladrilhos } from './local.ts'
+import { diaEMes, horaDoRelogio, partesDoDia } from './tempo.ts'
 import { TIMES_DE_EXEMPLO } from './timesDeExemplo.ts'
 
-export type LugarNoApp = { esporte: Esporte | null; localNome: string | null; endereco: string | null; latitude: number | null; longitude: number | null }
+export type LugarNoApp = { esporte: Esporte | null } & Pick<Dados, 'localNome' | 'endereco' | 'latitude' | 'longitude' | 'marcacao' | 'dias' | 'comecaEm'>
 
 /** As cores do esporte na página do app (visualDoEsporte), que não são as do painel. */
 const COR_NO_APP: Record<Esporte, string> = { FUTEBOL: '#22c55e', VOLEI: '#facc15', FUTEVOLEI: '#ff8a3d' }
@@ -30,7 +32,7 @@ export function TelaDoApp({ cartaz, maxTimes, lugar }: { cartaz: ReactNode; maxT
           <span className="app-seguir">Seguir</span>
         </div>
       </div>
-      <MapaNoApp {...lugar} />
+      {lugar.marcacao === 'UM_DIA' ? <MapaNoApp {...lugar} /> : <QuandoEOndeNoApp {...lugar} />}
       <div className="app-abas"><span>Times</span></div>
       <div className="app-conf">
         <span>TIMES CONFIRMADOS</span>
@@ -84,6 +86,32 @@ function MapaNoApp({ esporte, localNome, endereco, latitude, longitude }: LugarN
         <span>{endereco ?? localNome}</span>
         <b>Abrir no mapa <i>↗</i></b>
       </div>
+    </div>
+  )
+}
+
+const DIAS_A_VISTA = 4
+
+/** "Quando e onde" no app (QuandoEOnde): os dias do campeonato; no jogo a jogo, ainda sem jogo marcado. */
+function QuandoEOndeNoApp({ marcacao, dias, comecaEm }: LugarNoApp) {
+  return (
+    <div className="app-qo">
+      <b className="app-qo-t">Quando e onde</b>
+      {dias.slice(0, DIAS_A_VISTA).map((d) => {
+        const p = partesDoDia(d.inicio)
+        return (
+          <div key={d.inicio} className="app-qo-l">
+            <span className="app-qo-q">{p.semana}<b>{p.dia}</b>{p.mes}</span>
+            <span><b>{d.localNome || 'Lugar'}</b>{d.endereco && <>{d.endereco}<br /></>}Começa às {horaDoRelogio(d.inicio)}</span>
+          </div>
+        )
+      })}
+      {dias.length > DIAS_A_VISTA && <b className="app-qo-v">Ver os {dias.length} dias</b>}
+      <p>
+        {marcacao === 'VARIOS_DIAS'
+          ? 'Tocar no lugar abre o mapa.'
+          : `Cada jogo tem o seu dia e o seu lugar. Eles aparecem aqui conforme quem organiza marca${comecaEm ? `, a partir de ${diaEMes(comecaEm)}` : ''}.`}
+      </p>
     </div>
   )
 }

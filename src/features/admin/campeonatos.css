@@ -530,3 +530,46 @@
 .adm .vcard b { margin-top: 8px; font: 900 18px/1 var(--font-grito); color: #fff; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .adm .vcard em { margin-top: 4px; font: 500 11px/1.3 var(--font-display); font-style: normal; color: rgba(255, 255, 255, 0.65); }
 .adm .vcard-escolhas { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- onde e quando: um dia só, vários dias ou jogo a jogo (varios-dias.html) ---------- */
+.adm .cp-seg { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--painel-borda); border-radius: 13px; background: var(--painel-fundo); }
+.adm .cp-seg label { position: relative; flex: 1; min-height: 44px; display: grid; place-items: center; border-radius: 9px; text-align: center; font: 700 13.5px/1.2 var(--font-display); color: var(--painel-texto-2); cursor: pointer; }
+.adm .cp-seg label.on { background: var(--painel-osso); color: var(--painel-fundo); }
+.adm .cp-seg label:focus-within { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+.adm .cp-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.adm .cp-seg.trv label { opacity: 0.55; cursor: not-allowed; }
+.adm .cp-dia-hora.tres { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.adm .cp-dias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.adm .cp-dias > li { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.adm .cp-dias > li.aberto { grid-column: 1 / -1; }
+.adm .cp-dia { display: flex; min-height: 118px; border-radius: 12px; overflow: hidden; background: var(--painel-caixa-2); }
+.adm .cp-canh {
+  position: relative; flex: none; width: 84px; display: grid; place-items: center; text-align: center; cursor: pointer; background: var(--painel-osso); color: var(--painel-fundo);
+  border-right: 2px dashed rgba(14, 15, 12, 0.35); font: 800 14px/1.2 var(--font-grito); letter-spacing: 1.5px;
+}
+.adm .cp-canh b { display: block; font: 900 50px/0.95 var(--font-grito); letter-spacing: -1px; }
+.adm .cp-canh:focus-within { outline: 3px solid var(--painel-verde-luz); outline-offset: -3px; }
+.adm .pds-form .cp-dia .cp-canh input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.adm .cp-dia-d { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 4px 6px 4px 14px; }
+.adm .cp-dia-cab { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font: 700 10.5px var(--font-mono); letter-spacing: 1.4px; color: var(--painel-verde-luz); }
+.adm .cp-dia-cab button { width: 44px; height: 44px; margin: -4px 0; display: grid; place-items: center; border: 0; background: none; color: var(--painel-texto-2); cursor: pointer; }
+.adm .cp-dia-cab .ic { width: 18px; height: 18px; }
+.adm .pds-form .cp-dia .cp-dia-d input.cp-dia-h { width: calc(100% - 8px); min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--painel-borda); border-radius: 0; background: none; font: 900 24px/1 var(--font-grito); color: var(--painel-texto); }
+.adm .cp-dia-l { display: flex; align-items: center; gap: 10px; width: calc(100% - 8px); min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--painel-borda); background: none; color: var(--painel-texto); text-align: left; cursor: pointer; }
+.adm .cp-dia-l span { flex: 1; min-width: 0; font: 600 14px/1.3 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm .cp-dia-l u { flex: none; font: 700 13px var(--font-display); color: var(--painel-texto-2); }
+.adm .cp-dia-l:disabled { cursor: default; }
+.adm .cp-dia-cab button:focus-visible, .adm .pds-form .cp-dia-d .cp-dia-h:focus-visible, .adm .cp-dia-l:focus-visible, .adm .cp-mais-dia:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+.adm .cp-mais-dia { width: 100%; min-height: 54px; margin-top: 10px; border: 2px dashed var(--painel-borda); border-radius: 12px; background: none; color: var(--painel-texto); font: 700 14.5px var(--font-display); cursor: pointer; }
+.adm .cp-mais-dia:hover { border-color: var(--painel-texto-2); }
+
+/* "Quando e onde" na prévia do app, a 3/4 do tamanho. */
+.adm .app-qo { padding: 12px 14px 4px; color: rgba(255, 255, 255, 0.65); font: 500 9.5px/1.45 var(--font-display); }
+.adm .app-qo-t { display: block; font: 900 20px/1.04 var(--font-grito); text-transform: uppercase; color: #fff; }
+.adm .app-qo-l { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #2a2b24; }
+.adm .app-qo-l > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.adm .app-qo-l > span > b { display: block; font: 700 11px/1.35 var(--font-display); color: #fff; }
+.adm .app-qo-q { flex: none; width: 42px; text-align: center; font: 800 10px/1.2 var(--font-grito); letter-spacing: 1px; }
+.adm .app-qo-l .app-qo-q > b { font: 900 25px/1 var(--font-grito); letter-spacing: 0; }
+.adm .app-qo-v { display: block; padding-top: 9px; font: 700 10.5px var(--font-display); color: #7cf29c; }
+.adm .app-qo p { margin: 8px 0; }

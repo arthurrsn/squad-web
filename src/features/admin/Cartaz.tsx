@@ -5,10 +5,10 @@ import { fundoDoCartaz, lugar, lugarDaTextura, textura } from './camadasDoCartaz
 import { nomeDoEsporte } from './campeonatos.ts'
 import type { Dados, Formato } from './fichaDoCampeonato.ts'
 import { Icone } from './Icone'
-import { diaEHoraDoCartaz } from './tempo.ts'
+import { ondeNoCartaz, quandoNoCartaz } from './diasDoCampeonato.ts'
 import { textoSobre } from './posts.ts'
 
-type DadosDoCartaz = Pick<Dados, 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'formato' | 'maxTimes' | 'localNome' | 'comecaEm'>
+type DadosDoCartaz = Pick<Dados, 'nome' | 'edicao' | 'subtitulo' | 'esporte' | 'formato' | 'maxTimes' | 'localNome' | 'comecaEm' | 'marcacao' | 'dias'>
 /** Com {@code mexer}, arrastar o cartaz move a camada escolhida (e as setas, com o cartaz focado). */
 type Mexer = { camada: Camada; aoAjustar: (camada: Camada, ajuste: Ajuste) => void }
 type Props = { arte: Arte; dados: DadosDoCartaz; arteUrl: string | null; fotoUrl: string | null; texturaUrl: string | null; mexer?: Mexer }
@@ -24,7 +24,7 @@ export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer }: Pro
   const nome = dados.nome || 'Campeonato'
   const fita = arte.fita.trim()
   const formato = ETIQUETA_DO_FORMATO[dados.formato]
-  const quando = diaEHoraDoCartaz(dados.comecaEm)
+  const quando = quandoNoCartaz(dados)
   return (
     <div className="ctz" style={fundoDoCartaz(arte, fotoUrl)}>
       <div className="ctz-camadas">
@@ -50,7 +50,7 @@ export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer }: Pro
         </span>
         <span className="ctz-onde">
           {quando && <span><Icone nome="cal" />{quando}</span>}
-          <span><Icone nome="local" />{dados.localNome ?? 'Local do campeonato'}</span>
+          <span><Icone nome="local" />{ondeNoCartaz(dados)}</span>
         </span>
       </div>
       {mexer && (
