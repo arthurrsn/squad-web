@@ -195,8 +195,13 @@
 .adm .ctz-mexer { position: absolute; inset: 0; z-index: 2; cursor: move; touch-action: none; }
 .adm .ctz-mexer:focus-visible { outline: 3px solid var(--painel-verde-luz); outline-offset: -3px; }
 .adm .ctz-c { position: relative; display: flex; flex-direction: column; padding: 18px 16px 22px; z-index: 1; }
-/* Entra pela borda esquerda: a ponta fica escondida atrás dela. */
-.adm .ctz-fita { align-self: flex-start; min-width: 200px; box-sizing: border-box; margin: 0 0 12px -56px; padding: 6px 18px 6px 60px; font: 700 9px/1.2 var(--font-mono); letter-spacing: 2px; text-transform: uppercase; white-space: nowrap; transform: rotate(-8deg); transform-origin: left bottom; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }
+/* A fita adesiva colada torta (_Fita no app): pontas picotadas, brilho do plástico e sombra. A sombra fica fora, porque o recorte a cortaria. */
+.adm .ctz-fita { align-self: flex-start; max-width: 100%; margin: 0 0 12px; transform: rotate(-5deg); transform-origin: left bottom; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45)); }
+.adm .ctz-fita > span {
+  display: block; padding: 6px 15px 5px; font: 900 15px/1 var(--font-grito); letter-spacing: 0.45px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 35% 65%, rgba(0, 0, 0, 0.14));
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 10%, calc(100% - 5px) 20%, 100% 30%, calc(100% - 5px) 40%, 100% 50%, calc(100% - 5px) 60%, 100% 70%, calc(100% - 5px) 80%, 100% 90%, calc(100% - 5px) 100%, 5px 100%, 0 90%, 5px 80%, 0 70%, 5px 60%, 0 50%, 5px 40%, 0 30%, 5px 20%, 0 10%);
+}
 .adm .ctz-selo { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px; border: 1px solid; border-radius: 13px; background: #0e0f0c; font: 700 9px var(--font-mono); letter-spacing: 1.4px; margin-bottom: 12px; }
 .adm .ctz-selo img { height: 11px; width: auto; }
 .adm .ctz small { font: 700 10px var(--font-mono); letter-spacing: 2.4px; }
@@ -457,6 +462,20 @@
 .adm .app-org b { color: #fff; }
 .adm .app-org-av { width: 26px; height: 26px; border-radius: 50%; background: #000; flex: none; }
 .adm .app-seguir { margin-left: auto; background: #fff; color: #000; font: 700 10px var(--font-display); padding: 6px 12px; border-radius: 999px; }
+/* O cartão do lugar (CartaoDoMapa no app), a 3/4 do tamanho como o resto da prévia. */
+.adm .app-lugar { margin: 12px 12px 6px; border: 1px solid #26271f; border-radius: 10px; overflow: hidden; background: #17180f; }
+.adm .app-mapa { position: relative; height: 128px; overflow: hidden; background: #161712; }
+.adm .app-lads { position: absolute; left: 50%; top: calc(50% + 8px); scale: 0.75; filter: grayscale(0.45) brightness(0.72) contrast(1.05); }
+.adm .app-lads img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; pointer-events: none; }
+.adm .app-pino { position: absolute; left: 0; right: 0; bottom: calc(50% - 8px); display: flex; flex-direction: column; align-items: center; }
+.adm .app-pino b { position: relative; max-width: 70%; box-sizing: border-box; padding: 4px 7px 3px; border-radius: 7px; background: var(--c); color: #0e0f0c; font: italic 800 11.5px/1 var(--font-grito); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45); }
+.adm .app-pino::after { content: ''; order: 1; border: 5px solid transparent; border-top-color: var(--c); border-bottom: 0; }
+.adm .app-pino i { order: 2; width: 9px; height: 9px; box-sizing: border-box; margin-top: 2px; border: 2px solid #0e0f0c; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
+.adm .app-mapa small { position: absolute; right: 4px; bottom: 3px; padding: 1px 3px; border-radius: 2px; background: rgba(14, 15, 12, 0.6); color: rgba(255, 255, 255, 0.75); font: 500 6px/1.2 var(--font-display); }
+.adm .app-lugar-pe { display: flex; align-items: center; gap: 8px; padding: 9px 10px 10px; font: 500 10px/1.4 var(--font-display); color: rgba(255, 255, 255, 0.6); }
+.adm .app-lugar-pe span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm .app-lugar-pe b { flex: none; padding: 8px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 10px/1.2 var(--font-display); }
+.adm .app-lugar-pe b i { font-style: normal; color: #7cf29c; }
 .adm .app-abas { display: flex; justify-content: center; padding: 10px 14px 0; font: 700 11px var(--font-display); }
 .adm .app-abas span { flex: 1; text-align: center; padding-bottom: 8px; border-bottom: 2px solid var(--green); }
 .adm .app-conf { display: flex; justify-content: space-between; padding: 12px 14px 6px; font: 700 7.5px var(--font-mono); letter-spacing: 1.2px; color: rgba(255, 255, 255, 0.55); }

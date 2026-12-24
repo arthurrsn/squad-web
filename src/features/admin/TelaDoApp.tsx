@@ -1,14 +1,21 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import icone from '../../assets/icone-squad.png'
 import { Icone } from './Icone'
+import type { Esporte } from './campeonatos.ts'
+import { ladrilhos } from './local.ts'
 import { TIMES_DE_EXEMPLO } from './timesDeExemplo.ts'
+
+export type LugarNoApp = { esporte: Esporte | null; localNome: string | null; endereco: string | null; latitude: number | null; longitude: number | null }
+
+/** As cores do esporte na página do app (visualDoEsporte), que não são as do painel. */
+const COR_NO_APP: Record<Esporte, string> = { FUTEBOL: '#22c55e', VOLEI: '#facc15', FUTEVOLEI: '#ff8a3d' }
 
 /**
  * A tela do campeonato no app em volta do cartaz, como fica de verdade (desenho campeonato-app, inscrições abertas):
  * a personalidade (fundo, foto, textura, arte) fica só no cartaz e se funde no preto do app logo depois do organizador;
  * das abas para baixo é tudo escuro, igual em todo campeonato. Os times são de exemplo.
  */
-export function TelaDoApp({ cartaz, maxTimes }: { cartaz: ReactNode; maxTimes: number }) {
+export function TelaDoApp({ cartaz, maxTimes, lugar }: { cartaz: ReactNode; maxTimes: number; lugar: LugarNoApp }) {
   const vagas = Math.min(Math.max(maxTimes, 2), 16)
   const inscritos = Math.max(1, Math.ceil(vagas * 0.6))
   return (
@@ -23,6 +30,7 @@ export function TelaDoApp({ cartaz, maxTimes }: { cartaz: ReactNode; maxTimes: n
           <span className="app-seguir">Seguir</span>
         </div>
       </div>
+      <MapaNoApp {...lugar} />
       <div className="app-abas"><span>Times</span></div>
       <div className="app-conf">
         <span>TIMES CONFIRMADOS</span>
@@ -48,6 +56,34 @@ export function TelaDoApp({ cartaz, maxTimes }: { cartaz: ReactNode; maxTimes: n
       <nav className="app-nav" aria-hidden="true">
         <span>Início</span><span className="on">Explorar</span><span>Criar</span><span>Agenda</span><span>Perfil</span>
       </nav>
+    </div>
+  )
+}
+
+/**
+ * O cartão do lugar no app (CartaoDoMapa), como aparece para quem não ligou a localização: sem ela não há "2 km de você".
+ * Sem endereço nem ponto o app não mostra o cartão.
+ */
+function MapaNoApp({ esporte, localNome, endereco, latitude, longitude }: LugarNoApp) {
+  if (!endereco && latitude === null) return null
+  const cor = COR_NO_APP[esporte ?? 'FUTEBOL']
+  return (
+    <div className="app-lugar">
+      <div className="app-mapa">
+        {latitude !== null && longitude !== null && (
+          <>
+            <div className="app-lads">
+              {ladrilhos(latitude, longitude, 15).map((l) => <img key={l.chave} src={l.url} alt="" draggable={false} style={{ left: l.x, top: l.y }} />)}
+            </div>
+            <span className="app-pino" style={{ '--c': cor } as CSSProperties}><b>{localNome ?? 'Local'}</b><i /></span>
+            <small>© OpenStreetMap</small>
+          </>
+        )}
+      </div>
+      <div className="app-lugar-pe">
+        <span>{endereco ?? localNome}</span>
+        <b>Abrir no mapa <i>↗</i></b>
+      </div>
     </div>
   )
 }

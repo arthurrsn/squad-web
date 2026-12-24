@@ -260,6 +260,7 @@ export function AbaDados({ ficha, aoSalvo, aoMudarSujo }: Props) {
         legenda={`Muda enquanto você preenche. A arte e as cores entram na aba Arte e cores. Os times são de exemplo.${rascunho ? ' Rascunho: só a equipe vê.' : ''}`}
       >
         <TelaDoApp
+          lugar={{ esporte: f.esporte, localNome: f.localNome.trim() || null, endereco: f.endereco.trim() || null, latitude: f.latitude, longitude: f.longitude }}
           maxTimes={/^\d{1,3}$/.test(f.maxTimes.trim()) ? Number(f.maxTimes) : 8}
           cartaz={<Cartaz
           arte={ficha?.arte ?? ARTE_PADRAO}

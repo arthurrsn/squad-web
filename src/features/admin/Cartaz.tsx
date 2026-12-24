@@ -37,7 +37,7 @@ export function Cartaz({ arte, dados, arteUrl, fotoUrl, texturaUrl, mexer }: Pro
         )}
       </div>
       <div className="ctz-c">
-        {fita && <span className="ctz-fita" style={{ background: arte.corFita, color: textoSobre(arte.corFita) }}>{fita}</span>}
+        {fita && <span className="ctz-fita"><span style={{ backgroundColor: arte.corFita, color: textoSobre(arte.corFita) }}>{fita}</span></span>}
         <span className="ctz-selo" style={{ color: arte.corDestaque, borderColor: arte.corDestaque }}><img src={marca} alt="Squad" />OFICIAL</span>
         <small style={{ color: arte.corDestaque }}>CAMPEONATO{dados.edicao ? ` · ${dados.edicao.toUpperCase()}` : ''}</small>
         <b className={nome.length <= 12 ? 'ctz-nome curto' : 'ctz-nome'}>{nome}</b>
