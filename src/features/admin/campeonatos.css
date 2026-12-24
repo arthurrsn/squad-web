@@ -205,7 +205,7 @@
 .adm .ctz-selo { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px; border: 1px solid; border-radius: 13px; background: #0e0f0c; font: 700 9px var(--font-mono); letter-spacing: 1.4px; margin-bottom: 12px; }
 .adm .ctz-selo img { height: 11px; width: auto; }
 .adm .ctz small { font: 700 10px var(--font-mono); letter-spacing: 2.4px; }
-.adm .ctz-nome { margin-top: 4px; font: 900 52px/0.86 var(--font-grito); letter-spacing: -0.5px; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45); }
+.adm .ctz-nome { margin-top: 5px; font: 900 52px/1.04 var(--font-grito); letter-spacing: -0.5px; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45); }
 .adm .ctz-nome.curto { font-size: 64px; }
 .adm .ctz-sub { margin-top: 6px; font: 500 13px/1.35 var(--font-display); color: #fff; }
 .adm .ctz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
