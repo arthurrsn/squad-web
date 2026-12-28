@@ -6,12 +6,16 @@ export function nomeDoEsporte(esporte: Esporte): string {
   return ESPORTES[esporte] ?? esporte
 }
 
-export function valorPorHora(centavos: number): string {
-  const reais = (centavos / 100).toLocaleString('pt-BR', {
+export function reais(centavos: number): string {
+  const valor = (centavos / 100).toLocaleString('pt-BR', {
     minimumFractionDigits: centavos % 100 ? 2 : 0,
     maximumFractionDigits: 2,
   })
-  return `R$ ${reais}/h`
+  return `R$ ${valor}`
+}
+
+export function valorPorHora(centavos: number): string {
+  return `${reais(centavos)}/h`
 }
 
 const VALOR = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/

@@ -7,10 +7,8 @@ import {
   hojeEmSaoPaulo,
   horaEmSaoPaulo,
   nomeDoDia,
-  paraInstante,
   segundaDaSemana,
   somarDias,
-  tituloDaSemana,
 } from './datas.ts'
 
 process.env.TZ = 'Asia/Tokyo'
@@ -39,14 +37,7 @@ test('dia e hora no fuso de São Paulo, num computador noutro fuso', () => {
   assert.equal(dataHoraCurta('2026-11-13T21:40:00Z'), '13/11 às 18:40')
 })
 
-test('nome do dia e título da semana', () => {
+test('nome do dia', () => {
   assert.equal(nomeDoDia('2026-11-09'), 'Segunda, 9/11')
   assert.equal(nomeDoDia('2026-11-15'), 'Domingo, 15/11')
-  assert.equal(tituloDaSemana('2026-11-09'), '9 a 15 de novembro')
-  assert.equal(tituloDaSemana('2026-11-30'), '30 de novembro a 6 de dezembro')
-})
-
-test('data e hora do bloqueio vão com -03:00', () => {
-  assert.equal(paraInstante('2026-11-15T08:00'), '2026-11-15T08:00:00-03:00')
-  assert.equal(paraInstante(''), undefined)
 })

@@ -1,276 +1,232 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { codigoDoErro, erroDoCampo } from '../../core/api/erros.ts'
+import { useEffect, useState } from 'react'
 import { navegar } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
-import { diasDaSemana, intervaloDoBloqueio, textoDaReserva, textoDoCancelamento } from './agenda.ts'
-import {
-  agendaDaSemana,
-  bloquear,
-  cancelarReserva,
-  desbloquear,
-  type Agenda,
-  type Bloqueio,
-  type Local,
-  type Quadra,
-  type ReservaNaAgenda,
-} from './api.ts'
-import { Campo } from './Campo'
-import { diaValido, hojeEmSaoPaulo, nomeDoDia, paraInstante, segundaDaSemana, somarDias, tituloDaSemana } from './datas.ts'
+import { quemReservou, textoDoCancelamento } from './agenda.ts'
+import { agendaDoDia, type AgendaDaQuadra, type Local, type Quadra } from './api.ts'
+import { diaValido, hojeEmSaoPaulo, horaEmSaoPaulo, nomeDoDia, segundaDaSemana, somarDias } from './datas.ts'
+import { canceladasDoDia, colunaDoDia, faixaDoDia, intervalo, minutoNoDia, resumoDoDia, type Espaco } from './dia.ts'
 import { mensagemDoErro } from './erros.ts'
+import { reais } from './formato.ts'
+import { hora } from './grade.ts'
+import { Icone } from './Icone'
+import { JanelaDaReserva, JanelaDoBloqueio } from './JanelaDoMarcado'
+import { JanelaDoHorario } from './JanelaDoHorario'
+import { enderecoDaAgenda } from './rotas.ts'
 
-type Props = { local: Local; quadra: Quadra; de: string | null }
+const PIXELS_POR_MINUTO = 1.1
+const SEMANA = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
 
-export function AgendaPage({ local, quadra, de }: Props) {
-  const [hoje] = useState(() => hojeEmSaoPaulo(new Date()))
+type Props = { locais: Local[]; localId: string | null; dia: string | null }
+
+export function AgendaPage({ locais, localId, dia: pedido }: Props) {
+  const local = locais.find((l) => l.id === localId) ?? locais[0]
   const [agora, setAgora] = useState(() => Date.now())
-  const segunda = segundaDaSemana(diaValido(de) ? de : hoje)
-  const [carregada, setCarregada] = useState<{ segunda: string; agenda: Agenda }>()
-  const [falha, setFalha] = useState<{ segunda: string; mensagem: string }>()
+  const hoje = hojeEmSaoPaulo(new Date(agora))
+  const dia = diaValido(pedido) ? pedido : hoje
+  const chave = `${local.id} ${dia}`
+  const [carregada, setCarregada] = useState<{ chave: string; agendas: AgendaDaQuadra[] }>()
+  const [falha, setFalha] = useState<{ chave: string; mensagem: string }>()
   const [versao, setVersao] = useState(0)
-  const [bloqueando, setBloqueando] = useState(false)
-  const agenda = carregada?.segunda === segunda ? carregada.agenda : undefined
-  const erro = falha?.segunda === segunda ? falha.mensagem : undefined
+  const [aberto, setAberto] = useState<{ quadra: Quadra; espaco: Espaco }>()
+  const [aviso, setAviso] = useState<string>()
+  const agendas = carregada?.chave === chave ? carregada.agendas : undefined
+  const erro = falha?.chave === chave ? falha.mensagem : undefined
 
   useEffect(() => {
-    if (de !== segunda) navegar(enderecoDaSemana(quadra.id, segunda), true)
-  }, [de, segunda, quadra.id])
-
-  useEffect(() => {
-    if (de !== segunda) return
     const controle = new AbortController()
-    agendaDaSemana(quadra.id, segunda, controle.signal)
-      .then((resposta) =>
-        setCarregada({
-          segunda,
-          agenda: {
-            reservas: Array.isArray(resposta?.reservas) ? resposta.reservas : [],
-            bloqueios: Array.isArray(resposta?.bloqueios) ? resposta.bloqueios : [],
-          },
-        }),
-      )
+    agendaDoDia(local.id, dia, controle.signal)
+      .then((r) => {
+        setCarregada({ chave: `${local.id} ${dia}`, agendas: Array.isArray(r?.quadras) ? r.quadras : [] })
+        setFalha(undefined)
+      })
       .catch((e: unknown) => {
-        if (!controle.signal.aborted) setFalha({ segunda, mensagem: mensagemDoErro(e) })
+        if (!controle.signal.aborted) setFalha({ chave: `${local.id} ${dia}`, mensagem: mensagemDoErro(e) })
       })
     return () => controle.abort()
-  }, [quadra.id, segunda, de, versao])
+  }, [local.id, dia, versao])
+
+  // Reservas entram pelo app a qualquer hora: voltar para a aba traz o que mudou, sem ficar perguntando ao servidor.
+  useEffect(() => {
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') recarregar()
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => document.removeEventListener('visibilitychange', aoVoltar)
+  }, [])
 
   function recarregar() {
-    setFalha(undefined)
     setAgora(Date.now())
     setVersao((v) => v + 1)
   }
 
+  function aoMudar(novoAviso?: string) {
+    setAberto(undefined)
+    setAviso(novoAviso)
+    recarregar()
+  }
+
+  function irPara(outroDia: string, outroLocal = local.id) {
+    setAviso(undefined)
+    navegar(enderecoDaAgenda(outroLocal, outroDia))
+  }
+
+  const quadras = local.quadras.filter((q) => q.ativa || agendas?.some((a) => a.quadraId === q.id && a.reservas.some((r) => !r.canceladaEm)))
+  const colunas = quadras.map((q) => colunaDoDia(q, agendas?.find((a) => a.quadraId === q.id), dia, agora))
+  const resumo = resumoDoDia(quadras, colunas)
+  const canceladas = canceladasDoDia(agendas ?? [])
+  const segunda = segundaDaSemana(dia)
+
   return (
     <>
-      <h1>{local.nome} · {quadra.nome}</h1>
-      <p>{tituloDaSemana(segunda)}</p>
-      <nav className="acoes" aria-label="Semanas">
-        <Link para={enderecoDaSemana(quadra.id, somarDias(segunda, -7))}>Semana anterior</Link>
-        <Link para={enderecoDaSemana(quadra.id, segundaDaSemana(hoje))}>Esta semana</Link>
-        <Link para={enderecoDaSemana(quadra.id, somarDias(segunda, 7))}>Próxima semana</Link>
-      </nav>
-      {bloqueando ? (
-        <BloqueioForm
-          quadraId={quadra.id}
-          aoFechar={() => setBloqueando(false)}
-          aoBloquear={() => {
-            setBloqueando(false)
-            recarregar()
-          }}
-        />
-      ) : (
-        <div className="acoes">
-          <button type="button" onClick={() => setBloqueando(true)}>Bloquear horário</button>
+      <div className="cabeca">
+        <div>
+          <p className="olho">{dia === hoje ? 'Hoje' : 'Agenda'}</p>
+          <h1>{nomeDoDia(dia)}</h1>
+        </div>
+        <button type="button" className="bt" onClick={() => aoMudar()}><Icone nome="atualizar" /> Atualizar</button>
+      </div>
+
+      {locais.length > 1 && (
+        <div className="abas" role="group" aria-label="Local">
+          {locais.map((l) => (
+            <button key={l.id} type="button" aria-pressed={l.id === local.id} onClick={() => irPara(dia, l.id)}>{l.nome}</button>
+          ))}
         </div>
       )}
-      {erro ? (
-        <>
+
+      <nav className="semana" aria-label="Dias da semana">
+        <button type="button" className="bt so-ic" onClick={() => irPara(somarDias(dia, -7))} aria-label="Semana anterior"><Icone nome="antes" /></button>
+        {SEMANA.map((nome, i) => {
+          const d = somarDias(segunda, i)
+          return (
+            <button key={d} type="button" className={d === hoje ? 'dia-b hoje' : 'dia-b'} aria-current={d === dia ? 'date' : undefined}
+              aria-label={nomeDoDia(d)} onClick={() => irPara(d)}>
+              <small>{nome}</small>
+              <b>{Number(d.slice(8))}</b>
+            </button>
+          )
+        })}
+        <button type="button" className="bt so-ic" onClick={() => irPara(somarDias(dia, 7))} aria-label="Próxima semana"><Icone nome="depois" /></button>
+      </nav>
+
+      {aviso && <p className="aviso-ok" role="status">{aviso}</p>}
+
+      {quadras.length === 0 && !erro ? (
+        <div className="vazio-cx">
+          <h2>Nenhuma quadra recebendo reserva</h2>
+          <p>Cadastre uma quadra com os horários de funcionamento e ela aparece no app na hora.</p>
+          <Link para={`/painel/locais/${local.id}/quadras/nova`} classe="bt pri"><Icone nome="mais" /> Cadastrar quadra</Link>
+        </div>
+      ) : erro ? (
+        <div className="vazio-cx">
           <p className="erro" role="alert">{erro}</p>
-          <button type="button" onClick={recarregar}>Tentar de novo</button>
-        </>
-      ) : !agenda ? (
-        <p role="status">Carregando…</p>
+          <button type="button" className="bt" onClick={recarregar}>Tentar de novo</button>
+        </div>
+      ) : !agendas ? (
+        <div className="esqueleto" role="status" aria-label="Carregando a agenda" />
       ) : (
-        diasDaSemana(agenda, segunda).map(({ dia, itens }) => (
-          <section key={dia} className="dia-agenda">
-            <h2>{nomeDoDia(dia)}</h2>
-            {itens.length === 0 ? (
-              <p>Nada marcado.</p>
-            ) : (
-              <ul className="lista">
-                {itens.map((item) =>
-                  item.tipo === 'reserva' ? (
-                    <ItemReserva key={item.reserva.id} reserva={item.reserva} agora={agora} aoMudar={recarregar} />
-                  ) : (
-                    <ItemBloqueio
-                      key={item.bloqueio.id}
-                      quadraId={quadra.id}
-                      bloqueio={item.bloqueio}
-                      agora={agora}
-                      aoMudar={recarregar}
-                    />
-                  ),
-                )}
+        <>
+          <dl className="numeros">
+            <div><dt>Reservas</dt><dd>{resumo.reservas}</dd></div>
+            <div><dt>Horários livres</dt><dd>{resumo.livres}</dd></div>
+            <div><dt>Valor estimado</dt><dd>{reais(resumo.centavos)}</dd></div>
+          </dl>
+          <Grade quadras={quadras} colunas={colunas} linhaDoAgora={dia === hoje ? minutoNoDia(agora, dia) : null}
+            aoAbrir={(quadra, espaco) => { setAviso(undefined); setAberto({ quadra, espaco }) }} />
+          {canceladas.length > 0 && (
+            <section className="canceladas">
+              <h2>Canceladas</h2>
+              <ul>
+                {canceladas.map(({ quadraId, reserva }) => (
+                  <li key={reserva.id}>
+                    <b>{horaEmSaoPaulo(reserva.inicio)} · {local.quadras.find((q) => q.id === quadraId)?.nome}</b>
+                    <span>{quemReservou(reserva.reservadoPor)}, {textoDoCancelamento(reserva)}</span>
+                  </li>
+                ))}
               </ul>
-            )}
-          </section>
-        ))
+            </section>
+          )}
+        </>
+      )}
+
+      {aberto?.espaco.tipo === 'livre' && (
+        <JanelaDoHorario quadra={aberto.quadra} quadras={local.quadras.filter((q) => q.ativa)} dia={dia} inicio={aberto.espaco.inicio}
+          fim={aberto.espaco.fim} aoFechar={() => setAberto(undefined)} aoSalvar={aoMudar} />
+      )}
+      {aberto?.espaco.tipo === 'reserva' && (
+        <JanelaDaReserva quadra={aberto.quadra} reserva={aberto.espaco.reserva} horario={intervalo(aberto.espaco)} agora={agora}
+          aoFechar={() => setAberto(undefined)} aoMudar={aoMudar} />
+      )}
+      {aberto?.espaco.tipo === 'bloqueio' && (
+        <JanelaDoBloqueio quadra={aberto.quadra} bloqueio={aberto.espaco.bloqueio} agora={agora}
+          aoFechar={() => setAberto(undefined)} aoMudar={aoMudar} />
       )}
     </>
   )
 }
 
-function enderecoDaSemana(quadraId: string, segunda: string): string {
-  return `/painel/quadras/${quadraId}/agenda?de=${segunda}`
-}
+type GradeProps = { quadras: Quadra[]; colunas: Espaco[][]; linhaDoAgora: number | null; aoAbrir: (quadra: Quadra, espaco: Espaco) => void }
 
-type ItemReservaProps = { reserva: ReservaNaAgenda; agora: number; aoMudar: () => void }
-
-function ItemReserva({ reserva, agora, aoMudar }: ItemReservaProps) {
-  const [abrindo, setAbrindo] = useState(false)
-  const [motivo, setMotivo] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string>()
-  const cancelavel = !reserva.canceladaEm && Date.parse(reserva.inicio) > agora
-
-  async function cancelar(e: FormEvent) {
-    e.preventDefault()
-    setErro(undefined)
-    setEnviando(true)
-    try {
-      await cancelarReserva(reserva.id, motivo.trim() || null)
-      setAbrindo(false)
-      aoMudar()
-    } catch (err) {
-      setErro(erroDoCampo(err, 'motivo') ?? mensagemDoErro(err))
-      if (codigoDoErro(err) === 'HORARIO_PASSOU') aoMudar()
-    } finally {
-      setEnviando(false)
-    }
-  }
-
+/** As quadras lado a lado, na mesma escala de horas. No celular, as colunas rolam para o lado e as horas ficam. */
+function Grade({ quadras, colunas, linhaDoAgora, aoAbrir }: GradeProps) {
+  const { abre, fecha } = faixaDoDia(colunas)
+  const altura = (fecha - abre) * PIXELS_POR_MINUTO
+  const horas = Array.from({ length: (fecha - abre) / 60 + 1 }, (_, i) => abre + i * 60)
+  const topo = (minuto: number) => (minuto - abre) * PIXELS_POR_MINUTO
   return (
-    <li>
-      {reserva.canceladaEm && <span className="etiqueta">CANCELADA</span>}
-      <span>{textoDaReserva(reserva)}</span>
-      {reserva.canceladaEm && <span className="ajuda">{textoDoCancelamento(reserva)}</span>}
-      {cancelavel && !abrindo && (
-        <div className="acoes">
-          <button type="button" onClick={() => setAbrindo(true)}>Cancelar reserva</button>
+    <div className="grade-dia" tabIndex={0} role="region" aria-label="Horários por quadra">
+      <div className="horas" aria-hidden="true">
+        <div className="col-topo" />
+        <div className="trilho" style={{ height: altura }}>
+          {horas.map((m) => <span key={m} style={{ top: topo(m) }}>{hora(m)}</span>)}
         </div>
-      )}
-      {cancelavel && abrindo && (
-        <form onSubmit={cancelar} noValidate>
-          <Campo
-            id={`motivo-${reserva.id}`}
-            rotulo="Motivo (opcional)"
-            valor={motivo}
-            aoMudar={setMotivo}
-            maxLength={120}
-            ajuda={reserva.origem === 'JOGO' ? 'Os jogadores veem o motivo.' : 'Quem estava na partida vê o motivo.'}
-          />
-          <div className="acoes">
-            <button type="submit" className="perigo" disabled={enviando}>
-              {enviando ? 'Cancelando…' : 'Cancelar reserva'}
-            </button>
-            <button type="button" onClick={() => setAbrindo(false)} disabled={enviando}>Voltar</button>
-          </div>
-        </form>
-      )}
-      {erro && <p className="erro" role="alert">{erro}</p>}
-    </li>
-  )
-}
-
-type ItemBloqueioProps = { quadraId: string; bloqueio: Bloqueio; agora: number; aoMudar: () => void }
-
-function ItemBloqueio({ quadraId, bloqueio, agora, aoMudar }: ItemBloqueioProps) {
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string>()
-
-  async function remover() {
-    setErro(undefined)
-    setEnviando(true)
-    try {
-      await desbloquear(quadraId, bloqueio.id)
-      aoMudar()
-    } catch (err) {
-      setErro(mensagemDoErro(err))
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <li>
-      <span className="etiqueta">BLOQUEADO</span>
-      <span>{intervaloDoBloqueio(bloqueio)}</span>
-      {bloqueio.motivo && <span className="ajuda">{bloqueio.motivo}</span>}
-      {Date.parse(bloqueio.fim) > agora && (
-        <div className="acoes">
-          <button type="button" onClick={remover} disabled={enviando}>{enviando ? 'Desbloqueando…' : 'Desbloquear'}</button>
-        </div>
-      )}
-      {erro && <p className="erro" role="alert">{erro}</p>}
-    </li>
-  )
-}
-
-type BloqueioFormProps = { quadraId: string; aoFechar: () => void; aoBloquear: () => void }
-type ErrosDoBloqueio = { inicio?: string; fim?: string; motivo?: string; geral?: string }
-
-function BloqueioForm({ quadraId, aoFechar, aoBloquear }: BloqueioFormProps) {
-  const [inicio, setInicio] = useState('')
-  const [fim, setFim] = useState('')
-  const [motivo, setMotivo] = useState('')
-  const [erros, setErros] = useState<ErrosDoBloqueio>({})
-  const [enviando, setEnviando] = useState(false)
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault()
-    const de = paraInstante(inicio)
-    const ate = paraInstante(fim)
-    const novos: ErrosDoBloqueio = {}
-    if (!de) novos.inicio = 'Informe o início.'
-    if (!ate) novos.fim = 'Informe o fim.'
-    else if (de && Date.parse(ate) <= Date.parse(de)) novos.fim = 'O fim vem depois do início.'
-    setErros(novos)
-    if (!de || !ate || novos.fim) return
-
-    setEnviando(true)
-    try {
-      await bloquear(quadraId, { inicio: de, fim: ate, motivo: motivo.trim() || null })
-      aoBloquear()
-    } catch (err) {
-      const doServidor: ErrosDoBloqueio = {
-        inicio: erroDoCampo(err, 'inicio'),
-        fim: erroDoCampo(err, 'fim'),
-        motivo: erroDoCampo(err, 'motivo'),
-      }
-      if (!Object.values(doServidor).some(Boolean)) doServidor.geral = mensagemDoErro(err)
-      setErros(doServidor)
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <form onSubmit={enviar} noValidate>
-      <Campo id="bloqueio-inicio" rotulo="Início" type="datetime-local" valor={inicio} aoMudar={setInicio} erro={erros.inicio} />
-      <Campo id="bloqueio-fim" rotulo="Fim" type="datetime-local" valor={fim} aoMudar={setFim} erro={erros.fim} />
-      <Campo
-        id="bloqueio-motivo"
-        rotulo="Motivo (opcional)"
-        valor={motivo}
-        aoMudar={setMotivo}
-        erro={erros.motivo}
-        maxLength={120}
-        ajuda="Quem reserva não vê o motivo."
-      />
-      {erros.geral && <p className="erro" role="alert">{erros.geral}</p>}
-      <div className="acoes">
-        <button type="submit" disabled={enviando}>{enviando ? 'Bloqueando…' : 'Bloquear'}</button>
-        <button type="button" onClick={aoFechar} disabled={enviando}>Voltar</button>
       </div>
-    </form>
+      {quadras.map((quadra, i) => (
+        <section key={quadra.id} className="coluna" aria-label={quadra.nome}>
+          <h2 className="col-topo">{quadra.nome}{!quadra.ativa && <small>Desativada</small>}</h2>
+          <div className="trilho" style={{ height: altura }}>
+            {horas.map((m) => <i key={m} className="risco" style={{ top: topo(m) }} />)}
+            {colunas[i].map((espaco) => {
+              const de = Math.max(espaco.inicio, abre)
+              const ate = Math.min(espaco.fim, fecha)
+              if (ate <= de) return null
+              const estilo = { top: topo(de) + 2, height: (ate - de) * PIXELS_POR_MINUTO - 4 }
+              const texto = textoDoEspaco(espaco)
+              if (espaco.tipo === 'passou') return <div key={`p${espaco.inicio}`} className="esp passou" style={estilo} />
+              return (
+                <button key={`${espaco.tipo}${espaco.inicio}`} type="button" className={`esp ${classeDoEspaco(espaco)}`} style={estilo}
+                  aria-label={`${quadra.nome}, ${intervalo(espaco)}: ${texto.titulo}`} onClick={() => aoAbrir(quadra, espaco)}>
+                  <b>{texto.titulo}</b>
+                  <span>{texto.apoio}</span>
+                </button>
+              )
+            })}
+            {linhaDoAgora !== null && linhaDoAgora > abre && linhaDoAgora < fecha && <i className="agora" style={{ top: topo(linhaDoAgora) }} />}
+          </div>
+        </section>
+      ))}
+    </div>
   )
+}
+
+function classeDoEspaco(espaco: Espaco): string {
+  if (espaco.tipo === 'bloqueio') return espaco.bloqueio.cliente ? 'cliente' : 'bloqueio'
+  return espaco.tipo
+}
+
+function textoDoEspaco(espaco: Espaco): { titulo: string; apoio: string } {
+  const horario = intervalo(espaco)
+  switch (espaco.tipo) {
+    case 'reserva': {
+      const { nome, sobrenome } = espaco.reserva.reservadoPor
+      const quem = [nome, sobrenome].filter(Boolean).join(' ') || 'Conta apagada'
+      return { titulo: quem, apoio: `${horario} · ${espaco.reserva.origem === 'JOGO' ? 'campeonato' : 'app'}` }
+    }
+    case 'bloqueio':
+      return espaco.bloqueio.cliente
+        ? { titulo: espaco.bloqueio.cliente, apoio: `${horario} · por fora` }
+        : { titulo: espaco.bloqueio.motivo ?? 'Bloqueado', apoio: horario }
+    default:
+      return { titulo: 'Livre', apoio: horario }
+  }
 }
