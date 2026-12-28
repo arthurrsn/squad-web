@@ -135,13 +135,14 @@ body:has(.pd) { background: var(--painel-fundo); color-scheme: dark; }
 .dados dt { color: var(--painel-texto-2); }
 .dados dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
-.pd.entrada { max-width: none; min-height: 100dvh; margin: 0; padding: 0; display: grid; grid-template-columns: 1.1fr 1fr; }
+.pd.entrada { max-width: none; min-height: 100dvh; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .cartaz-dono { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 5vw, 56px); background: var(--green); color: var(--painel-fundo); }
 .cartaz-dono svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--painel-fundo); stroke-width: 3; opacity: 0.16; }
 .cartaz-dono img { position: relative; width: 120px; filter: brightness(0); }
 .cartaz-dono p { position: relative; margin: 0; max-width: 8ch; font: 900 clamp(48px, 8vw, 112px)/0.88 var(--font-grito); text-transform: uppercase; }
-.porta { display: grid; align-content: center; gap: 0; width: min(100% - 40px, 400px); margin: 40px auto; }
-.porta form { margin: 24px 0 20px; }
+.porta { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; width: min(100% - 40px, 400px); margin: 40px auto; }
+.porta form { margin: 24px 0 20px; grid-template-columns: minmax(0, 1fr); }
+.pd .campo-senha, .pd .campo-senha input { min-width: 0; }
 .porta .aviso { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--painel-amarelo-fundo); color: var(--painel-amarelo); }
 
 @media (max-width: 760px) {
@@ -155,7 +156,7 @@ body:has(.pd) { background: var(--painel-fundo); color-scheme: dark; }
   .numeros dt { font-size: 12px; }
   .coluna { flex-basis: 136px; }
   .horas { flex-basis: 50px; }
-  .pd.entrada { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .pd.entrada { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .cartaz-dono { gap: 40px; }
   .cartaz-dono p { max-width: none; }
   .porta { align-content: start; margin: 28px auto; }
