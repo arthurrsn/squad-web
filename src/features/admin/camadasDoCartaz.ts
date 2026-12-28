@@ -35,8 +35,8 @@ export function textura(a: Arte, arquivoUrl: string | null): CSSProperties | nul
 /**
  * Onde a camada anda e cresce. dx/dy em % do cartaz (unidades de contêiner), escala a partir do centro. Na textura,
  * o deslocamento vai no background-position (o padrão se repete, então nunca abre buraco), dx e dy em % da largura
- * (a textura cobre a página inteira no app, que não tem altura fixa), e a camada é 4x maior que a área para continuar
- * cobrindo tudo mesmo na escala mínima (25%).
+ * (o cartaz é mais largo que alto no eixo útil, então a mesma unidade serve aos dois), e a camada é 4x maior que a área
+ * para continuar cobrindo tudo mesmo na escala mínima (25%).
  */
 export const lugar = (a: Ajuste): CSSProperties => ({ translate: `${a.dx}cqw ${a.dy}cqh`, scale: `${a.escala / 100}`, opacity: a.opacidade / 100 })
 export const lugarDaTextura = (a: Ajuste): CSSProperties => ({ backgroundPosition: `${a.dx}cqw ${a.dy}cqw`, scale: `${a.escala / 100}`, opacity: a.opacidade / 100 })

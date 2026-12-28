@@ -181,27 +181,38 @@
 .adm .ctz {
   position: relative; overflow: hidden; aspect-ratio: 390 / 520; display: flex; flex-direction: column; justify-content: flex-end;
   color: var(--painel-texto); font-family: var(--font-display);
-  /* Os ajustes (dx, dy) andam em % do cartaz: unidades de contêiner (cqw, cqh). */
-  container-type: size;
 }
+/* Os ajustes (dx, dy) andam em % do cartaz: unidades de contêiner (cqw, cqh), medidas aqui para o cartaz poder crescer. */
+.adm .ctz-camadas { position: absolute; inset: 0; overflow: hidden; container-type: size; }
 .adm .ctz-tx { position: absolute; inset: -150%; }
 .adm .ctz-graf {
   position: absolute; inset: -10% -20% auto; font: 900 64px/0.9 var(--font-grito); text-transform: uppercase; color: rgba(255, 255, 255, 0.28);
   rotate: -12deg; word-break: break-all; mask-image: linear-gradient(180deg, #000 40%, transparent 85%);
 }
-.adm .ctz-arte { position: absolute; right: 8%; top: 8%; width: 34%; aspect-ratio: 1; object-fit: contain; }
-.adm .ctz-arte.gig { right: -12%; top: 2%; width: 82%; }
+/* Grande, inclinada e apagada, saindo pela direita, atrás do texto (`.arte` do desenho). */
+.adm .ctz-arte { position: absolute; right: -12%; top: 9%; width: 59%; aspect-ratio: 1; object-fit: contain; rotate: -10deg; filter: opacity(0.3); }
+.adm .ctz-arte.gig { right: -67%; top: -20%; width: 154%; rotate: -14deg; filter: opacity(0.16); }
 .adm .ctz-mexer { position: absolute; inset: 0; z-index: 2; cursor: move; touch-action: none; }
 .adm .ctz-mexer:focus-visible { outline: 3px solid var(--painel-verde-luz); outline-offset: -3px; }
-.adm .ctz-c { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 22px; }
-.adm .ctz-fita { align-self: flex-start; padding: 3px 8px; font: 900 13px var(--font-grito); text-transform: uppercase; rotate: -3deg; }
-.adm .ctz-selo { align-self: flex-start; font: 400 11px var(--font-marca); letter-spacing: 0.5px; color: #fff; }
-.adm .ctz small { font: 700 9px var(--font-mono); letter-spacing: 1.3px; }
-.adm .ctz-nome { font: 900 40px/0.9 var(--font-grito); text-transform: uppercase; overflow-wrap: anywhere; }
-.adm .ctz-sub { font: 500 12px/1.35 var(--font-display); color: var(--painel-texto-2); }
-.adm .ctz-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.adm .ctz-chips i { font: 700 8px var(--font-mono); font-style: normal; letter-spacing: 1px; padding: 4px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); }
-.adm .ctz-onde { font: 500 11px var(--font-display); color: var(--painel-texto-2); }
+.adm .ctz-c { position: relative; display: flex; flex-direction: column; padding: 18px 16px 22px; z-index: 1; }
+/* A fita adesiva colada torta (_Fita no app): pontas picotadas, brilho do plástico e sombra. A sombra fica fora, porque o recorte a cortaria. */
+.adm .ctz-fita { align-self: flex-start; max-width: 100%; margin: 0 0 12px; transform: rotate(-5deg); transform-origin: left bottom; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45)); }
+.adm .ctz-fita > span {
+  display: block; padding: 6px 15px 5px; font: 900 15px/1 var(--font-grito); letter-spacing: 0.45px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 35% 65%, rgba(0, 0, 0, 0.14));
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 10%, calc(100% - 5px) 20%, 100% 30%, calc(100% - 5px) 40%, 100% 50%, calc(100% - 5px) 60%, 100% 70%, calc(100% - 5px) 80%, 100% 90%, calc(100% - 5px) 100%, 5px 100%, 0 90%, 5px 80%, 0 70%, 5px 60%, 0 50%, 5px 40%, 0 30%, 5px 20%, 0 10%);
+}
+.adm .ctz-selo { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px; border: 1px solid; border-radius: 13px; background: #0e0f0c; font: 700 9px var(--font-mono); letter-spacing: 1.4px; margin-bottom: 12px; }
+.adm .ctz-selo img { height: 11px; width: auto; }
+.adm .ctz small { font: 700 10px var(--font-mono); letter-spacing: 2.4px; }
+.adm .ctz-nome { margin-top: 5px; font: 900 52px/1.04 var(--font-grito); letter-spacing: -0.5px; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.45); }
+.adm .ctz-nome.curto { font-size: 64px; }
+.adm .ctz-sub { margin-top: 6px; font: 500 13px/1.35 var(--font-display); color: #fff; }
+.adm .ctz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.adm .ctz-chips i { font: 700 10px/1.2 var(--font-mono); font-style: normal; letter-spacing: 1.2px; padding: 6px 9px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; background: rgba(14, 15, 12, 0.6); }
+.adm .ctz-onde { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font: 600 13px/1.3 var(--font-display); color: rgba(255, 255, 255, 0.85); }
+.adm .ctz-onde span { display: inline-flex; align-items: center; gap: 6px; }
+.adm .ctz-onde .ic { width: 16px; height: 16px; flex: none; opacity: 0.75; }
 .adm .cp-cel-m .ctz { height: 100%; aspect-ratio: auto; }
 .adm .ctz-modelos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .adm .ctz-mod {
@@ -407,6 +418,7 @@
 .adm .cp-chave-tela svg { position: absolute; inset: 0; }
 .adm .cp-chave-tela path { fill: none; stroke: color-mix(in srgb, var(--painel-roxo) 70%, transparent); stroke-width: 2; stroke-linejoin: round; }
 .adm .cp-chave-tela path.final { stroke: var(--painel-amarelo); }
+.adm .cp-chave-tela path.direto { stroke: var(--painel-verde-luz); }
 .adm .cp-chave-nome { position: absolute; top: 0; font: 700 9.5px var(--font-mono); letter-spacing: 1.3px; text-transform: uppercase; color: var(--painel-texto-3); }
 .adm .cp-chave-nome.final { color: var(--painel-amarelo); }
 .adm .cp-jogo { position: absolute; display: flex; flex-direction: column; border-radius: 9px; background: var(--painel-caixa); border: 1px solid var(--painel-borda); overflow: hidden; }
@@ -415,8 +427,8 @@
 .adm .cp-jogo span:not([style]) { color: var(--painel-texto-2); font-weight: 500; }
 .adm .cp-jogo span + span { border-top: 1px solid var(--painel-linha); }
 .adm .cp-jogo em { position: absolute; right: 7px; top: 50%; translate: 0 -50%; font: 700 9px var(--font-mono); font-style: normal; color: var(--painel-texto-3); background: var(--painel-caixa); padding: 1px 4px; border-radius: 4px; }
-.adm .cp-jogo.folga { border-style: dashed; background: transparent; }
-.adm .cp-jogo.folga span + span { color: var(--painel-texto-3); font-style: italic; }
+.adm .cp-jogo.folga { border: 1.5px dashed var(--painel-verde-luz); background: transparent; }
+.adm .cp-jogo.folga span + span { color: var(--painel-verde-luz); font-weight: 600; border-left-color: transparent; border-top: 0; }
 .adm .cp-jogo.final { border-color: var(--painel-amarelo); box-shadow: 0 0 0 3px var(--painel-amarelo-fundo); }
 .adm .cp-campeao { position: absolute; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; background: var(--painel-amarelo); color: var(--ink-sobre-marca); font: 800 17px var(--font-grito); text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; }
 
@@ -434,14 +446,14 @@
 
 /* A tela do app em volta do cartaz (Dados e Arte): o cartaz só no topo, como no app, com times de exemplo embaixo. */
 .adm .cp-cel-m:has(.app-tela) { overflow-y: auto; scrollbar-width: none; position: relative; }
-.adm .app-tela { min-height: 100%; display: flex; flex-direction: column; color: #fff; font-family: var(--font-display); position: relative; overflow: clip; container-type: inline-size; isolation: isolate; }
+.adm .app-tela { --app-preto: #0c0c0c; min-height: 100%; display: flex; flex-direction: column; background: var(--app-preto); color: #fff; font-family: var(--font-display); position: relative; overflow: clip; container-type: inline-size; isolation: isolate; }
 .adm .app-tela > * { position: relative; }
-.adm .app-tela > .ctz-tx { position: absolute; z-index: 0; pointer-events: none; }
-/* A foto fica no tamanho do cartaz e se funde na cor de fundo da página. */
-.adm .app-tela > .app-foto { position: absolute; inset: 0 0 auto; height: calc(100cqw * 430 / 390 + 40px); mask-image: linear-gradient(180deg, #000 70%, transparent); }
 .adm .app-tela > .app-nav { position: sticky; }
 .adm .app-topo { position: relative; }
-.adm .app-topo .ctz { aspect-ratio: 390 / 430; height: auto; padding-bottom: 46px; }
+/* Como no app: cresce com o conteúdo, que começa abaixo da linha do voltar. */
+.adm .app-topo .ctz { aspect-ratio: auto; height: auto; min-height: calc(100cqw * 430 / 390); padding: 36px 0 46px; }
+/* O cartaz se funde aos poucos no preto do app (os mesmos pontos de CamadasDoCartaz no app), por baixo do texto. */
+.adm .app-topo .ctz::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--app-preto) 0%, transparent) 30%, color-mix(in srgb, var(--app-preto) 10%, transparent) 42%, color-mix(in srgb, var(--app-preto) 30%, transparent) 54%, color-mix(in srgb, var(--app-preto) 55%, transparent) 66%, color-mix(in srgb, var(--app-preto) 78%, transparent) 78%, color-mix(in srgb, var(--app-preto) 93%, transparent) 88%, color-mix(in srgb, var(--app-preto) 100%, transparent) 96%); }
 .adm .app-bt { position: absolute; top: 14px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; color: #fff; pointer-events: none; }
 .adm .app-bt .ic { width: 18px; height: 18px; }
 .adm .app-bt.esq { left: 10px; }
@@ -450,6 +462,20 @@
 .adm .app-org b { color: #fff; }
 .adm .app-org-av { width: 26px; height: 26px; border-radius: 50%; background: #000; flex: none; }
 .adm .app-seguir { margin-left: auto; background: #fff; color: #000; font: 700 10px var(--font-display); padding: 6px 12px; border-radius: 999px; }
+/* O cartão do lugar (CartaoDoMapa no app), a 3/4 do tamanho como o resto da prévia. */
+.adm .app-lugar { margin: 12px 12px 6px; border: 1px solid #26271f; border-radius: 10px; overflow: hidden; background: #17180f; }
+.adm .app-mapa { position: relative; height: 128px; overflow: hidden; background: #161712; }
+.adm .app-lads { position: absolute; left: 50%; top: calc(50% + 8px); scale: 0.75; filter: grayscale(0.45) brightness(0.72) contrast(1.05); }
+.adm .app-lads img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; pointer-events: none; }
+.adm .app-pino { position: absolute; left: 0; right: 0; bottom: calc(50% - 8px); display: flex; flex-direction: column; align-items: center; }
+.adm .app-pino b { position: relative; max-width: 70%; box-sizing: border-box; padding: 4px 7px 3px; border-radius: 7px; background: var(--c); color: #0e0f0c; font: italic 800 11.5px/1 var(--font-grito); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45); }
+.adm .app-pino::after { content: ''; order: 1; border: 5px solid transparent; border-top-color: var(--c); border-bottom: 0; }
+.adm .app-pino i { order: 2; width: 9px; height: 9px; box-sizing: border-box; margin-top: 2px; border: 2px solid #0e0f0c; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
+.adm .app-mapa small { position: absolute; right: 4px; bottom: 3px; padding: 1px 3px; border-radius: 2px; background: rgba(14, 15, 12, 0.6); color: rgba(255, 255, 255, 0.75); font: 500 6px/1.2 var(--font-display); }
+.adm .app-lugar-pe { display: flex; align-items: center; gap: 8px; padding: 9px 10px 10px; font: 500 10px/1.4 var(--font-display); color: rgba(255, 255, 255, 0.6); }
+.adm .app-lugar-pe span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm .app-lugar-pe b { flex: none; padding: 8px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 10px/1.2 var(--font-display); }
+.adm .app-lugar-pe b i { font-style: normal; color: #7cf29c; }
 .adm .app-abas { display: flex; justify-content: center; padding: 10px 14px 0; font: 700 11px var(--font-display); }
 .adm .app-abas span { flex: 1; text-align: center; padding-bottom: 8px; border-bottom: 2px solid var(--green); }
 .adm .app-conf { display: flex; justify-content: space-between; padding: 12px 14px 6px; font: 700 7.5px var(--font-mono); letter-spacing: 1.2px; color: rgba(255, 255, 255, 0.55); }
@@ -458,8 +484,11 @@
 .adm .app-barras i { flex: 1; height: 4px; border-radius: 2px; background: #2a2a2a; }
 .adm .app-barras i.on { background: #f97316; }
 .adm .app-times { list-style: none; margin: 0; padding: 0 14px; display: flex; flex-direction: column; gap: 5px; }
-.adm .app-times li { border-radius: 8px; padding: 8px 10px; color: #000; display: flex; flex-direction: column; gap: 2px; background-image: repeating-linear-gradient(-60deg, transparent 0 7px, rgba(0, 0, 0, 0.08) 7px 12px) !important; background-blend-mode: normal; }
+.adm .app-times li { border-radius: 8px; padding: 8px 10px; color: #000; display: flex; flex-direction: column; gap: 2px; overflow: hidden; position: relative; }
+.adm .app-times li > b, .adm .app-times li > small { position: relative; }
 .adm .app-times li.preto { color: #fff; border: 1px solid #333; }
+.adm .app-time-ic { position: absolute; right: 52px; top: 50%; translate: 0 -50%; height: 140%; aspect-ratio: 1; fill: #000; opacity: 0.2; pointer-events: none; }
+.adm .app-times li.preto .app-time-ic { fill: #fff; opacity: 0.25; }
 .adm .app-times b { font: 900 16px/1 var(--font-grito); text-transform: uppercase; }
 .adm .app-times small { font: 700 6.5px var(--font-mono); letter-spacing: 1px; opacity: 0.75; }
 .adm .app-inscrever { margin: 10px 14px 0; background: var(--green); color: #000; border-radius: 9px; text-align: center; padding: 10px; font: 700 11px var(--font-display); }
@@ -501,3 +530,46 @@
 .adm .vcard b { margin-top: 8px; font: 900 18px/1 var(--font-grito); color: #fff; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .adm .vcard em { margin-top: 4px; font: 500 11px/1.3 var(--font-display); font-style: normal; color: rgba(255, 255, 255, 0.65); }
 .adm .vcard-escolhas { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- onde e quando: um dia só, vários dias ou jogo a jogo (varios-dias.html) ---------- */
+.adm .cp-seg { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--painel-borda); border-radius: 13px; background: var(--painel-fundo); }
+.adm .cp-seg label { position: relative; flex: 1; min-height: 44px; display: grid; place-items: center; border-radius: 9px; text-align: center; font: 700 13.5px/1.2 var(--font-display); color: var(--painel-texto-2); cursor: pointer; }
+.adm .cp-seg label.on { background: var(--painel-osso); color: var(--painel-fundo); }
+.adm .cp-seg label:focus-within { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+.adm .cp-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.adm .cp-seg.trv label { opacity: 0.55; cursor: not-allowed; }
+.adm .cp-dia-hora.tres { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.adm .cp-dias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.adm .cp-dias > li { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.adm .cp-dias > li.aberto { grid-column: 1 / -1; }
+.adm .cp-dia { display: flex; min-height: 118px; border-radius: 12px; overflow: hidden; background: var(--painel-caixa-2); }
+.adm .cp-canh {
+  position: relative; flex: none; width: 84px; display: grid; place-items: center; text-align: center; cursor: pointer; background: var(--painel-osso); color: var(--painel-fundo);
+  border-right: 2px dashed rgba(14, 15, 12, 0.35); font: 800 14px/1.2 var(--font-grito); letter-spacing: 1.5px;
+}
+.adm .cp-canh b { display: block; font: 900 50px/0.95 var(--font-grito); letter-spacing: -1px; }
+.adm .cp-canh:focus-within { outline: 3px solid var(--painel-verde-luz); outline-offset: -3px; }
+.adm .pds-form .cp-dia .cp-canh input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.adm .cp-dia-d { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 4px 6px 4px 14px; }
+.adm .cp-dia-cab { display: flex; align-items: center; justify-content: space-between; min-height: 36px; font: 700 10.5px var(--font-mono); letter-spacing: 1.4px; color: var(--painel-verde-luz); }
+.adm .cp-dia-cab button { width: 44px; height: 44px; margin: -4px 0; display: grid; place-items: center; border: 0; background: none; color: var(--painel-texto-2); cursor: pointer; }
+.adm .cp-dia-cab .ic { width: 18px; height: 18px; }
+.adm .pds-form .cp-dia .cp-dia-d input.cp-dia-h { width: calc(100% - 8px); min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--painel-borda); border-radius: 0; background: none; font: 900 24px/1 var(--font-grito); color: var(--painel-texto); }
+.adm .cp-dia-l { display: flex; align-items: center; gap: 10px; width: calc(100% - 8px); min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--painel-borda); background: none; color: var(--painel-texto); text-align: left; cursor: pointer; }
+.adm .cp-dia-l span { flex: 1; min-width: 0; font: 600 14px/1.3 var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm .cp-dia-l u { flex: none; font: 700 13px var(--font-display); color: var(--painel-texto-2); }
+.adm .cp-dia-l:disabled { cursor: default; }
+.adm .cp-dia-cab button:focus-visible, .adm .pds-form .cp-dia-d .cp-dia-h:focus-visible, .adm .cp-dia-l:focus-visible, .adm .cp-mais-dia:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: 2px; }
+.adm .cp-mais-dia { width: 100%; min-height: 54px; margin-top: 10px; border: 2px dashed var(--painel-borda); border-radius: 12px; background: none; color: var(--painel-texto); font: 700 14.5px var(--font-display); cursor: pointer; }
+.adm .cp-mais-dia:hover { border-color: var(--painel-texto-2); }
+
+/* "Quando e onde" na prévia do app, a 3/4 do tamanho. */
+.adm .app-qo { padding: 12px 14px 4px; color: rgba(255, 255, 255, 0.65); font: 500 9.5px/1.45 var(--font-display); }
+.adm .app-qo-t { display: block; font: 900 20px/1.04 var(--font-grito); text-transform: uppercase; color: #fff; }
+.adm .app-qo-l { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #2a2b24; }
+.adm .app-qo-l > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.adm .app-qo-l > span > b { display: block; font: 700 11px/1.35 var(--font-display); color: #fff; }
+.adm .app-qo-q { flex: none; width: 42px; text-align: center; font: 800 10px/1.2 var(--font-grito); letter-spacing: 1px; }
+.adm .app-qo-l .app-qo-q > b { font: 900 25px/1 var(--font-grito); letter-spacing: 0; }
+.adm .app-qo-v { display: block; padding-top: 9px; font: 700 10.5px var(--font-display); color: #7cf29c; }
+.adm .app-qo p { margin: 8px 0; }

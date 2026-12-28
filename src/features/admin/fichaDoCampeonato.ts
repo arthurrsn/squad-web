@@ -9,6 +9,7 @@ import {
   type SituacaoDoCampeonato,
 } from './campeonatos.ts'
 import { lerArte, type Arte } from './arteDoCartaz.ts'
+import { lerDias, lerMarcacao, oQueVale, SEM_LUGAR, type Dia, type LugarDoDia, type Marcacao } from './diasDoCampeonato.ts'
 import { lerMomentos, type Momento } from './momentos.ts'
 import { lista, numero, objeto, texto, url } from './ler.ts'
 import { lerHex } from './posts.ts'
@@ -48,6 +49,9 @@ export type Dados = {
   regulamento: string | null
   sorteadoEm: string | null
   raioKm: number
+  marcacao: Marcacao
+  /** Só em VARIOS_DIAS. */
+  dias: Dia[]
 }
 
 export type PremioDaColocacao = {
@@ -102,6 +106,8 @@ const inteiroOuNulo = (v: unknown) => {
 
 function lerDados(v: unknown): Dados {
   const d = objeto(v)
+  const dias = lerDias(d?.dias)
+  const marcacao = lerMarcacao(d?.marcacao)
   const g = objeto(d?.grupos)
   const tamanho = inteiroOuNulo(g?.tamanho)
   const passam = inteiroOuNulo(g?.passam)
@@ -127,6 +133,9 @@ function lerDados(v: unknown): Dados {
     regulamento: texto(d?.regulamento),
     sorteadoEm: texto(d?.sorteadoEm),
     raioKm: numero(d?.raioKm) ?? 15,
+    // Vários dias sem os dias não tem como abrir no formulário.
+    marcacao: marcacao === 'VARIOS_DIAS' && dias.length < 2 ? 'UM_DIA' : marcacao,
+    dias,
   }
 }
 
@@ -278,6 +287,11 @@ export type FormDeDados = {
   elencoMax: string
   inscricao: Inscricao
   regulamento: string
+  marcacao: Marcacao
+  /** Só valem em VARIOS_DIAS; o dia 1 é o começo e o lugar do campeonato. */
+  dias: Dia[]
+  /** Só vale em JOGO_A_JOGO, no lugar do local. */
+  cidade: LugarDoDia
 }
 
 export const REGULAMENTO_MAX = 3000
@@ -307,18 +321,17 @@ export function doCampo(valor: string, fimDoDia = false): string | null {
 const numeroOuVazio = (n: number | null | undefined) => (n === null || n === undefined ? '' : String(n))
 
 export function formDosDados(d: Dados): FormDeDados {
+  const lugar: LugarDoDia = { localNome: d.localNome ?? '', endereco: d.endereco ?? '', latitude: d.latitude, longitude: d.longitude }
+  const jogoAJogo = d.marcacao === 'JOGO_A_JOGO'
   return {
     nome: d.nome,
     edicao: d.edicao ?? '',
     subtitulo: d.subtitulo ?? '',
     esporte: d.esporte,
-    localNome: d.localNome ?? '',
-    endereco: d.endereco ?? '',
-    latitude: d.latitude,
-    longitude: d.longitude,
+    ...(jogoAJogo ? SEM_LUGAR : lugar),
     quadraId: d.quadraId,
     inscricoesAte: paraOCampo(d.inscricoesAte, false),
-    comecaEm: paraOCampo(d.comecaEm, true),
+    comecaEm: paraOCampo(d.comecaEm, false),
     terminaEm: paraOCampo(d.terminaEm, true),
     formato: d.formato,
     maxTimes: String(d.maxTimes),
@@ -328,6 +341,9 @@ export function formDosDados(d: Dados): FormDeDados {
     elencoMax: numeroOuVazio(d.elencoMax),
     inscricao: d.inscricao,
     regulamento: d.regulamento ?? '',
+    marcacao: d.marcacao,
+    dias: d.dias.map((x) => ({ ...x, inicio: paraOCampo(x.inicio, false) })),
+    cidade: jogoAJogo ? lugar : SEM_LUGAR,
   }
 }
 
@@ -335,6 +351,7 @@ export const FORM_NOVO: FormDeDados = {
   nome: '', edicao: '', subtitulo: '', esporte: 'FUTEBOL', localNome: '', endereco: '', latitude: null, longitude: null,
   quadraId: null, inscricoesAte: '', comecaEm: '', terminaEm: '', formato: 'GRUPOS_E_MATA_MATA', maxTimes: '8',
   tamanhoDoGrupo: '4', passam: '2', elencoMin: '', elencoMax: '', inscricao: 'APROVACAO', regulamento: '',
+  marcacao: 'UM_DIA', dias: [], cidade: SEM_LUGAR,
 }
 
 export const inteiroDoCampo = (t: string): number | null => (/^\d{1,3}$/.test(t.trim()) ? Number(t.trim()) : null)
@@ -344,10 +361,11 @@ export const inteiroDoCampo = (t: string): number | null => (/^\d{1,3}$/.test(t.
  * não conferir de novo um começo que já passou.
  */
 export function corpoDosDados(f: FormDeDados, original: Dados | null) {
-  const data = (campo: 'inscricoesAte' | 'comecaEm' | 'terminaEm', fimDoDia: boolean) => {
+  const vale = oQueVale(f)
+  const data = (campo: 'inscricoesAte' | 'comecaEm' | 'terminaEm', valor: string) => {
     const antes = original?.[campo] ?? null
-    if (antes && paraOCampo(antes, campo !== 'inscricoesAte') === f[campo]) return antes
-    return doCampo(f[campo], fimDoDia)
+    if (antes && paraOCampo(antes, valor.length === 10) === valor) return antes
+    return doCampo(valor, campo === 'terminaEm')
   }
   const grupos = f.formato === 'GRUPOS_E_MATA_MATA'
     ? { tamanho: inteiroDoCampo(f.tamanhoDoGrupo), passam: inteiroDoCampo(f.passam) }
@@ -357,14 +375,14 @@ export function corpoDosDados(f: FormDeDados, original: Dados | null) {
     subtitulo: f.subtitulo.trim() || null,
     edicao: f.edicao.trim() || null,
     esporte: f.esporte,
-    localNome: f.localNome.trim(),
-    endereco: f.endereco.trim(),
-    latitude: f.latitude,
-    longitude: f.longitude,
-    quadraId: f.quadraId,
-    inscricoesAte: data('inscricoesAte', false),
-    comecaEm: data('comecaEm', false),
-    terminaEm: data('terminaEm', true),
+    localNome: vale.lugar.localNome.trim(),
+    endereco: vale.lugar.endereco.trim(),
+    latitude: vale.lugar.latitude,
+    longitude: vale.lugar.longitude,
+    quadraId: vale.quadraId,
+    inscricoesAte: data('inscricoesAte', f.inscricoesAte),
+    comecaEm: data('comecaEm', vale.comecaEm),
+    terminaEm: data('terminaEm', vale.terminaEm),
     formato: f.formato,
     maxTimes: inteiroDoCampo(f.maxTimes),
     grupos,
@@ -372,6 +390,8 @@ export function corpoDosDados(f: FormDeDados, original: Dados | null) {
     elencoMax: inteiroDoCampo(f.elencoMax),
     inscricao: f.inscricao,
     regulamento: f.regulamento.trim() || null,
+    marcacao: f.marcacao,
+    dias: f.marcacao === 'VARIOS_DIAS' ? f.dias.map((d) => ({ ...d, inicio: doCampo(d.inicio) ?? '' })) : [],
   }
 }
 
@@ -438,7 +458,7 @@ export function oQueMudou(antes: FormDeDados, agora: FormDeDados): string[] {
     ['endereco', 'o local'], ['latitude', 'o pino'], ['longitude', 'o pino'],['inscricoesAte', 'as datas'], ['comecaEm', 'as datas'],
     ['terminaEm', 'as datas'], ['formato', 'o formato'], ['maxTimes', 'os times'], ['tamanhoDoGrupo', 'os grupos'],
     ['passam', 'os grupos'], ['elencoMin', 'o elenco'], ['elencoMax', 'o elenco'], ['inscricao', 'a inscrição'],
-    ['regulamento', 'o regulamento'],
+    ['regulamento', 'o regulamento'], ['marcacao', 'as datas'], ['dias', 'as datas'], ['cidade', 'o local'],
   ]
-  return [...new Set(nomes.filter(([k]) => antes[k] !== agora[k]).map(([, n]) => n))]
+  return [...new Set(nomes.filter(([k]) => JSON.stringify(antes[k]) !== JSON.stringify(agora[k])).map(([, n]) => n))]
 }
