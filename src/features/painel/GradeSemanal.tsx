@@ -52,6 +52,7 @@ export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
                 />
                 <button
                   type="button"
+                  className="bt"
                   onClick={() => mudarDia(i, dia.filter((_, k) => k !== j))}
                   aria-label={`Remover o período das ${hora(periodo.abre)} às ${hora(periodo.fecha)} de ${DIAS[i]}`}
                 >
@@ -67,13 +68,14 @@ export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
             <div className="acoes">
               <button
                 type="button"
+                className="bt"
                 disabled={dia.length >= MAX_PERIODOS}
                 onClick={() => mudarDia(i, [...dia, periodoNovo(dia)])}
               >
-                Adicionar período
+                {dia.length === 0 ? 'Abrir neste dia' : 'Adicionar período'}
               </button>
               {dia.length > 0 && (
-                <button type="button" onClick={() => usarEmTodos(i)}>Usar em todos os dias</button>
+                <button type="button" className="bt" onClick={() => usarEmTodos(i)}>Usar em todos os dias</button>
               )}
             </div>
           </fieldset>

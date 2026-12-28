@@ -5,6 +5,7 @@ import { criarLocal, editarLocal, type Local } from './api.ts'
 import { Campo } from './Campo'
 import { lerCoordenada, linkDoMapa, textoDaCoordenada } from '../../core/coordenada.ts'
 import { mensagemDoErro } from './erros.ts'
+import { Icone } from './Icone'
 
 const SEM_POSICAO = 'Não deu pra pegar sua localização. Cole a coordenada do mapa.'
 const AJUDA_COORDENADA =
@@ -73,10 +74,11 @@ export function LocalForm({ local, aoSalvar }: Props) {
   }
 
   return (
-    <>
+    <div className="ficha">
+      <p className="olho">{local ? local.nome : 'Onde fica'}</p>
       <h1>{local ? 'Editar local' : 'Novo local'}</h1>
       <form onSubmit={enviar} noValidate>
-        <Campo id="local-nome" rotulo="Nome" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={50} />
+        <Campo id="local-nome" rotulo="Nome do local" placeholder="Arena do Zé" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={50} />
         <Campo
           id="local-endereco"
           rotulo="Endereço"
@@ -88,7 +90,7 @@ export function LocalForm({ local, aoSalvar }: Props) {
         />
         <Campo
           id="local-coordenada"
-          rotulo="Coordenada"
+          rotulo="Ponto no mapa"
           valor={coordenada}
           aoMudar={setCoordenada}
           erro={erros.coordenada}
@@ -96,8 +98,8 @@ export function LocalForm({ local, aoSalvar }: Props) {
           placeholder="-25.4284, -49.2733"
         />
         <div className="acoes">
-          <button type="button" onClick={usarMinhaLocalizacao} disabled={buscandoPosicao}>
-            {buscandoPosicao ? 'Buscando…' : 'Usar minha localização'}
+          <button type="button" className="bt" onClick={usarMinhaLocalizacao} disabled={buscandoPosicao}>
+            <Icone nome="lugar" /> {buscandoPosicao ? 'Buscando…' : 'Estou no local agora'}
           </button>
           {!('erro' in lida) && (
             <a href={linkDoMapa(lida.latitude, lida.longitude)} target="_blank" rel="noopener noreferrer">
@@ -107,11 +109,11 @@ export function LocalForm({ local, aoSalvar }: Props) {
         </div>
         {erros.geral && <p className="erro" role="alert">{erros.geral}</p>}
         <div className="acoes">
-          <button type="submit" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
-          <Link para="/painel">Cancelar</Link>
+          <button type="submit" className="bt pri" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
+          <Link para="/painel/locais" classe="bt">Cancelar</Link>
         </div>
       </form>
-    </>
+    </div>
   )
 }
 

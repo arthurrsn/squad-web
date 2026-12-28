@@ -67,12 +67,14 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
   }
 
   return (
-    <>
-      <h1>{quadra ? 'Editar quadra' : 'Nova quadra'} · {local.nome}</h1>
+    <div className="ficha">
+      <p className="olho">{local.nome}</p>
+      <h1>{quadra ? 'Editar quadra' : 'Nova quadra'}</h1>
       <form onSubmit={enviar} noValidate>
-        <Campo id="quadra-nome" rotulo="Nome" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={25} />
+        <Campo id="quadra-nome" rotulo="Nome da quadra" placeholder="Quadra 1, Areia, Coberta" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={25} />
         <fieldset aria-describedby={erros.esportes ? 'quadra-esportes-erro' : undefined}>
           <legend>Esportes</legend>
+          <div className="fichas">
           {ESPORTES.map((esporte) => (
             <label key={esporte} className="opcao">
               <input
@@ -83,16 +85,19 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
               {nomeDoEsporte(esporte)}
             </label>
           ))}
+          </div>
           {erros.esportes && <span id="quadra-esportes-erro" className="erro">{erros.esportes}</span>}
         </fieldset>
         <fieldset>
-          <legend>Duração do horário</legend>
+          <legend>Duração de cada horário</legend>
+          <div className="fichas">
           {DURACOES.map((minutos) => (
             <label key={minutos} className="opcao">
               <input type="radio" name="duracao" checked={duracao === minutos} onChange={() => setDuracao(minutos)} />
               {minutos} min
             </label>
           ))}
+          </div>
           {erros.duracao && <span className="erro">{erros.duracao}</span>}
         </fieldset>
         <Campo
@@ -109,10 +114,10 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
         {quadra && <p className="ajuda">Mudar a grade não cancela as reservas marcadas.</p>}
         {erros.geral && <p className="erro" role="alert">{erros.geral}</p>}
         <div className="acoes">
-          <button type="submit" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
-          <Link para="/painel">Cancelar</Link>
+          <button type="submit" className="bt pri" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
+          <Link para="/painel/locais" classe="bt">Cancelar</Link>
         </div>
       </form>
-    </>
+    </div>
   )
 }

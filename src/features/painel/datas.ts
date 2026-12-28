@@ -1,18 +1,4 @@
 const FUSO = 'America/Sao_Paulo'
-const MESES = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-]
 const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 const formato = new Intl.DateTimeFormat('en-US', {
@@ -74,19 +60,4 @@ export function dataHoraCurta(instante: string): string {
 
 export function nomeDoDia(dia: string): string {
   return `${DIAS_DA_SEMANA[meioDia(dia).getUTCDay()]}, ${Number(dia.slice(8, 10))}/${dia.slice(5, 7)}`
-}
-
-export function tituloDaSemana(segunda: string): string {
-  const domingo = somarDias(segunda, 6)
-  const mesInicio = MESES[Number(segunda.slice(5, 7)) - 1]
-  const mesFim = MESES[Number(domingo.slice(5, 7)) - 1]
-  const diaInicio = Number(segunda.slice(8, 10))
-  const diaFim = Number(domingo.slice(8, 10))
-  if (mesInicio === mesFim) return `${diaInicio} a ${diaFim} de ${mesFim}`
-  return `${diaInicio} de ${mesInicio} a ${diaFim} de ${mesFim}`
-}
-
-export function paraInstante(dataHoraLocal: string): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dataHoraLocal)) return undefined
-  return `${dataHoraLocal}:00-03:00`
 }
