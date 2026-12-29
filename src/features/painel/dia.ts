@@ -5,6 +5,7 @@ import { FIM_DO_DIA, hora, minutos } from './grade.ts'
 export type Espaco = { inicio: number; fim: number } & (
   | { tipo: 'livre' }
   | { tipo: 'passou' }
+  | { tipo: 'sobra' }
   | { tipo: 'reserva'; reserva: ReservaNaAgenda }
   | { tipo: 'bloqueio'; bloqueio: Bloqueio }
 )
@@ -26,11 +27,25 @@ function diaDaSemana(dia: string): number {
   return new Date(`${dia}T12:00:00Z`).getUTCDay() || 7
 }
 
-function encosta(a: { inicio: number; fim: number }, b: { inicio: number; fim: number }): boolean {
-  return a.inicio < b.fim && b.inicio < a.fim
+type Intervalo = { inicio: number; fim: number }
+
+/** O que resta da janela depois de tirar os marcados. */
+function vaosDaJanela(janela: Intervalo, marcados: Intervalo[]): Intervalo[] {
+  const vaos: Intervalo[] = []
+  let livreDesde = janela.inicio
+  for (const m of [...marcados].sort((a, b) => a.inicio - b.inicio)) {
+    if (m.fim <= livreDesde || m.inicio >= janela.fim) continue
+    if (m.inicio > livreDesde) vaos.push({ inicio: livreDesde, fim: m.inicio })
+    livreDesde = m.fim
+  }
+  if (livreDesde < janela.fim) vaos.push({ inicio: livreDesde, fim: janela.fim })
+  return vaos
 }
 
-/** O que está marcado e os horários da grade que sobraram, em ordem. Quadra desativada não mostra horário livre. */
+/**
+ * O que está marcado e o que sobrou livre, em ordem. O vão livre é cortado no tempo mínimo da quadra, e o último pedaço
+ * fica com o resto. Vão menor que o mínimo é sobra: ninguém aluga pelo app. Quadra desativada não mostra horário livre.
+ */
 export function colunaDoDia(quadra: Quadra, agenda: AgendaDaQuadra | undefined, dia: string, agora: number): Espaco[] {
   const noDia = (inicio: string, fim: string) => ({
     inicio: Math.max(0, minutoNoDia(inicio, dia)),
@@ -50,11 +65,16 @@ export function colunaDoDia(quadra: Quadra, agenda: AgendaDaQuadra | undefined, 
   const vagos: Espaco[] = []
   for (const janela of quadra.ativa ? quadra.grade : []) {
     if (janela.diaDaSemana !== diaDaSemana(dia)) continue
-    const fecha = minutos(janela.fecha)
-    for (let m = minutos(janela.abre); m + quadra.duracaoMinutos <= fecha; m += quadra.duracaoMinutos) {
-      const horario = { inicio: m, fim: m + quadra.duracaoMinutos }
-      if (marcados.some((x) => encosta(x, horario))) continue
-      vagos.push({ tipo: m > minutoAtual ? 'livre' : 'passou', ...horario })
+    const minimo = quadra.duracaoMinutos
+    for (const vao of vaosDaJanela({ inicio: minutos(janela.abre), fim: minutos(janela.fecha) }, marcados)) {
+      if (vao.fim - vao.inicio < minimo) {
+        vagos.push({ tipo: vao.inicio > minutoAtual ? 'sobra' : 'passou', ...vao })
+        continue
+      }
+      for (let m = vao.inicio; m + minimo <= vao.fim; m += minimo) {
+        const fim = m + 2 * minimo > vao.fim ? vao.fim : m + minimo
+        vagos.push({ tipo: m > minutoAtual ? 'livre' : 'passou', inicio: m, fim })
+      }
     }
   }
   return [...marcados, ...vagos].sort((a, b) => a.inicio - b.inicio || a.fim - b.fim)
@@ -74,20 +94,20 @@ export function faixaDoDia(colunas: Espaco[][]): { abre: number; fecha: number }
 }
 
 /** O valor é o da hora de cada quadra, só estimado: o pagamento é combinado com a quadra. */
-export function resumoDoDia(quadras: Quadra[], colunas: Espaco[][]): { reservas: number; livres: number; centavos: number } {
+export function resumoDoDia(quadras: Quadra[], colunas: Espaco[][]): { reservas: number; minutosLivres: number; centavos: number } {
   let reservas = 0
-  let livres = 0
+  let minutosLivres = 0
   let centavos = 0
   colunas.forEach((coluna, i) => {
     for (const espaco of coluna) {
-      if (espaco.tipo === 'livre') livres++
+      if (espaco.tipo === 'livre') minutosLivres += espaco.fim - espaco.inicio
       if (espaco.tipo === 'reserva' || (espaco.tipo === 'bloqueio' && espaco.bloqueio.cliente)) {
         reservas++
         centavos += Math.round(((quadras[i].valorHoraCentavos ?? 0) * (espaco.fim - espaco.inicio)) / 60)
       }
     }
   })
-  return { reservas, livres, centavos }
+  return { reservas, minutosLivres, centavos }
 }
 
 export function canceladasDoDia(agendas: AgendaDaQuadra[]): { quadraId: string; reserva: ReservaNaAgenda }[] {

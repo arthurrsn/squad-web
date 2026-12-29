@@ -83,6 +83,9 @@ body:has(.pd) { background: var(--painel-fundo); color-scheme: dark; }
 .esp.reserva { background: var(--green); color: var(--painel-fundo); }
 .esp.cliente { background: var(--painel-amarelo); color: var(--painel-fundo); }
 .esp.bloqueio { background: repeating-linear-gradient(135deg, var(--painel-inicial) 0 8px, var(--painel-caixa-2) 8px 16px); }
+.esp.sobra { background: transparent; box-shadow: none; border: 1px dashed var(--painel-amarelo); color: var(--painel-amarelo); }
+.esp.curto { padding-block: 0; }
+.esp.curto span { display: none; }
 .esp.passou { background: var(--painel-lateral); }
 
 .canceladas { margin-top: 28px; }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from '../../core/Link'
 import { ativarQuadra, type Local, type Quadra } from './api.ts'
 import { mensagemDoErro } from './erros.ts'
-import { nomeDoEsporte, valorPorHora } from './formato.ts'
+import { nomeDoEsporte, tempo, valorPorHora } from './formato.ts'
 import { Icone } from './Icone'
 import { enderecoDaAgenda } from './rotas.ts'
 
@@ -78,7 +78,7 @@ function Cartao({ quadra, aoMudar }: { quadra: Quadra; aoMudar: () => void }) {
       </div>
       <p>{quadra.esportes.map(nomeDoEsporte).join(', ')}</p>
       <p className="apoio">
-        {quadra.duracaoMinutos} min · {quadra.valorHoraCentavos ? valorPorHora(quadra.valorHoraCentavos) : 'sem valor informado'}
+        Mínimo de {tempo(quadra.duracaoMinutos)} · {quadra.valorHoraCentavos ? valorPorHora(quadra.valorHoraCentavos) : 'sem valor informado'}
       </p>
       {erro && <p className="erro" role="alert">{erro}</p>}
       {confirmando ? (
