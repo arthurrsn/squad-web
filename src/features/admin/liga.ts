@@ -1,13 +1,15 @@
 import { lista, numero, objeto, texto } from './ler.ts'
+import { ESPORTES as catalogo, type Esporte } from './campeonatos.ts'
 
-export type Esporte = 'FUTEBOL' | 'VOLEI' | 'FUTEVOLEI'
+export type { Esporte }
 
-/** Beach tennis não tem Liga: o backend só conhece estes três. */
-export const ESPORTES: { valor: Esporte; rotulo: string }[] = [
-  { valor: 'FUTEBOL', rotulo: 'Futebol' },
-  { valor: 'VOLEI', rotulo: 'Vôlei' },
-  { valor: 'FUTEVOLEI', rotulo: 'Futevôlei' },
-]
+export const ESPORTES = catalogo.map(({ esporte, rotulo, cor }) => ({ valor: esporte, rotulo, cor }))
+
+export const esportesDaTemporada = new Intl.ListFormat('pt-BR').format(
+  ESPORTES.map(({ rotulo }) => rotulo.toLowerCase()),
+)
+
+export const corDaLiga = (e: string) => ESPORTES.find((x) => x.valor === e)?.cor
 
 /** "vôlei": como aparece no meio de uma frase. */
 export const esporteEmTexto = (e: string): string => (ESPORTES.find((x) => x.valor === e)?.rotulo ?? e).toLowerCase()

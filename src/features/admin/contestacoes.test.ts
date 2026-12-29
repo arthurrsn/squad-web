@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  erroDoMotivo, erroDoPorque, escadaDoCastigo, faltaPara, origemDoCastigo, lerCastigos, lerContestacao, lerFilaDeContestacoes, placarEmTexto,
+  esporteDoCampeonato, erroDoMotivo, erroDoPorque, escadaDoCastigo, faltaPara, origemDoCastigo, lerCastigos, lerContestacao, lerFilaDeContestacoes, placarEmTexto,
 } from './contestacoes.ts'
 import { ITENS_DO_MENU } from './menu.ts'
 import { nomeDaTela, rotaDoAdmin } from './rotas.ts'
@@ -15,6 +15,7 @@ test('fila: lê itens, ignora o que vem sem id e devolve o cursor', () => {
     proximo: 'abc',
   })
   assert.equal(lida.itens.length, 1)
+  assert.equal(lida.itens[0].campeonatoId, 'k')
   assert.equal(lida.itens[0].campeonato, 'Maré Alta')
   assert.equal(placarEmTexto(lida.itens[0].lancado), '1 × 2')
   assert.equal(lida.proximo, 'abc')
@@ -79,4 +80,11 @@ test('rota e menu do Placar contestado', () => {
   assert.deepEqual(rotaDoAdmin('/admin/liga/contestacoes'), { tela: 'liga-contestacoes' })
   assert.equal(nomeDaTela('/admin/liga/contestacoes'), 'Placar contestado')
   assert.equal(ITENS_DO_MENU.find((i) => i.chave === 'liga-contestacoes')?.para, '/admin/liga/contestacoes')
+})
+
+test('fila: omite apenas o esporte quando a consulta do campeonato falha', async () => {
+  const falha = Promise.reject(new Error('Falha de rede'))
+  assert.equal(await esporteDoCampeonato(falha), null)
+  const campeonato = Promise.resolve({ dados: { esporte: 'BEACH_TENNIS' } })
+  assert.equal(await esporteDoCampeonato(campeonato), 'BEACH_TENNIS')
 })

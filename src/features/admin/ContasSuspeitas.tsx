@@ -4,7 +4,7 @@ import { buscarSuspeitas } from './apiDaLiga.ts'
 import { Avatar } from './Avatar'
 import { DecidirSuspeita } from './DecidirSuspeita'
 import { erroDaTela } from './erros.ts'
-import { esporteEmTexto } from './liga.ts'
+import { EsporteDaLiga } from './EsporteDaLiga.tsx'
 import {
   lerFila, nomeDe, ROTULO_DO_MOTIVO, rotuloDoJogo, TITULO_DO_MOTIVO, tituloDaSuspeita, type Suspeita,
 } from './suspeitas.ts'
@@ -89,7 +89,7 @@ export function ContasSuspeitas({ pode }: { pode: boolean }) {
                   </span>
                   <span className="sp-txt">
                     <b>{tituloDaSuspeita(s)}</b>
-                    <small>{s.resumo}</small>
+                    <small>{s.resumo}{s.esporte && <> · <EsporteDaLiga esporte={s.esporte} /></>}</small>
                     {s.motivo && <em className={`sp-tag ${s.motivo}`}>{ROTULO_DO_MOTIVO[s.motivo]}</em>}
                   </span>
                   <time dateTime={s.criadaEm ?? undefined}>{haQuanto(s.criadaEm, agora)}</time>
@@ -135,7 +135,7 @@ function Caso({ suspeita, pode, aoDecidir }: CasoProps) {
             <h2>{suspeita.pessoas.map((p) => p.nome ?? nomeDe(p)).join(' e ')}</h2>
             <p>
               {suspeita.pessoas.map(nomeDe).join(' e ')}
-              {suspeita.esporte ? ` · ${esporteEmTexto(suspeita.esporte)}` : ''}
+              {suspeita.esporte ? <> · <EsporteDaLiga esporte={suspeita.esporte} /></> : ''}
               {suspeita.criadaEm ? ` · entrou na fila ${diaEMes(suspeita.criadaEm)}` : ''}
             </p>
           </div>

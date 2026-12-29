@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { erroDoCampo } from '../../core/api/erros.ts'
 import { fecharTemporada } from './apiDaLiga.ts'
 import { erroDaTela } from './erros.ts'
-import { ESPORTES } from './liga.ts'
+import { esportesDaTemporada, ESPORTES } from './liga.ts'
 import { lerFechada, type Fechada, type Temporada } from './dadosDaTemporada.ts'
 import { Icone } from './Icone'
 import { Janela } from './Janela'
@@ -35,11 +35,11 @@ export function FecharTemporada({ temporada, aoFechar, aoTerminar }: Props) {
     <Janela titulo={`Fechar a ${temporada.nome}?`} aoFechar={aoFechar} ocupado={enviando}>
       <form className="jan-form tp-fechar" onSubmit={(e) => void enviar(e)}>
         <p className="tp-perigo" role="note">
-          <Icone nome="olho" /> Não dá para desfazer. Mexe nos pontos de todo mundo do futebol, do vôlei e do futevôlei.
+          <Icone nome="olho" /> Não dá para desfazer. Mexe nos pontos de todo mundo em todos os esportes ({esportesDaTemporada}).
         </p>
         <small className="tp-rot">O QUE ACONTECE</small>
         <ul className="tp-efeitos">
-          <li><Icone nome="ok" /><span><b>Convida os {n} finalistas de cada esporte</b>Os Ídolos; sobrando vaga, os próximos em pontos. Até {convites} convites nas Novidades: futebol, vôlei e futevôlei.</span></li>
+          <li><Icone nome="ok" /><span><b>Convida os {n} finalistas de cada esporte</b>Os Ídolos; sobrando vaga, os próximos em pontos. Até {convites} convites nas Novidades: {esportesDaTemporada}.</span></li>
           <li><Icone nome="ok" /><span><b>Gera as marcas do elo em que cada um terminou</b>Como "Craque · {temporada.sigla || 'T1'}", para quem jogou ranqueada na temporada.</span></li>
           <li><Icone nome="ok" /><span><b>Puxa todo mundo para o meio</b>Cada pessoa fica com 85% da distância até a mediana do esporte. Com mediana 1000, quem tem 1400 fica com 1340.</span></li>
           <li><Icone nome="ok" /><span><b>Recalibra as faixas dos elos</b>Pela distribuição real. As faixas novas aparecem na Configuração da Liga.</span></li>

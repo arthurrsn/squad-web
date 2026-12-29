@@ -95,7 +95,7 @@ export function FormDaTemporada({ modo, inicial, pode, rotulo, salvar, aoMudar, 
               <ul className="tp-esportes" aria-label="Esportes da temporada">
                 {ESPORTES.map((e) => <li key={e.valor} className={`tp-esp ${e.valor}`}><i aria-hidden="true" />{e.rotulo}</li>)}
               </ul>
-              <p className="tp-aj">Todos os esportes da Liga. Beach tennis não tem Liga.</p>
+              <p className="tp-aj">Todos os esportes da Liga.</p>
             </div>
             <div className="tp-campo">
               <span className="tp-rot">ONDE VALE</span>

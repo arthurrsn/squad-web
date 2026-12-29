@@ -7,6 +7,7 @@ export type Vale = 'LANCADO' | 'CONTESTADO'
 
 export type ItemDaFila = {
   id: string
+  campeonatoId: string | null
   campeonato: string
   timeA: string
   timeB: string
@@ -71,6 +72,7 @@ function lerItem(v: unknown): ItemDaFila | null {
   if (!o || !id) return null
   return {
     id,
+    campeonatoId: texto(objeto(o.campeonato)?.id),
     campeonato: lerRef(o.campeonato)?.nome ?? '',
     timeA: texto(o.timeA) ?? 'Time A',
     timeB: texto(o.timeB) ?? 'Time B',
@@ -228,4 +230,13 @@ export function escadaDoCastigo(motivo: Castigo['motivo']): { titulo: string; no
         { titulo: '2ª vez em 180 dias: 30 dias', nota: 'se cair no fair play de novo' },
         { titulo: '3ª vez: 90 dias', nota: 'o caso entra em Contas suspeitas' },
       ]
+}
+
+export async function esporteDoCampeonato(consulta: Promise<unknown>) {
+  try {
+    return texto(objeto(objeto(await consulta)?.dados)?.esporte)
+  } catch {
+    // O esporte é complementar. A fila continua disponível sem ele.
+    return null
+  }
 }

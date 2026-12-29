@@ -8,7 +8,7 @@ import {
 } from './contestacoes.ts'
 import { erroDaTela } from './erros.ts'
 import { Janela } from './Janela'
-import { esporteEmTexto } from './liga.ts'
+import { EsporteDaLiga } from './EsporteDaLiga.tsx'
 import { diaEMes } from './tempo.ts'
 
 type Props = { pode: boolean; aba: Aba; aoTrocar: (a: Aba) => void }
@@ -88,7 +88,7 @@ export function Impedidos({ pode, aba, aoTrocar }: Props) {
                   <Avatar fotoUrl={c.pessoa.fotoUrl} nome={c.pessoa.nome} />
                   <span className="sp-txt">
                     <b>{nomeDaPessoa(c.pessoa)}</b>
-                    <small>{origemDoCastigo(c)} · {esporteEmTexto(c.esporte)}</small>
+                    <small>{origemDoCastigo(c)} · <EsporteDaLiga esporte={c.esporte} /></small>
                     <em className="sp-tag TERCEIRA_VEZ">Sem ranqueada até {diaEMes(c.ate)}</em>
                   </span>
                 </button>
@@ -131,7 +131,7 @@ function Ficha({ castigo, pode, aoTirar }: { castigo: Castigo; pode: boolean; ao
             <h2>{nomeDaPessoa(castigo.pessoa)}</h2>
             <p>
               {castigo.pessoa.arroba ? `@${castigo.pessoa.arroba} · ` : ''}
-              {esporteEmTexto(castigo.esporte)} · sem ranqueada até {diaEMes(castigo.ate)}
+              <EsporteDaLiga esporte={castigo.esporte} /> · sem ranqueada até {diaEMes(castigo.ate)}
             </p>
           </div>
           <div className="sp-contas">

@@ -20,6 +20,7 @@
 .adm .lg-abas i { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
 .adm .lg-ab-VOLEI i { background: var(--painel-amarelo); }
 .adm .lg-ab-FUTEVOLEI i { background: var(--painel-laranja); }
+.adm .lg-ab-BEACH_TENNIS i { background: var(--esporte-beach-tennis); }
 
 .adm .lg-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 .adm .lg-form { display: flex; flex-direction: column; gap: 6px; }

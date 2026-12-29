@@ -8,7 +8,7 @@ import { FinaisDaTemporada } from './FinaisDaTemporada'
 import { FormDaTemporada } from './FormDaTemporada'
 import { Icone } from './Icone'
 import { Janela } from './Janela'
-import { ESPORTES, type Esporte } from './liga.ts'
+import { esportesDaTemporada, ESPORTES, type Esporte } from './liga.ts'
 import { TabelaDaTemporada } from './TabelaDaTemporada'
 import {
   diasPara, digitadoDe, lerTabela, lerUma, linhaDaFinal, periodoEmTexto, podeFechar, situacaoEmTexto,
@@ -186,7 +186,7 @@ function Dados({ t }: { t: Temporada }) {
     <aside className="tp-dados cx" aria-label="Dados">
       <h2>Dados</h2>
       <dl>
-        <div><dt>Esportes</dt><dd>Futebol, vôlei, futevôlei</dd></div>
+        <div><dt>Esportes</dt><dd>{esportesDaTemporada}</dd></div>
         <div><dt>Onde vale</dt><dd>O app inteiro</dd></div>
         <div><dt>Finalistas</dt><dd>{t.finalistas} por esporte</dd></div>
         <div><dt>Começa</dt><dd>{diaEMes(t.comecaEm)}</dd></div>

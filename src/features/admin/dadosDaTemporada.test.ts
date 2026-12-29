@@ -107,8 +107,14 @@ test('finais: um por esporte, ignora finalista quebrado e guarda o campeonato li
   const f = lerFinais({ esportes: [
     { esporte: 'FUTEVOLEI', campeonatoId: 'c1', finalistas: [{ posicao: 1, userId: 'u1', nome: 'Lucas', arroba: 'lucas', fotoUrl: 'javascript:1' }, { posicao: 2 }] },
     { esporte: 'TENIS', finalistas: [] },
+    { esporte: 'BEACH_TENNIS', campeonatoId: 'c2', finalistas: [{ posicao: 1, userId: 'u2' }] },
   ] })
-  assert.deepEqual(f.map((x) => x.esporte), ['FUTEBOL', 'VOLEI', 'FUTEVOLEI'])
+  assert.deepEqual(f.map((x) => x.esporte), ['FUTEBOL', 'VOLEI', 'FUTEVOLEI', 'BEACH_TENNIS'])
+  assert.deepEqual(f[3], {
+    esporte: 'BEACH_TENNIS', campeonatoId: 'c2',
+    finalistas: [{ posicao: 1, userId: 'u2', nome: null, arroba: null, fotoUrl: null }],
+  })
+  assert.deepEqual(lerFinais(null)[3], { esporte: 'BEACH_TENNIS', campeonatoId: null, finalistas: [] })
   assert.deepEqual(f[2], { esporte: 'FUTEVOLEI', campeonatoId: 'c1', finalistas: [{ posicao: 1, userId: 'u1', nome: 'Lucas', arroba: 'lucas', fotoUrl: null }] })
   assert.deepEqual(lerFinais(null)[0], { esporte: 'FUTEBOL', campeonatoId: null, finalistas: [] })
 })
