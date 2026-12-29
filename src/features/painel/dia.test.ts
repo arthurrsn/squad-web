@@ -27,9 +27,24 @@ test('horário que já começou não fica livre', () => {
   assert.deepEqual(tipos(coluna), ['18:passou', '19:passou', '20:livre', '21:livre'])
 })
 
-test('bloqueio fora do passo da grade tira os horários em que encosta', () => {
+test('vão menor que o mínimo é sobra, e o último pedaço livre fica com o resto', () => {
   const bloqueio = { id: 'b', inicio: `${DIA}T18:30:00-03:00`, fim: `${DIA}T19:30:00-03:00`, motivo: null, cliente: 'Rui' }
-  assert.deepEqual(tipos(colunaDoDia(quadra, agenda({ bloqueios: [bloqueio] }), DIA, ONTEM)), ['18.5:bloqueio', '20:livre', '21:livre'])
+  assert.deepEqual(tipos(colunaDoDia(quadra, agenda({ bloqueios: [bloqueio] }), DIA, ONTEM)), ['18:sobra', '18.5:bloqueio', '19.5:livre', '20.5:livre'])
+})
+
+test('o vão é cortado no mínimo da quadra', () => {
+  const pedacos = (minimo: number, agendaDoDia?: AgendaDaQuadra) =>
+    colunaDoDia({ ...quadra, duracaoMinutos: minimo }, agendaDoDia, DIA, ONTEM).map((e) => `${e.tipo} ${e.inicio / 60}-${e.fim / 60}`)
+  assert.deepEqual(pedacos(90), ['livre 18-19.5', 'livre 19.5-22'])
+  assert.deepEqual(pedacos(120), ['livre 18-20', 'livre 20-22'])
+  assert.deepEqual(pedacos(90, agenda({ reservas: [reserva('19:00', '20:30')] })), ['sobra 18-19', 'reserva 19-20.5', 'livre 20.5-22'])
+  assert.deepEqual(pedacos(60, agenda({ reservas: [reserva('18:00', '22:00')] })), ['reserva 18-22'])
+})
+
+test('marcados que se cruzam ou saem da janela não criam vão falso', () => {
+  const bloqueio = { id: 'b', inicio: `${DIA}T17:00:00-03:00`, fim: `${DIA}T20:00:00-03:00`, motivo: null, cliente: null }
+  const coluna = colunaDoDia(quadra, agenda({ reservas: [reserva('19:00', '19:30'), reserva('21:30', '23:00')], bloqueios: [bloqueio] }), DIA, ONTEM)
+  assert.deepEqual(coluna.filter((e) => e.tipo === 'livre' || e.tipo === 'sobra').map((e) => [e.inicio / 60, e.fim / 60]), [[20, 21.5]])
 })
 
 test('bloqueio de vários dias é cortado no dia e não estica a agenda', () => {
@@ -51,7 +66,7 @@ test('o resumo conta app e telefone, e estima pelo valor da hora', () => {
     { id: 'c', inicio: `${DIA}T18:00:00-03:00`, fim: `${DIA}T19:00:00-03:00`, motivo: 'Chuva', cliente: null },
   ]
   const coluna = colunaDoDia(quadra, agenda({ reservas: [reserva('19:00', '20:00')], bloqueios }), DIA, ONTEM)
-  assert.deepEqual(resumoDoDia([quadra], [coluna]), { reservas: 2, livres: 0, centavos: 30000 })
+  assert.deepEqual(resumoDoDia([quadra], [coluna]), { reservas: 2, minutosLivres: 0, centavos: 30000 })
 })
 
 test('canceladas saem à parte, e o minuto vai e volta', () => {

@@ -55,22 +55,14 @@ export function problemaDoDia(dia: Periodo[]): string | undefined {
   return undefined
 }
 
-export function previaDoDia(dia: Periodo[], duracao: number): string[] {
-  const linhas: string[] = []
-  const inicios: number[] = []
-  for (const periodo of [...dia].sort((a, b) => a.abre - b.abre)) {
-    const doPeriodo: number[] = []
-    for (let m = periodo.abre; m + duracao <= periodo.fecha; m += duracao) doPeriodo.push(m)
-    inicios.push(...doPeriodo)
-    const sobra = periodo.fecha - periodo.abre - doPeriodo.length * duracao
-    const nome = `das ${hora(periodo.abre)} às ${hora(periodo.fecha)}`
-    if (doPeriodo.length === 0) linhas.push(`Nenhum horário cabe no período ${nome}.`)
-    else if (sobra > 0) linhas.push(`Sobram ${sobra} min no fim do período ${nome}.`)
-  }
-  if (inicios.length > 0) {
-    const nomes = inicios.map(hora)
-    const lista = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`
-    linhas.unshift(`${nomes.length} ${nomes.length === 1 ? 'horário' : 'horários'}: ${lista}`)
-  }
-  return linhas
+/** De quando a quando uma reserva pode começar em cada período. Os começos andam de meia em meia hora, no servidor. */
+export function previaDoDia(dia: Periodo[], minimo: number): string[] {
+  return [...dia]
+    .sort((a, b) => a.abre - b.abre)
+    .map(({ abre, fecha }) => {
+      const ultimo = abre + Math.floor((fecha - minimo - abre) / PASSO) * PASSO
+      if (ultimo < abre) return `O período das ${hora(abre)} às ${hora(fecha)} é menor que o tempo mínimo: ninguém consegue alugar.`
+      if (ultimo === abre) return `Reservas começam às ${hora(abre)}.`
+      return `Reservas começam das ${hora(abre)} às ${hora(ultimo)}, de meia em meia hora.`
+    })
 }

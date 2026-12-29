@@ -11,9 +11,9 @@ import {
   type Periodo,
 } from './grade.ts'
 
-type Props = { grade: GradeDaSemana; duracao: number; aoMudar: (grade: GradeDaSemana) => void; erro?: string }
+type Props = { grade: GradeDaSemana; minimo: number; aoMudar: (grade: GradeDaSemana) => void; erro?: string }
 
-export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
+export function GradeSemanal({ grade, minimo, aoMudar, erro }: Props) {
   function mudarDia(i: number, dia: Periodo[]) {
     aoMudar(grade.map((atual, j) => (j === i ? dia : atual)))
   }
@@ -63,7 +63,7 @@ export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
             {problema ? (
               <p className="erro">{problema}</p>
             ) : (
-              previaDoDia(dia, duracao).map((linha) => <p key={linha} className="ajuda">{linha}</p>)
+              previaDoDia(dia, minimo).map((linha) => <p key={linha} className="ajuda">{linha}</p>)
             )}
             <div className="acoes">
               <button

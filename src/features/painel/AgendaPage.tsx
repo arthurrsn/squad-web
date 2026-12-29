@@ -6,14 +6,17 @@ import { agendaDoDia, type AgendaDaQuadra, type Local, type Quadra } from './api
 import { diaValido, hojeEmSaoPaulo, horaEmSaoPaulo, nomeDoDia, segundaDaSemana, somarDias } from './datas.ts'
 import { canceladasDoDia, colunaDoDia, faixaDoDia, intervalo, minutoNoDia, resumoDoDia, type Espaco } from './dia.ts'
 import { mensagemDoErro } from './erros.ts'
-import { reais } from './formato.ts'
+import { reais, tempo } from './formato.ts'
 import { hora } from './grade.ts'
 import { Icone } from './Icone'
 import { JanelaDaReserva, JanelaDoBloqueio } from './JanelaDoMarcado'
 import { JanelaDoHorario } from './JanelaDoHorario'
 import { enderecoDaAgenda } from './rotas.ts'
 
-const PIXELS_POR_MINUTO = 1.1
+/** 30 minutos dão 44 px, já sem o respiro: a menor faixa ainda cabe no dedo. */
+const PIXELS_POR_MINUTO = 1.6
+/** Abaixo disso só cabe uma linha de texto. */
+const CURTO_MINUTOS = 45
 const SEMANA = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
 
 type Props = { locais: Local[]; localId: string | null; dia: string | null }
@@ -128,7 +131,7 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
         <>
           <dl className="numeros">
             <div><dt>Reservas</dt><dd>{resumo.reservas}</dd></div>
-            <div><dt>Horários livres</dt><dd>{resumo.livres}</dd></div>
+            <div><dt>Tempo livre</dt><dd>{resumo.minutosLivres === 0 ? '0h' : tempo(resumo.minutosLivres)}</dd></div>
             <div><dt>Valor estimado</dt><dd>{reais(resumo.centavos)}</dd></div>
           </dl>
           <Grade quadras={quadras} colunas={colunas} linhaDoAgora={dia === hoje ? minutoNoDia(agora, dia) : null}
@@ -149,7 +152,7 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
         </>
       )}
 
-      {aberto?.espaco.tipo === 'livre' && (
+      {(aberto?.espaco.tipo === 'livre' || aberto?.espaco.tipo === 'sobra') && (
         <JanelaDoHorario quadra={aberto.quadra} quadras={local.quadras.filter((q) => q.ativa)} dia={dia} inicio={aberto.espaco.inicio}
           fim={aberto.espaco.fim} aoFechar={() => setAberto(undefined)} aoSalvar={aoMudar} />
       )}
@@ -194,7 +197,7 @@ function Grade({ quadras, colunas, linhaDoAgora, aoAbrir }: GradeProps) {
               const texto = textoDoEspaco(espaco)
               if (espaco.tipo === 'passou') return <div key={`p${espaco.inicio}`} className="esp passou" style={estilo} />
               return (
-                <button key={`${espaco.tipo}${espaco.inicio}`} type="button" className={`esp ${classeDoEspaco(espaco)}`} style={estilo}
+                <button key={`${espaco.tipo}${espaco.inicio}`} type="button" className={`esp ${classeDoEspaco(espaco)}${ate - de < CURTO_MINUTOS ? ' curto' : ''}`} style={estilo}
                   aria-label={`${quadra.nome}, ${intervalo(espaco)}: ${texto.titulo}`} onClick={() => aoAbrir(quadra, espaco)}>
                   <b>{texto.titulo}</b>
                   <span>{texto.apoio}</span>
@@ -226,6 +229,8 @@ function textoDoEspaco(espaco: Espaco): { titulo: string; apoio: string } {
       return espaco.bloqueio.cliente
         ? { titulo: espaco.bloqueio.cliente, apoio: `${horario} · por fora` }
         : { titulo: espaco.bloqueio.motivo ?? 'Bloqueado', apoio: horario }
+    case 'sobra':
+      return { titulo: `Sobra ${tempo(espaco.fim - espaco.inicio)}`, apoio: horario }
     default:
       return { titulo: 'Livre', apoio: horario }
   }
