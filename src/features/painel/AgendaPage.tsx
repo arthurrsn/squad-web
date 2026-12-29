@@ -13,7 +13,8 @@ import { JanelaDaReserva, JanelaDoBloqueio } from './JanelaDoMarcado'
 import { JanelaDoHorario } from './JanelaDoHorario'
 import { enderecoDaAgenda } from './rotas.ts'
 
-const PIXELS_POR_MINUTO = 1.1
+/** 30 minutos dão 44 px, já sem o respiro: a menor faixa ainda cabe no dedo. */
+const PIXELS_POR_MINUTO = 1.6
 /** Abaixo disso só cabe uma linha de texto. */
 const CURTO_MINUTOS = 45
 const SEMANA = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
