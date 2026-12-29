@@ -8,6 +8,7 @@ const TRACOS = {
   fechar: 'm6 6 12 12M18 6 6 18',
   editar: 'm4 20 1-4L16 5l3 3L8 19zM14 7l3 3',
   atualizar: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
+  feito: 'm5 12.5 4.5 4.5L19 7.5',
   lugar: 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
 } as const
 

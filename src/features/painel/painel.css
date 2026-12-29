@@ -28,6 +28,14 @@ body:has(.pd) { background: var(--painel-fundo); color-scheme: dark; }
 .pd .bt.pri:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--painel-sombra-verde); }
 .pd .bt.vm { border-color: var(--painel-sombra-vermelha); color: var(--painel-vermelho-texto); }
 .pd .bt.so-ic { padding: 0 11px; }
+/* Largura fixa: o texto muda de "Atualizar" para "Atualizando…" sem o botão pular. */
+.pd .bt.atualizar { min-width: 164px; }
+.pd .bt.atualizar.indo { cursor: progress; }
+.pd .bt.atualizar.indo .ic { animation: girar .8s linear infinite; }
+.pd .bt.atualizar.feita { border-color: var(--green); color: var(--painel-verde-luz); }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pd .bt.atualizar.indo .ic { animation: none; } }
+.pd .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pd .acoes { gap: 10px; }
 
 .pd .barra {
