@@ -269,7 +269,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
             <input id={`${id}-fita`} value={a.fita} maxLength={FITA_MAX} placeholder="VÁRZEA DA AREIA" onChange={(e) => mudar({ ...a, fita: e.target.value })} />
             <p className="aj">Até {FITA_MAX} letras. Sem texto, fica sem fita.</p>
           </div>
-          <SeletorDeCor rotulo="COR DA FITA" atalhos={CORES_DA_FITA} valor={a.corFita} ajuda="A faixa inclinada no alto do cartaz." aoMudar={(c) => c && mudar({ ...a, corFita: c })} />
+          <SeletorDeCor rotulo="COR DA FITA" atalhos={CORES_DA_FITA} valor={a.corFita} ajuda="O adesivo colado no alto do cartaz." aoMudar={(c) => c && mudar({ ...a, corFita: c })} />
         </div>
 
         <div className="pf-pe cp-pe">
@@ -292,9 +292,7 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
       <Celular rotulo="Assim aparece no app" legenda="Muda enquanto você mexe. Arraste no cartaz para posicionar; os times são de exemplo, para conferir a leitura.">
         <TelaDoApp
           maxTimes={ficha.dados.maxTimes}
-          arte={a}
-          fotoUrl={a.fundo.fotoUrl}
-          texturaUrl={a.textura.arquivoUrl}
+          lugar={ficha.dados}
           cartaz={
             <Cartaz
               arte={a}
@@ -303,7 +301,6 @@ export function AbaArte({ ficha, aoSalvo, aoMudarSujo }: Props) {
               fotoUrl={a.fundo.fotoUrl}
               texturaUrl={a.textura.arquivoUrl}
               mexer={ajustando ? { camada: ajustando, aoAjustar: ajustar } : undefined}
-              naPagina
             />
           }
         />

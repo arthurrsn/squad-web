@@ -11,9 +11,9 @@ import {
   type Periodo,
 } from './grade.ts'
 
-type Props = { grade: GradeDaSemana; duracao: number; aoMudar: (grade: GradeDaSemana) => void; erro?: string }
+type Props = { grade: GradeDaSemana; minimo: number; aoMudar: (grade: GradeDaSemana) => void; erro?: string }
 
-export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
+export function GradeSemanal({ grade, minimo, aoMudar, erro }: Props) {
   function mudarDia(i: number, dia: Periodo[]) {
     aoMudar(grade.map((atual, j) => (j === i ? dia : atual)))
   }
@@ -52,6 +52,7 @@ export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
                 />
                 <button
                   type="button"
+                  className="bt"
                   onClick={() => mudarDia(i, dia.filter((_, k) => k !== j))}
                   aria-label={`Remover o período das ${hora(periodo.abre)} às ${hora(periodo.fecha)} de ${DIAS[i]}`}
                 >
@@ -62,18 +63,19 @@ export function GradeSemanal({ grade, duracao, aoMudar, erro }: Props) {
             {problema ? (
               <p className="erro">{problema}</p>
             ) : (
-              previaDoDia(dia, duracao).map((linha) => <p key={linha} className="ajuda">{linha}</p>)
+              previaDoDia(dia, minimo).map((linha) => <p key={linha} className="ajuda">{linha}</p>)
             )}
             <div className="acoes">
               <button
                 type="button"
+                className="bt"
                 disabled={dia.length >= MAX_PERIODOS}
                 onClick={() => mudarDia(i, [...dia, periodoNovo(dia)])}
               >
-                Adicionar período
+                {dia.length === 0 ? 'Abrir neste dia' : 'Adicionar período'}
               </button>
               {dia.length > 0 && (
-                <button type="button" onClick={() => usarEmTodos(i)}>Usar em todos os dias</button>
+                <button type="button" className="bt" onClick={() => usarEmTodos(i)}>Usar em todos os dias</button>
               )}
             </div>
           </fieldset>

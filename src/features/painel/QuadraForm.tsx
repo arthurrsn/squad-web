@@ -4,12 +4,12 @@ import { Link } from '../../core/Link'
 import { criarQuadra, editarQuadra, type Esporte, type Local, type Quadra } from './api.ts'
 import { Campo } from './Campo'
 import { mensagemDoErro } from './erros.ts'
-import { lerValor, nomeDoEsporte, textoDoValor } from './formato.ts'
+import { lerValor, nomeDoEsporte, tempo, textoDoValor, valorDoTempo } from './formato.ts'
 import { daApi, paraApi, problemaDoDia, type GradeDaSemana } from './grade.ts'
 import { GradeSemanal } from './GradeSemanal'
 
 const ESPORTES: Esporte[] = ['FUTEBOL', 'VOLEI', 'FUTEVOLEI', 'BEACH_TENNIS']
-const DURACOES = [60, 90, 120]
+const MINIMOS = [60, 90, 120]
 
 type Erros = { nome?: string; esportes?: string; duracao?: string; valor?: string; grade?: string; geral?: string }
 
@@ -18,7 +18,7 @@ type Props = { local: Local; quadra?: Quadra; aoSalvar: () => void }
 export function QuadraForm({ local, quadra, aoSalvar }: Props) {
   const [nome, setNome] = useState(quadra?.nome ?? '')
   const [esportes, setEsportes] = useState<Esporte[]>(quadra?.esportes ?? [])
-  const [duracao, setDuracao] = useState(quadra?.duracaoMinutos ?? 60)
+  const [minimo, setMinimo] = useState(quadra?.duracaoMinutos ?? 60)
   const [valor, setValor] = useState(quadra?.valorHoraCentavos ? textoDoValor(quadra.valorHoraCentavos) : '')
   const [grade, setGrade] = useState<GradeDaSemana>(() => daApi(quadra?.grade ?? []))
   const [erros, setErros] = useState<Erros>({})
@@ -44,7 +44,7 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
     const dados = {
       nome: nomeLimpo,
       esportes: ESPORTES.filter((esporte) => esportes.includes(esporte)),
-      duracaoMinutos: duracao,
+      duracaoMinutos: minimo,
       valorHoraCentavos: valorLido.centavos,
       grade: paraApi(grade),
     }
@@ -67,12 +67,14 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
   }
 
   return (
-    <>
-      <h1>{quadra ? 'Editar quadra' : 'Nova quadra'} · {local.nome}</h1>
+    <div className="ficha">
+      <p className="olho">{local.nome}</p>
+      <h1>{quadra ? 'Editar quadra' : 'Nova quadra'}</h1>
       <form onSubmit={enviar} noValidate>
-        <Campo id="quadra-nome" rotulo="Nome" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={25} />
+        <Campo id="quadra-nome" rotulo="Nome da quadra" placeholder="Quadra 1, Areia, Coberta" valor={nome} aoMudar={setNome} erro={erros.nome} maxLength={25} />
         <fieldset aria-describedby={erros.esportes ? 'quadra-esportes-erro' : undefined}>
           <legend>Esportes</legend>
+          <div className="fichas">
           {ESPORTES.map((esporte) => (
             <label key={esporte} className="opcao">
               <input
@@ -83,16 +85,20 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
               {nomeDoEsporte(esporte)}
             </label>
           ))}
+          </div>
           {erros.esportes && <span id="quadra-esportes-erro" className="erro">{erros.esportes}</span>}
         </fieldset>
-        <fieldset>
-          <legend>Duração do horário</legend>
-          {DURACOES.map((minutos) => (
+        <fieldset aria-describedby="quadra-minimo-ajuda">
+          <legend>Tempo mínimo de aluguel</legend>
+          <p id="quadra-minimo-ajuda" className="ajuda">Quem aluga escolhe quanto tempo quer, do mínimo até 3h, de meia em meia hora.</p>
+          <div className="fichas">
+          {MINIMOS.map((minutos) => (
             <label key={minutos} className="opcao">
-              <input type="radio" name="duracao" checked={duracao === minutos} onChange={() => setDuracao(minutos)} />
-              {minutos} min
+              <input type="radio" name="minimo" checked={minimo === minutos} onChange={() => setMinimo(minutos)} />
+              {tempo(minutos)}
             </label>
           ))}
+          </div>
           {erros.duracao && <span className="erro">{erros.duracao}</span>}
         </fieldset>
         <Campo
@@ -101,18 +107,27 @@ export function QuadraForm({ local, quadra, aoSalvar }: Props) {
           valor={valor}
           aoMudar={setValor}
           erro={erros.valor}
-          ajuda="Só informativo: o pagamento é combinado com a quadra."
+          ajuda={contaDoValor(valor)}
           inputMode="decimal"
           placeholder="120,00"
         />
-        <GradeSemanal grade={grade} duracao={duracao} aoMudar={setGrade} erro={erros.grade} />
+        <GradeSemanal grade={grade} minimo={minimo} aoMudar={setGrade} erro={erros.grade} />
         {quadra && <p className="ajuda">Mudar a grade não cancela as reservas marcadas.</p>}
         {erros.geral && <p className="erro" role="alert">{erros.geral}</p>}
         <div className="acoes">
-          <button type="submit" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
-          <Link para="/painel">Cancelar</Link>
+          <button type="submit" className="bt pri" disabled={enviando}>{enviando ? 'Salvando…' : 'Salvar'}</button>
+          <Link para="/painel/locais" classe="bt">Cancelar</Link>
         </div>
       </form>
-    </>
+    </div>
   )
+}
+
+/** Mostra ao dono o que o app vai calcular para quem aluga. */
+function contaDoValor(valor: string): string {
+  const lido = lerValor(valor)
+  const conta = 'centavos' in lido && lido.centavos
+    ? `1h30 sai por ${valorDoTempo(lido.centavos, 90)} e 2h por ${valorDoTempo(lido.centavos, 120)}. `
+    : ''
+  return `${conta}O pagamento é combinado direto com a quadra.`
 }

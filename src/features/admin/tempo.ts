@@ -99,6 +99,34 @@ export function diaEMes(iso: string | null): string {
   return d ? semPonto(formatoDiaMes.format(d)).replace(' de ', ' ') : ''
 }
 
+const formatoCartaz = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+
+/** "Sáb 13 dez · 8h" (e "8h30" fora da hora cheia): o dia e a hora no cartaz do campeonato no app. */
+export function diaEHoraDoCartaz(iso: string | null): string {
+  const d = data(iso)
+  if (!d) return ''
+  const p = partes(formatoCartaz, d)
+  const semana = semPonto(p.weekday)
+  const hora = p.minute === '00' ? `${Number(p.hour)}h` : `${Number(p.hour)}h${p.minute}`
+  return `${semana.charAt(0).toUpperCase()}${semana.slice(1)} ${p.day} ${semPonto(p.month)} · ${hora}`
+}
+
+/** "SÁB", "9" e "JAN": o canhoto do dia, no painel e no app. */
+export function partesDoDia(iso: string | null): { semana: string; dia: string; mes: string } {
+  const d = data(iso)
+  if (!d) return { semana: '', dia: '', mes: '' }
+  const p = partes(formatoCartaz, d)
+  return { semana: semPonto(p.weekday).toUpperCase(), dia: p.day, mes: semPonto(p.month).toUpperCase() }
+}
+
+/** "14:00". */
+export function horaDoRelogio(iso: string | null): string {
+  const d = data(iso)
+  if (!d) return ''
+  const p = partes(formatoHora, d)
+  return `${p.hour.padStart(2, '0')}:${p.minute}`
+}
+
 /** O dia em Brasília no formato do campo de data: "2026-12-08". */
 export function diaDoCampo(iso: string | null): string {
   const d = data(iso)

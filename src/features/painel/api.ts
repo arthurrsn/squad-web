@@ -12,6 +12,7 @@ export type Quadra = {
   duracaoMinutos: number
   valorHoraCentavos: number | null
   grade: Janela[]
+  ativa: boolean
 }
 
 export type Local = { id: string; nome: string; endereco: string; latitude: number; longitude: number; quadras: Quadra[] }
@@ -58,14 +59,20 @@ export type ReservaNaAgenda = {
   motivo: string | null
 }
 
-export type Bloqueio = { id: string; inicio: string; fim: string; motivo: string | null }
+/** Com cliente, é uma reserva feita fora do app (telefone, balcão). */
+export type Bloqueio = { id: string; inicio: string; fim: string; motivo: string | null; cliente: string | null }
 
-export type Agenda = { reservas: ReservaNaAgenda[]; bloqueios: Bloqueio[] }
+export type AgendaDaQuadra = { quadraId: string; reservas: ReservaNaAgenda[]; bloqueios: Bloqueio[] }
 
-export const agendaDaSemana = (quadraId: string, segunda: string, sinal?: AbortSignal) =>
-  get<Partial<Agenda> | null>(`/quadras/${quadraId}/agenda?de=${segunda}&dias=7`, sinal)
+export const agendaDoDia = (localId: string, dia: string, sinal?: AbortSignal) =>
+  get<{ quadras?: AgendaDaQuadra[] } | null>(`/locais/${localId}/agenda?de=${dia}&dias=1`, sinal)
 
-export const bloquear = (quadraId: string, bloqueio: { inicio: string; fim: string; motivo: string | null }) =>
+export const ativarQuadra = (localId: string, quadraId: string, ativa: boolean) =>
+  put<unknown>(`/locais/${localId}/quadras/${quadraId}/ativa`, { ativa })
+
+export type BloqueioInformado = { inicio: string; fim: string; motivo: string | null; cliente: string | null }
+
+export const bloquear = (quadraId: string, bloqueio: BloqueioInformado) =>
   post<unknown>(`/quadras/${quadraId}/bloqueios`, bloqueio)
 
 export const desbloquear = (quadraId: string, bloqueioId: string) => del(`/quadras/${quadraId}/bloqueios/${bloqueioId}`)

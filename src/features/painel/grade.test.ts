@@ -19,16 +19,16 @@ test('a grade vai e volta da API, inclusive até 24:00', () => {
   ])
 })
 
-test('a prévia mostra os horários e a sobra', () => {
-  assert.deepEqual(previaDoDia([{ abre: 1080, fecha: 1380 }], 90), [
-    '3 horários: 18:00, 19:30 e 21:00',
-    'Sobram 30 min no fim do período das 18:00 às 23:00.',
+test('a prévia diz quando uma reserva pode começar', () => {
+  assert.deepEqual(previaDoDia([{ abre: 1080, fecha: 1380 }], 90), ['Reservas começam das 18:00 às 21:30, de meia em meia hora.'])
+  assert.deepEqual(previaDoDia([{ abre: 1380, fecha: 1440 }], 60), ['Reservas começam às 23:00.'])
+  assert.deepEqual(previaDoDia([{ abre: 1320, fecha: 1380 }], 90), [
+    'O período das 22:00 às 23:00 é menor que o tempo mínimo: ninguém consegue alugar.',
   ])
-  assert.deepEqual(previaDoDia([{ abre: 1320, fecha: 1380 }], 90), ['Nenhum horário cabe no período das 22:00 às 23:00.'])
   assert.deepEqual(previaDoDia([{ abre: 1080, fecha: 1200 }, { abre: 480, fecha: 600 }], 60), [
-    '4 horários: 08:00, 09:00, 18:00 e 19:00',
+    'Reservas começam das 08:00 às 09:00, de meia em meia hora.',
+    'Reservas começam das 18:00 às 19:00, de meia em meia hora.',
   ])
-  assert.deepEqual(previaDoDia([{ abre: 1380, fecha: 1440 }], 60), ['1 horário: 23:00'])
   assert.deepEqual(previaDoDia([], 60), [])
 })
 

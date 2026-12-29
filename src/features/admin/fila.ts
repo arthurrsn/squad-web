@@ -300,6 +300,8 @@ export function fotosDoPost(copia: Record<string, string | null>): { url: string
 export function mensagemDoErro(e: unknown): string {
   if (!(e instanceof ApiError) || e.status >= 500) return SEM_SERVIDOR
   if (e.status === 429) return 'Muitas tentativas. Espera um pouco e tenta de novo.'
-  const mensagem = (e.body as { mensagem?: unknown } | null)?.mensagem
+  const corpo = e.body as { mensagem?: unknown; campos?: Record<string, unknown> } | null
+  // Na validação a mensagem geral é só "Dados inválidos.": o motivo de verdade vem no campo.
+  const mensagem = (corpo?.mensagem === 'Dados inválidos.' && Object.values(corpo.campos ?? {})[0]) || corpo?.mensagem
   return typeof mensagem === 'string' && mensagem ? mensagem : 'Algo deu errado. Tenta de novo.'
 }

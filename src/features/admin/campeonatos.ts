@@ -122,7 +122,7 @@ const data = (iso: string | null) => {
 const limpo = (t: string) => t.replace(/\./g, '').replace(' de ', ' ')
 const mesAno = (d: Date) => `${limpo(fmtMes.format(d))} ${fmtAno.format(d)}`
 
-/** "10 jan a 22 fev" enquanto vale; "ago a set 26" ou "jul 26" depois que acabou; "sem datas" no rascunho vazio. */
+/** "10 jan a 22 fev" enquanto vale ("9 jan" no de um dia só); "ago a set 26" ou "jul 26" depois que acabou; "sem datas" no rascunho vazio. */
 export function datasDaLinha(i: Pick<ItemDaLista, 'situacao' | 'comecaEm' | 'terminaEm'>): string {
   const de = data(i.comecaEm)
   const ate = data(i.terminaEm)
@@ -134,7 +134,8 @@ export function datasDaLinha(i: Pick<ItemDaLista, 'situacao' | 'comecaEm' | 'ter
       ? `${limpo(fmtMes.format(de))} a ${mesAno(ate)}`
       : `${mesAno(de)} a ${mesAno(ate)}`
   }
-  return `${limpo(fmtDiaMes.format(de))} a ${limpo(fmtDiaMes.format(ate))}`
+  const [dia, fim] = [de, ate].map((d) => limpo(fmtDiaMes.format(d)))
+  return dia === fim ? dia : `${dia} a ${fim}`
 }
 
 /** "5 de 12"; no rascunho ainda não tem time: "— de 8". */

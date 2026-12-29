@@ -155,7 +155,7 @@ export function Campeonato({ eu, id, aba, sub, jogo }: Props) {
           return (
             <Link key={a.aba} para={linkDaAba(id, a.aba)} classe={on ? 'cp-aba on' : 'cp-aba'} atual={on}>
               {a.rotulo}
-              {pendentes > 0 && <em>{pendentes} PENDENTES</em>}
+              {pendentes > 0 && <em>{pendentes} {pendentes === 1 ? 'PENDENTE' : 'PENDENTES'}</em>}
             </Link>
           )
         })}

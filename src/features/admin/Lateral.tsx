@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Link } from '../../core/Link'
 import icone from '../../assets/icone-squad.png'
 import marca from '../../assets/marca-squad.png'
@@ -42,17 +42,19 @@ export function Lateral({ ativo, chamados, denuncias, eu, saindo, aoSair }: Prop
         {ITENS_DO_MENU.map((i) => {
           const conta = i.contador ? contas[i.contador] : null
           return (
-            <Link
-              key={i.chave}
-              para={i.para}
-              classe={i.chave === ativo ? 'it on' : 'it'}
-              atual={i.chave === ativo}
-              rotulo={conta ? `${i.rotulo}, ${conta} esperando` : i.rotulo}
-            >
-              <Icone nome={i.icone} />
-              <span className="tx">{i.rotulo}</span>
-              {conta && <b className={i.contador === 'chamados' ? 'am' : undefined}>{conta}</b>}
-            </Link>
+            <Fragment key={i.chave}>
+              {i.secao && <div className="sep">{i.secao}</div>}
+              <Link
+                para={i.para}
+                classe={i.chave === ativo ? 'it on' : 'it'}
+                atual={i.chave === ativo}
+                rotulo={conta ? `${i.rotulo}, ${conta} esperando` : i.rotulo}
+              >
+                <Icone nome={i.icone} />
+                <span className="tx">{i.rotulo}</span>
+                {conta && <b className={i.contador === 'chamados' ? 'am' : undefined}>{conta}</b>}
+              </Link>
+            </Fragment>
           )
         })}
         <div className="sep">DEPOIS</div>

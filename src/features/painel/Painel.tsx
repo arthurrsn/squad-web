@@ -7,10 +7,13 @@ import { AgendaPage } from './AgendaPage'
 import { meusLocais, sair, type Local } from './api.ts'
 import { EntrarPage } from './EntrarPage'
 import { mensagemDoErro } from './erros.ts'
+import { Icone } from './Icone'
 import { LocalForm } from './LocalForm'
 import { MeusLocais } from './MeusLocais'
 import { QuadraForm } from './QuadraForm'
 import { rotaDoPainel, type Rota } from './rotas.ts'
+import marca from '../../assets/marca-squad.png'
+import './painel.css'
 
 const NAO_E_DONO =
   'Esta conta não é de dono de quadra. Se você tem uma quadra e quer receber reservas pela Squad, fale com a gente.'
@@ -72,7 +75,7 @@ export function Painel() {
 
   function aoSalvar() {
     setLocais(undefined)
-    navegar('/painel')
+    navegar('/painel/locais')
   }
 
   function tentarDeNovo() {
@@ -83,31 +86,39 @@ export function Painel() {
   if (!logado) return <EntrarPage aviso={aviso} aoEntrar={aoEntrar} />
 
   return (
-    <main className="painel">
-      <header className="topo">
-        <strong>Squad · Painel</strong>
-        <button type="button" onClick={() => void encerrar()} disabled={saindo}>
-          {saindo ? 'Saindo…' : 'Sair'}
+    <div className="pd">
+      <header className="barra">
+        <Link para="/painel" classe="marca" rotulo="Squad, agenda"><img src={marca} alt="" /></Link>
+        <nav aria-label="Painel">
+          <Link para="/painel" atual={rota.tela === 'agenda'}><Icone nome="agenda" /> Agenda</Link>
+          <Link para="/painel/locais" atual={rota.tela !== 'agenda'}><Icone nome="quadra" /> Quadras</Link>
+        </nav>
+        <button type="button" className="bt sair" aria-label="Sair" onClick={() => void encerrar()} disabled={saindo}>
+          <Icone nome="sair" /> <span>{saindo ? 'Saindo…' : 'Sair'}</span>
         </button>
       </header>
+      <main>
       {erro ? (
-        <>
+        <div className="vazio-cx">
           <p className="erro" role="alert">{erro}</p>
-          <button type="button" onClick={tentarDeNovo}>Tentar de novo</button>
-        </>
+          <button type="button" className="bt" onClick={tentarDeNovo}>Tentar de novo</button>
+        </div>
       ) : locais ? (
-        <Tela rota={rota} locais={locais} aoSalvar={aoSalvar} />
+        <Tela rota={rota} locais={locais} aoSalvar={aoSalvar} aoMudar={() => setLocais(undefined)} />
       ) : (
-        <p role="status">Carregando…</p>
+        <div className="esqueleto" role="status" aria-label="Carregando" />
       )}
-    </main>
+      </main>
+    </div>
   )
 }
 
-function Tela({ rota, locais, aoSalvar }: { rota: Rota; locais: Local[]; aoSalvar: () => void }) {
+type TelaProps = { rota: Rota; locais: Local[]; aoSalvar: () => void; aoMudar: () => void }
+
+function Tela({ rota, locais, aoSalvar, aoMudar }: TelaProps) {
   switch (rota.tela) {
     case 'locais':
-      return <MeusLocais locais={locais} />
+      return <MeusLocais locais={locais} aoMudar={aoMudar} />
     case 'novoLocal':
       return <LocalForm key="novo" aoSalvar={aoSalvar} />
     case 'local': {
@@ -127,15 +138,13 @@ function Tela({ rota, locais, aoSalvar }: { rota: Rota; locais: Local[]; aoSalva
         <NaoEncontrada />
       )
     }
-    case 'agenda': {
-      const local = locais.find((l) => l.quadras.some((q) => q.id === rota.quadraId))
-      const quadra = local?.quadras.find((q) => q.id === rota.quadraId)
-      return local && quadra ? (
-        <AgendaPage key={quadra.id} local={local} quadra={quadra} de={rota.de} />
+    case 'agenda':
+      // Sem nenhum local, a agenda não tem o que mostrar: começa pelo cadastro.
+      return locais.length === 0 ? (
+        <MeusLocais locais={locais} aoMudar={aoMudar} />
       ) : (
-        <NaoEncontrada />
+        <AgendaPage locais={locais} localId={rota.localId} dia={rota.dia} />
       )
-    }
     case 'entrar':
       return null
     default:
@@ -145,9 +154,9 @@ function Tela({ rota, locais, aoSalvar }: { rota: Rota; locais: Local[]; aoSalva
 
 function NaoEncontrada() {
   return (
-    <>
-      <h1>Não encontramos essa página.</h1>
-      <Link para="/painel">Voltar aos meus locais</Link>
-    </>
+    <div className="vazio-cx">
+      <h1>Página não encontrada</h1>
+      <Link para="/painel" classe="bt pri">Voltar à agenda</Link>
+    </div>
   )
 }

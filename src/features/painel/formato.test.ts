@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { lerValor, nomeDoEsporte, textoDoValor, valorPorHora } from './formato.ts'
+import { lerValor, nomeDoEsporte, tempo, textoDoValor, valorDoTempo, valorPorHora } from './formato.ts'
 
 test('valor por hora em reais', () => {
   assert.equal(valorPorHora(12000), 'R$ 120/h')
@@ -32,4 +32,11 @@ test('lê o valor por hora digitado', () => {
 test('valor para preencher a edição', () => {
   assert.equal(textoDoValor(12000), '120,00')
   assert.equal(textoDoValor(12050), '120,50')
+})
+
+test('o valor do tempo sai do valor por hora', () => {
+  assert.deepEqual([30, 60, 90, 120, 1470].map(tempo), ['30 min', '1h', '1h30', '2h', '24h30'])
+  assert.equal(valorDoTempo(10000, 90), 'R$ 150')
+  assert.equal(valorDoTempo(9990, 150), 'R$ 249,75')
+  assert.equal(valorDoTempo(8001, 90), 'R$ 120,02')
 })
