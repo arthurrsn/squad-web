@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { navegar } from '../../core/caminho.ts'
 import { Link } from '../../core/Link'
 import { quemReservou, textoDoCancelamento } from './agenda.ts'
@@ -17,6 +17,9 @@ import { enderecoDaAgenda } from './rotas.ts'
 const PIXELS_POR_MINUTO = 1.6
 /** Abaixo disso só cabe uma linha de texto. */
 const CURTO_MINUTOS = 45
+/** A busca costuma levar um piscar de olhos: sem um mínimo, o giro do botão nem seria visto. */
+const GIRO_MINIMO_MS = 600
+const CONFIRMACAO_MS = 2000
 const SEMANA = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM']
 
 type Props = { locais: Local[]; localId: string | null; dia: string | null }
@@ -32,21 +35,40 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
   const [versao, setVersao] = useState(0)
   const [aberto, setAberto] = useState<{ quadra: Quadra; espaco: Espaco }>()
   const [aviso, setAviso] = useState<string>()
+  const [atualizacao, setAtualizacao] = useState<'indo' | 'feita'>()
+  const pedidaEm = useRef(0)
   const agendas = carregada?.chave === chave ? carregada.agendas : undefined
   const erro = falha?.chave === chave ? falha.mensagem : undefined
 
   useEffect(() => {
     const controle = new AbortController()
+    let espera: number | undefined
+    const terminar = (resultado?: 'feita') => {
+      const falta = Math.max(0, pedidaEm.current + GIRO_MINIMO_MS - Date.now())
+      espera = window.setTimeout(() => setAtualizacao((a) => (a === 'indo' ? resultado : a)), falta)
+    }
     agendaDoDia(local.id, dia, controle.signal)
       .then((r) => {
         setCarregada({ chave: `${local.id} ${dia}`, agendas: Array.isArray(r?.quadras) ? r.quadras : [] })
         setFalha(undefined)
+        terminar('feita')
       })
       .catch((e: unknown) => {
-        if (!controle.signal.aborted) setFalha({ chave: `${local.id} ${dia}`, mensagem: mensagemDoErro(e) })
+        if (controle.signal.aborted) return
+        setFalha({ chave: `${local.id} ${dia}`, mensagem: mensagemDoErro(e) })
+        terminar()
       })
-    return () => controle.abort()
+    return () => {
+      controle.abort()
+      window.clearTimeout(espera)
+    }
   }, [local.id, dia, versao])
+
+  useEffect(() => {
+    if (atualizacao !== 'feita') return
+    const volta = window.setTimeout(() => setAtualizacao(undefined), CONFIRMACAO_MS)
+    return () => window.clearTimeout(volta)
+  }, [atualizacao])
 
   // Reservas entram pelo app a qualquer hora: voltar para a aba traz o que mudou, sem ficar perguntando ao servidor.
   useEffect(() => {
@@ -60,6 +82,13 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
   function recarregar() {
     setAgora(Date.now())
     setVersao((v) => v + 1)
+  }
+
+  function atualizar() {
+    if (atualizacao === 'indo') return
+    pedidaEm.current = Date.now()
+    setAtualizacao('indo')
+    aoMudar()
   }
 
   function aoMudar(novoAviso?: string) {
@@ -86,7 +115,13 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
           <p className="olho">{dia === hoje ? 'Hoje' : 'Agenda'}</p>
           <h1>{nomeDoDia(dia)}</h1>
         </div>
-        <button type="button" className="bt" onClick={() => aoMudar()}><Icone nome="atualizar" /> Atualizar</button>
+        <button type="button" className={`bt atualizar ${atualizacao ?? ''}`} aria-disabled={atualizacao === 'indo'} onClick={atualizar}>
+          <Icone nome={atualizacao === 'feita' ? 'feito' : 'atualizar'} />{' '}
+          {atualizacao === 'indo' ? 'Atualizando…' : atualizacao === 'feita' ? 'Atualizado' : 'Atualizar'}
+        </button>
+        <span className="so-leitor" role="status">
+          {atualizacao === 'indo' ? 'Atualizando a agenda' : atualizacao === 'feita' ? 'Agenda atualizada' : ''}
+        </span>
       </div>
 
       {locais.length > 1 && (
@@ -123,7 +158,9 @@ export function AgendaPage({ locais, localId, dia: pedido }: Props) {
       ) : erro ? (
         <div className="vazio-cx">
           <p className="erro" role="alert">{erro}</p>
-          <button type="button" className="bt" onClick={recarregar}>Tentar de novo</button>
+          <button type="button" className="bt" aria-disabled={atualizacao === 'indo'} onClick={atualizar}>
+            {atualizacao === 'indo' ? 'Tentando…' : 'Tentar de novo'}
+          </button>
         </div>
       ) : !agendas ? (
         <div className="esqueleto" role="status" aria-label="Carregando a agenda" />
