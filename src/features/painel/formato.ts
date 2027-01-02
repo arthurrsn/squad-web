@@ -1,6 +1,6 @@
 import type { Esporte } from './api.ts'
 
-const ESPORTES: Record<Esporte, string> = { FUTEBOL: 'Futebol', VOLEI: 'Vôlei', FUTEVOLEI: 'Futevôlei' }
+const ESPORTES: Record<Esporte, string> = { FUTEBOL: 'Futebol', VOLEI: 'Vôlei', FUTEVOLEI: 'Futevôlei', BEACH_TENNIS: 'Beach tennis' }
 
 export function nomeDoEsporte(esporte: Esporte): string {
   return ESPORTES[esporte] ?? esporte

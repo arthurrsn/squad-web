@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  corpoDoPut, diaDoRegistro, doTexto, eloDosPontos, errosDeFormato, formatar, lerConfig, lerHistorico, mudancas,
+  ESPORTES, esportesDaTemporada, corDaLiga, esporteEmTexto, corpoDoPut, diaDoRegistro, doTexto, eloDosPontos, errosDeFormato, formatar, lerConfig, lerHistorico, mudancas,
   paraTexto, planoDoTexto, porSalvar, textosDaConfig, valorDoRegistro,
 } from './liga.ts'
 import { ITENS_DO_MENU } from './menu.ts'
 import { nomeDaTela, rotaDoAdmin } from './rotas.ts'
+import { lerCastigos } from './contestacoes.ts'
+import { lerFila } from './suspeitas.ts'
+
+test('Liga e temporada oferecem beach tennis com a configuração do painel', () => {
+  assert.equal(esportesDaTemporada, 'futebol, vôlei, futevôlei e beach tennis')
+  const esporte = 'BEACH_TENNIS'
+  assert.equal(ESPORTES.find((e) => e.valor === esporte)?.rotulo, 'Beach tennis')
+  assert.deepEqual(lerConfig({ ...CORPO, esporte }), lerConfig(CORPO))
+})
+
+test('castigos e suspeitas identificam beach tennis pelo nome e pela cor', () => {
+  const corpo = { itens: [{ id: '1', pessoa: { userId: '2' }, esporte: 'BEACH_TENNIS' }] }
+  for (const fila of [lerCastigos(corpo), lerFila(corpo)]) {
+    const esporte = fila.itens[0].esporte
+    assert.ok(esporte)
+    assert.equal(esporteEmTexto(esporte), 'beach tennis')
+    assert.equal(corDaLiga(esporte), 'var(--esporte-beach-tennis)')
+  }
+})
 
 const CORPO = {
   esporte: 'FUTEBOL',

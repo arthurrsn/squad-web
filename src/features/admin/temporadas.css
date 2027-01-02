@@ -13,10 +13,12 @@
 .adm .tp-esp i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--painel-verde-luz); }
 .adm .tp-esp.VOLEI i { background: var(--painel-amarelo); }
 .adm .tp-esp.FUTEVOLEI i { background: var(--painel-laranja); }
+.adm .tp-esp.BEACH_TENNIS i { background: var(--esporte-beach-tennis); }
 .adm .tp-esportes { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
 .adm .tp-esportes .tp-esp { display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 999px; font: 600 15px var(--font-display); color: var(--painel-fundo); background: var(--painel-verde-luz); }
 .adm .tp-esportes .tp-esp.VOLEI { background: var(--painel-amarelo); }
 .adm .tp-esportes .tp-esp.FUTEVOLEI { background: var(--painel-laranja); }
+.adm .tp-esportes .tp-esp.BEACH_TENNIS { background: var(--esporte-beach-tennis); }
 .adm .tp-esportes .tp-esp i { background: var(--painel-fundo); }
 
 /* situação */
@@ -91,7 +93,7 @@
 .adm .tp-fechar { max-height: 70vh; overflow-y: auto; }
 
 /* temporada aberta */
-.adm .tp-abas { display: flex; gap: 8px; border-bottom: 1px solid var(--painel-linha); }
+.adm .tp-abas { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--painel-linha); }
 .adm .tp-abas button { display: inline-flex; align-items: center; padding: 12px 14px; min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--painel-texto-3); font: 600 16px var(--font-display); cursor: pointer; }
 .adm .tp-abas button[aria-selected='true'] { color: var(--painel-texto); border-bottom-color: var(--painel-verde-luz); }
 .adm .tp-abas button:focus-visible { outline: 2px solid var(--painel-verde-luz); outline-offset: -2px; }
@@ -139,6 +141,19 @@
   .adm .tp-topo h1 { font-size: 40px; }
   .adm .tp-cartoes { grid-template-columns: minmax(0, 1fr); }
   .adm .tp-como-funciona ol { grid-template-columns: minmax(0, 1fr); }
-  .adm .tp-lista { overflow-x: auto; }
-  .adm .tp-lista table { min-width: 640px; }
+  .adm .tp-lista thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adm .tp-lista table, .adm .tp-lista tbody { display: block; }
+  .adm .tp-lista tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .adm .tp-lista tr + tr { border-top: 1px solid var(--painel-linha); }
+  .adm .tp-lista tbody th, .adm .tp-lista td { padding: 0; border: 0; }
+  .adm .tp-lista tbody th { grid-column: 1 / -1; }
+  .adm .tp-dots em { white-space: nowrap; }
+  .adm .tp-acao .bt { white-space: normal; }
 }

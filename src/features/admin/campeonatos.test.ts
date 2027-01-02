@@ -5,6 +5,7 @@ import {
   ABAS_DA_LISTA,
   contagemDaAba,
   datasDaLinha,
+  ESPORTES,
   erroDaMensagemDoCancelamento,
   etiquetaDaSituacao,
   faltaDoErro,
@@ -38,6 +39,23 @@ test('lista: as seis abas com contagem, e Todos soma as situações', () => {
   assert.equal(lida.itens[0].arteUrl, null)
   assert.equal(contagemDaAba(lida.porSituacao, 'ENCERRADO'), 4)
   assert.equal(contagemDaAba(lida.porSituacao, null), 10)
+})
+
+test('lista: beach tennis é lido com a cor do design-lab; esporte desconhecido vira sem esporte', () => {
+  const lida = lerLista({
+    itens: [
+      { id: 'c1', situacao: 'INSCRICOES', nome: 'Areia Fina', esporte: 'BEACH_TENNIS' },
+      { id: 'c2', situacao: 'INSCRICOES', nome: 'Outro', esporte: 'TENIS_DE_MESA' },
+    ],
+    total: 2,
+    porSituacao: { RASCUNHO: 0, INSCRICOES: 2, EM_ANDAMENTO: 0, ENCERRADO: 0, CANCELADO: 0 },
+  })
+  assert.equal(lida.itens[0].esporte, 'BEACH_TENNIS')
+  assert.equal(lida.itens[1].esporte, null)
+  assert.deepEqual(ESPORTES.find((e) => e.esporte === 'BEACH_TENNIS'), {
+    esporte: 'BEACH_TENNIS', rotulo: 'Beach tennis', cor: 'var(--esporte-beach-tennis)',
+  })
+  assert.equal(ESPORTES.length, 4)
 })
 
 test('lista: página de 10 no desktop, 8 no tablet e 5 no celular', () => {

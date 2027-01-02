@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { buscarCampeonato } from './api.ts'
+import { esporteDoCampeonato } from './contestacoes.ts'
+import { EsporteDaLiga } from './EsporteDaLiga.tsx'
 import { buscarContestacoes } from './apiDaLiga.ts'
 import { CabecaDaFila, type Aba } from './CabecaDaFila'
 import { CasoDaContestacao } from './CasoDaContestacao'
@@ -37,6 +40,24 @@ function ListaDeContestacoes({ situacao, pode, aba, aoTrocar }: ListaProps) {
   const [tentativa, setTentativa] = useState(0)
   const [escolhida, setEscolhida] = useState<string | null>(null)
   const [maisOcupado, setMaisOcupado] = useState(false)
+  const cache = useRef(new Map<string, string>())
+  const [esportes, setEsportes] = useState(new Map<string, string>())
+
+  useEffect(() => {
+    const controle = new AbortController()
+    const ids = new Set(itens?.map((item) => item.campeonatoId))
+    for (const id of ids) {
+      if (!id || cache.current.has(id)) continue
+      esporteDoCampeonato(buscarCampeonato(id, controle.signal)).then((esporte) => {
+        if (esporte && !controle.signal.aborted) {
+          cache.current.set(id, esporte)
+          setEsportes(new Map(cache.current))
+        }
+      })
+    }
+    return () => controle.abort()
+  }, [itens])
+
   const [agora] = useState(() => new Date())
 
   useEffect(() => {
@@ -94,6 +115,7 @@ function ListaDeContestacoes({ situacao, pode, aba, aoTrocar }: ListaProps) {
       {itens && itens.length > 0 && (
         <ul>
           {itens.map((i) => {
+            const esporte = i.campeonatoId && esportes.get(i.campeonatoId)
             const falta = faltaPara(i.respostaAte, agora)
             return (
               <li key={i.id}>
@@ -101,6 +123,7 @@ function ListaDeContestacoes({ situacao, pode, aba, aoTrocar }: ListaProps) {
                   <span className="sp-txt">
                     <b>{tituloDoJogo(i)}</b>
                     <small>
+                      {esporte && <><EsporteDaLiga esporte={esporte} /> · </>}
                       {i.campeonato} · lançado {placarEmTexto(i.lancado)}
                       {i.situacao === 'DECIDIDA' && i.vale ? ` · valeu o ${i.vale === 'LANCADO' ? 'lançado' : 'contestado'}` : ''}
                     </small>

@@ -10,7 +10,7 @@ import { TIMES_DE_EXEMPLO } from './timesDeExemplo.ts'
 export type LugarNoApp = { esporte: Esporte | null } & Pick<Dados, 'localNome' | 'endereco' | 'latitude' | 'longitude' | 'marcacao' | 'dias' | 'comecaEm'>
 
 /** As cores do esporte na página do app (visualDoEsporte), que não são as do painel. */
-const COR_NO_APP: Record<Esporte, string> = { FUTEBOL: '#22c55e', VOLEI: '#facc15', FUTEVOLEI: '#ff8a3d' }
+const COR_NO_APP: Record<Esporte, string> = { FUTEBOL: '#22c55e', VOLEI: '#facc15', FUTEVOLEI: '#ff8a3d', BEACH_TENNIS: '#38bdf8' }
 
 /**
  * A tela do campeonato no app em volta do cartaz, como fica de verdade (desenho campeonato-app, inscrições abertas):

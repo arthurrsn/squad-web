@@ -13,6 +13,7 @@ test('nome dos esportes', () => {
   assert.equal(nomeDoEsporte('FUTEBOL'), 'Futebol')
   assert.equal(nomeDoEsporte('VOLEI'), 'Vôlei')
   assert.equal(nomeDoEsporte('FUTEVOLEI'), 'Futevôlei')
+  assert.equal(nomeDoEsporte('BEACH_TENNIS'), 'Beach tennis')
 })
 
 test('lê o valor por hora digitado', () => {
