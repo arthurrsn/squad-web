@@ -236,7 +236,7 @@ export async function esporteDoCampeonato(consulta: Promise<unknown>) {
   try {
     return texto(objeto(objeto(await consulta)?.dados)?.esporte)
   } catch {
-    // O esporte é complementar. A fila continua disponível sem ele.
+    // A fila continua disponível mesmo quando a consulta do esporte falha.
     return null
   }
 }
